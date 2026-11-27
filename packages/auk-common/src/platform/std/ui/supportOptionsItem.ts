@@ -4,8 +4,6 @@ import IconBook from "~icons/lucide/book"
 import IconGift from "~icons/lucide/gift"
 import IconZap from "~icons/lucide/zap"
 import IconGitHub from "~icons/lucide/github"
-import IconTwitter from "~icons/brands/twitter"
-import IconDiscord from "~icons/brands/discord"
 import IconUserPlus from "~icons/lucide/user-plus"
 
 export const documentation: AukSupportOptionsMenuItem = {
@@ -15,7 +13,7 @@ export const documentation: AukSupportOptionsMenuItem = {
   icon: IconBook,
   action: {
     type: "link",
-    href: "https://auk.mamahuhu.dev",
+    href: "https://auk.mamahuhu.io/docs/",
   },
 }
 
@@ -39,7 +37,7 @@ export const changelog: AukSupportOptionsMenuItem = {
   icon: IconGift,
   action: {
     type: "link",
-    href: "https://auk.mamahuhu.dev/documentation/changelog",
+    href: "https://auk.mamahuhu.io/docs/reference/support/#releases-and-updates",
   },
 }
 
@@ -50,29 +48,7 @@ export const github: AukSupportOptionsMenuItem = {
   icon: IconGitHub,
   action: {
     type: "link",
-    href: "https://auk.mamahuhu.io/github",
-  },
-}
-
-export const discord: AukSupportOptionsMenuItem = {
-  id: "discord",
-  text: (t) => t("app.join_discord_community"),
-  subtitle: (t) => t("support.community"),
-  icon: IconDiscord,
-  action: {
-    type: "link",
-    href: "https://auk.mamahuhu.io/discord",
-  },
-}
-
-export const twitter: AukSupportOptionsMenuItem = {
-  id: "discord",
-  text: (t) => t("app.twitter"),
-  subtitle: (t) => t("support.twitter"),
-  icon: IconTwitter,
-  action: {
-    type: "link",
-    href: "https://auk.mamahuhu.io/twitter",
+    href: "https://github.com/mamahuhu-io/auk",
   },
 }
 
@@ -95,6 +71,4 @@ export const stdSupportOptionItems: AukSupportOptionsMenuItem[] = [
   changelog,
   github,
   invite,
-  discord,
-  twitter,
 ]

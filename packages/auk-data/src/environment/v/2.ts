@@ -6,6 +6,8 @@ export const V2_SCHEMA = V1_SCHEMA.extend({
   v: z.literal(2),
   variables: z.array(
     z.object({
+      id: z.string().optional(),
+      secretRef: z.string().optional(),
       key: z.string(),
       initialValue: z.string(),
       currentValue: z.string(),

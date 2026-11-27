@@ -34,7 +34,6 @@ import { refAutoReset } from "@vueuse/core"
 import { ref, watch } from "vue"
 import { copyToClipboard } from "~/helpers/utils/clipboard"
 
-import { platform } from "~/platform"
 import IconCheck from "~icons/lucide/check"
 import IconCopy from "~icons/lucide/copy"
 
@@ -61,9 +60,6 @@ watch(
   () => props.show,
   (goingToShow) => {
     if (goingToShow) {
-      platform.analytics?.logEvent({
-        type: "AUK_REST_CODEGEN_OPENED",
-      })
     }
   }
 )

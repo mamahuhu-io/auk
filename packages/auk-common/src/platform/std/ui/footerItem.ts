@@ -8,7 +8,7 @@ export const whatsNew: AukFooterMenuItem = {
   icon: IconGift,
   action: {
     type: "link",
-    href: "https://auk.mamahuhu.dev/documentation/changelog",
+    href: "https://auk.mamahuhu.io/docs/reference/support/#releases-and-updates",
   },
 }
 

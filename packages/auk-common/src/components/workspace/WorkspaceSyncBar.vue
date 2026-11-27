@@ -34,6 +34,7 @@
       />
     </template>
 
+    <WorkspaceReliability />
     <SyncCenterModal
       :show="showCenter"
       @close="showCenter = false"
@@ -81,6 +82,8 @@
 </template>
 
 <script setup lang="ts">
+import { syncPhase } from "~/services/workspace-storage/reliability"
+import WorkspaceReliability from "./WorkspaceReliability.vue"
 import { computed, ref, toRefs } from "vue"
 import { useI18n } from "~/composables/i18n"
 import { useGitStatus } from "~/composables/useGitStatus"
@@ -92,6 +95,7 @@ import GitOAuthModal from "./GitOAuthModal.vue"
 import GitIgnoreModal from "./GitIgnoreModal.vue"
 import WorkspaceEditModal from "./WorkspaceEditModal.vue"
 import InitialSyncModal from "./WorkspaceSyncInitialModal.vue"
+import IconAlertTriangle from "~icons/lucide/triangle-alert"
 import IconCheck from "~icons/lucide/check"
 import IconCloudOff from "~icons/lucide/cloud-off"
 import IconCloud from "~icons/lucide/cloud"
@@ -112,6 +116,7 @@ const t = useI18n()
 const { currentWorkspace } = useWorkspaceStore()
 
 const {
+  gitSyncManager,
   isGitEnabled,
   isSyncing,
   hasConflicts,
@@ -130,18 +135,27 @@ const showInitialSync = ref(false)
 const showOAuthModal = ref(false)
 const showGitIgnoreModal = ref(false)
 
-const statusType = computed(() => {
-  if (!isGitEnabled.value) return "disabled"
-  if (error.value === "INITIAL_SYNC_REQUIRED") return "setup"
-  if (hasConflicts.value) return "conflicts"
-  if (isSyncing.value) return "syncing"
-  if (lastSyncResult.value && !lastSyncResult.value.success) return "failed"
-  if (lastSyncTime.value) return "synced"
-  return "ready"
-})
+const statusType = computed(() =>
+  syncPhase({
+    enabled: isGitEnabled.value,
+    error: error.value,
+    conflicts: hasConflicts.value,
+    busy: isSyncing.value,
+    pendingPush: lastSyncResult.value?.pendingPush,
+    changes:
+      gitSyncManager.hasChanges.value ||
+      !!gitSyncManager.gitStatus.value?.behind ||
+      !!gitSyncManager.gitStatus.value?.ahead,
+    checked: !!lastSyncTime.value,
+  })
+)
 
 const statusText = computed(() => {
   switch (statusType.value) {
+    case "pending_push":
+      return t("workspace.reliability_pending_push")
+    case "changes":
+      return t("workspace.reliability_changes")
     case "disabled":
       return t("workspace.sync_center_status_disabled")
     case "setup":

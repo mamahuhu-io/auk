@@ -1,11 +1,12 @@
 <template>
+  <WorkspaceRequestContext :document="tab.document" @detach="detachWorkspace" />
   <div
-    class="sticky top-0 z-20 flex-none flex-shrink-0 bg-primary p-4 sm:flex sm:flex-shrink-0 sm:space-x-2"
+    class="sticky top-0 z-20 flex flex-wrap flex-none shrink-0 items-start gap-2 bg-primary p-4"
   >
     <div
-      class="min-w-[12rem] flex flex-1 whitespace-nowrap rounded border border-divider"
+      class="min-w-0 flex flex-[1_1_20rem] whitespace-nowrap rounded border border-divider"
     >
-      <div class="relative flex">
+      <div class="relative flex shrink-0">
         <label for="method">
           <tippy
             interactive
@@ -53,7 +54,7 @@
         </label>
       </div>
       <div
-        class="flex flex-1 whitespace-nowrap rounded-r border-l border-divider bg-primaryLight transition"
+        class="flex min-w-0 flex-1 whitespace-nowrap rounded-r border-l border-divider bg-primaryLight transition"
       >
         <SmartEnvInput
           ref="urlInput"
@@ -67,7 +68,7 @@
         />
       </div>
     </div>
-    <div class="mt-2 flex sm:mt-0">
+    <div class="flex shrink-0 flex-wrap gap-y-2">
       <AukButtonPrimary
         id="send"
         v-tippy="{ theme: 'tooltip', delay: [500, 20], allowHTML: true }"
@@ -197,18 +198,6 @@
                   "
                 />
                 <hr />
-                <AukSmartItem
-                  ref="copyRequestAction"
-                  :label="t('request.share_request')"
-                  :icon="IconShare2"
-                  :loading="fetchingShareLink"
-                  @click="
-                    () => {
-                      shareRequest()
-                      hide()
-                    }
-                  "
-                />
               </div>
             </template>
           </tippy>
@@ -236,6 +225,11 @@
 </template>
 
 <script setup lang="ts">
+import { runRESTRequest$ } from "~/helpers/RequestRunner"
+import { restHistory$ } from "~/store/history"
+
+import WorkspaceRequestContext from "~/components/workspace/RequestContext.vue"
+import { documentWorkspaceMatches } from "~/services/workspace-usability"
 import * as E from "fp-ts/Either"
 import { useI18n } from "@composables/i18n"
 import { useSetting } from "@composables/settings"
@@ -243,9 +237,9 @@ import { useReadonlyStream, useStreamSubscriber } from "@composables/stream"
 import { useToast } from "@composables/toast"
 import { useVModel } from "@vueuse/core"
 import { computed, ref, onUnmounted, watch } from "vue"
-import { defineActionHandler, invokeAction } from "~/helpers/actions"
+import { defineActionHandler } from "~/helpers/actions"
 import { getPlatformSpecialKey as getSpecialKey } from "~/helpers/platformutils"
-import { runRESTRequest$ } from "~/helpers/RequestRunner"
+
 import { AukRESTResponse } from "~/helpers/types/AukRESTResponse"
 import { editRESTRequest } from "~/store/collections"
 import IconChevronDown from "~icons/lucide/chevron-down"
@@ -254,10 +248,9 @@ import IconFileCode from "~icons/lucide/file-code"
 import IconFolderPlus from "~icons/lucide/folder-plus"
 import IconRotateCCW from "~icons/lucide/rotate-ccw"
 import IconSave from "~icons/lucide/save"
-import IconShare2 from "~icons/lucide/share-2"
 import { getDefaultRESTRequest } from "~/helpers/rest/default"
-import { RESTHistoryEntry, restHistory$ } from "~/store/history"
-import { platform } from "~/platform"
+import { RESTHistoryEntry } from "~/store/history"
+
 import { AukRESTRequest } from "@auk/data"
 import { useService } from "dioc/vue"
 import { InspectionService } from "~/services/inspection"
@@ -265,12 +258,8 @@ import { AukTab } from "~/services/tab"
 import { AukRequestDocument } from "~/helpers/rest/document"
 import { RESTTabService } from "~/services/tab/rest"
 import { getMethodLabelColor } from "~/helpers/rest/labelColoring"
-import { WorkspaceService } from "~/services/workspace.service"
-import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
-const interceptorService = useService(KernelInterceptorService)
 
 const methods = [
   "GET",
@@ -319,7 +308,6 @@ const saveTippyActions = ref<any | null>(null)
 const curl = ref<any | null>(null)
 const show = ref<any | null>(null)
 const clearAll = ref<any | null>(null)
-const copyRequestAction = ref<any | null>(null)
 const saveRequestAction = ref<any | null>(null)
 const urlInput = ref<{ focus: () => void } | null>(null)
 
@@ -333,9 +321,17 @@ const inspectionService = useService(InspectionService)
 
 const tabs = useService(RESTTabService)
 
-const workspaceService = useService(WorkspaceService)
-
+function detachWorkspace() {
+  tab.value.document.saveContext = null
+  tab.value.document.inheritedProperties = undefined
+  tab.value.document.isDirty = true
+}
 const newSendRequest = async () => {
+  if (!documentWorkspaceMatches(tab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
+
   if (newEndpoint.value === "" || /^\s+$/.test(newEndpoint.value)) {
     toast.error(`${t("empty.endpoint")}`)
     return
@@ -352,13 +348,6 @@ const newSendRequest = async () => {
   tab.value.document.testResults = null
 
   loading.value = true
-
-  platform.analytics?.logEvent({
-    type: "AUK_REQUEST_RUN",
-    platform: "rest",
-    strategy: interceptorService.current.value!.id,
-    workspaceType: workspaceService.currentWorkspace.value.type,
-  })
 
   const [cancel, streamPromise] = runRESTRequest$(tab)
   const streamResult = await streamPromise
@@ -413,7 +402,11 @@ const newSendRequest = async () => {
       () => {}
     )
   } else {
-    toast.error(`${t("error.script_fail")}`)
+    toast.error(
+      streamResult.left.includes("WORKSPACE_SECRET_MISSING")
+        ? t("usability.missing_secrets")
+        : t("error.script_fail")
+    )
     let error: Error
     if (typeof streamResult.left === "string") {
       error = { name: "RequestFailure", message: streamResult.left }
@@ -524,14 +517,6 @@ const updateRESTResponse = (response: AukRESTResponse | null) => {
   tab.value.document.response = response
 }
 
-const fetchingShareLink = ref(false)
-
-const shareRequest = () => {
-  invokeAction("share.request", {
-    request: tab.value.document.request,
-  })
-}
-
 const cycleUpMethod = () => {
   const currentIndex = methods.indexOf(newMethod.value)
   if (currentIndex === -1) {
@@ -559,8 +544,15 @@ const cycleDownMethod = () => {
 }
 
 const saveRequest = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
+  if (!documentWorkspaceMatches(tab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
+
+  if (!documentWorkspaceMatches(tab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
 
   const saveCtx = tab.value.document.saveContext
 
@@ -581,13 +573,6 @@ const saveRequest = async () => {
 
       tab.value.document.isDirty = false
 
-      platform.analytics?.logEvent({
-        type: "AUK_SAVE_REQUEST",
-        platform: "rest",
-        createdNow: false,
-        workspaceType: "personal",
-      })
-
       toast.success(`${t("request.saved")}`)
     } catch (_e) {
       tab.value.document.saveContext = undefined
@@ -606,7 +591,6 @@ defineActionHandler("request.send-cancel", () => {
   else cancelRequest()
 })
 defineActionHandler("request.reset", clearContent)
-defineActionHandler("request.share-request", shareRequest)
 defineActionHandler("request.method.next", cycleDownMethod)
 defineActionHandler("request.method.prev", cycleUpMethod)
 defineActionHandler("request-response.save", saveRequest)

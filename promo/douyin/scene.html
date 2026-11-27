@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, initial-scale=1" />
+    <title>Auk · Douyin promo</title>
+    <style>
+      :root {
+        --bg: #080e0b;
+        --ink: #f2f8f4;
+        --muted: #a8bdb1;
+        --dim: #6f8479;
+        --accent: #7fd3ab;
+        --accent-deep: #2f8f68;
+        --warm: #f5b971;
+        --line: rgba(255, 255, 255, 0.12);
+        --panel: rgba(18, 30, 25, 0.86);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      .bg {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(900px 700px at 18% 10%, rgba(47, 143, 104, 0.22), transparent 65%),
+          radial-gradient(900px 900px at 88% 78%, rgba(38, 96, 78, 0.28), transparent 70%),
+          linear-gradient(180deg, #0a120e 0%, #080e0b 55%, #050a08 100%);
+      }
+      .blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.5; }
+      .blob.a { width: 640px; height: 640px; left: -160px; top: 420px; background: #1d6b4f; }
+      .blob.b { width: 720px; height: 720px; right: -260px; top: 980px; background: #144a3a; }
+      .grid {
+        position: absolute; inset: 0; opacity: 0.22;
+        background-image:
+          linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 78%);
+      }
+      .side-label {
+        position: absolute; right: 30px; top: 840px; transform: rotate(90deg);
+        transform-origin: right top; color: var(--dim);
+        font-size: 16px; letter-spacing: 0.32em; font-weight: 600; opacity: 0.55;
+      }
+      .topbar {
+        position: absolute; left: 70px; right: 70px; top: 58px; z-index: 40;
+        display: flex; align-items: center; gap: 18px;
+      }
+      .brand-mini { display: flex; align-items: center; gap: 13px; }
+      .brand-mini img { width: 44px; height: 44px; border-radius: 12px; }
+      .brand-mini span {
+        font-size: 24px; font-weight: 800; letter-spacing: 0.18em; color: var(--ink);
+      }
+      .topbar .meta {
+        margin-left: auto; font-size: 16px; letter-spacing: 0.22em;
+        color: var(--dim); font-weight: 600;
+      }
+      .progress-track {
+        position: absolute; left: 70px; right: 70px; top: 122px; height: 3px;
+        background: rgba(255,255,255,.09); border-radius: 3px; z-index: 40;
+      }
+      .progress-fill {
+        height: 100%; width: 0%; border-radius: 3px;
+        background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+      }
+
+      .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+
+      .kicker {
+        position: absolute; left: 80px; top: 300px;
+        font-size: 19px; font-weight: 700; letter-spacing: 0.3em; color: var(--accent);
+      }
+      .kicker::before {
+        content: ""; display: inline-block; width: 34px; height: 2px;
+        background: var(--accent); vertical-align: middle; margin-right: 14px;
+        transform: translateY(-2px);
+      }
+
+      h1, h2, h3, p { margin: 0; }
+      .display {
+        font-weight: 800; line-height: 1.1; letter-spacing: -0.015em;
+        font-size: 92px;
+      }
+      .h2 {
+        position: absolute; left: 80px; top: 360px; width: 920px;
+        font-size: 74px; line-height: 1.18; font-weight: 800; letter-spacing: -0.01em;
+      }
+      .h2 em { font-style: normal; color: var(--accent); }
+      .sub {
+        position: absolute; left: 80px; width: 920px;
+        font-size: 28px; line-height: 1.6; color: var(--muted); font-weight: 500;
+      }
+
+      .shot {
+        position: absolute; border-radius: 22px; overflow: hidden;
+        border: 1px solid rgba(255,255,255,.16);
+        background: #fff;
+        box-shadow: 0 40px 110px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.25);
+      }
+      .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .shot.dim { filter: brightness(.92) saturate(.96); }
+
+      .chip {
+        position: absolute; display: inline-flex; align-items: center; gap: 10px;
+        padding: 12px 20px; border-radius: 999px;
+        background: rgba(10, 20, 16, 0.82); border: 1px solid var(--line);
+        font-size: 22px; font-weight: 700; color: var(--ink);
+        backdrop-filter: blur(8px); box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      }
+      .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+      .chip.warm { color: var(--warm); }
+      .chip.warm .dot { background: var(--warm); }
+
+      /* ---------- scene 1 ---------- */
+      #s1 .cloud {
+        position: absolute; right: 40px; top: 560px; width: 360px; opacity: .13;
+      }
+      #s1 .hook-eyebrow {
+        position: absolute; left: 80px; top: 640px; font-size: 20px;
+        letter-spacing: 0.32em; color: var(--accent); font-weight: 700;
+      }
+      #s1 .hook-line1 {
+        position: absolute; left: 80px; top: 710px; font-size: 108px;
+        font-weight: 800; letter-spacing: -0.02em;
+      }
+      #s1 .hook-line2 {
+        position: absolute; left: 80px; top: 850px; font-size: 96px;
+        font-weight: 800; letter-spacing: -0.02em;
+      }
+      #s1 .hook-line2 .warm { color: var(--warm); }
+      #s1 .hook-rule {
+        position: absolute; left: 84px; top: 1000px; height: 5px; width: 240px;
+        background: linear-gradient(90deg, var(--warm), transparent); border-radius: 4px;
+      }
+      #s1 .hook-sub {
+        position: absolute; left: 80px; top: 1060px; font-size: 34px;
+        color: var(--muted); font-weight: 500; letter-spacing: 0.04em;
+      }
+      #s1 .hook-tag {
+        position: absolute; left: 80px; bottom: 200px; font-size: 20px;
+        color: var(--dim); letter-spacing: 0.18em; font-weight: 600;
+      }
+      .ring {
+        position: absolute; border-radius: 50%; border: 1px solid rgba(127,211,171,.16);
+      }
+      #s1 .r1 { width: 900px; height: 900px; left: 90px; top: 520px; }
+      #s1 .r2 { width: 640px; height: 640px; left: 220px; top: 650px; border-color: rgba(127,211,171,.1); }
+
+      /* ---------- scene 2 ---------- */
+      #s2 .lockup {
+        position: absolute; left: 80px; top: 300px; display: flex;
+        align-items: center; gap: 26px;
+      }
+      #s2 .lockup img { width: 108px; height: 108px; border-radius: 28px; }
+      #s2 .lockup .name { font-size: 84px; font-weight: 800; letter-spacing: -0.02em; }
+      #s2 .lockup .tag {
+        font-size: 22px; letter-spacing: 0.24em; color: var(--accent);
+        font-weight: 700; margin-top: 10px;
+      }
+      #s2 .intro-sub {
+        position: absolute; left: 82px; top: 500px; font-size: 40px;
+        color: #c3d3c8; font-weight: 500; line-height: 1.55;
+      }
+      #s2 .intro-sub b { color: var(--ink); font-weight: 700; }
+      #s2 .hero-shot { left: 70px; top: 720px; width: 940px; height: 562px; }
+      #s2 .chip-a { left: 100px; top: 660px; }
+      #s2 .chip-b { right: 100px; top: 1230px; }
+      #s2 .feats {
+        position: absolute; left: 80px; top: 1360px; display: flex; gap: 12px;
+      }
+      #s2 .feats span {
+        padding: 10px 18px; border-radius: 999px; font-size: 21px; font-weight: 600;
+        color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.03);
+      }
+      #s2 .foot {
+        position: absolute; left: 80px; top: 1470px; font-size: 25px;
+        color: var(--dim); letter-spacing: 0.06em;
+      }
+      #s2 .foot b { color: var(--muted); font-weight: 600; }
+
+      /* ---------- scene 3 ---------- */
+      #s3 .h2 { top: 330px; }
+      #s3 .cards { position: absolute; left: 80px; top: 620px; width: 920px; }
+      .pcard {
+        display: flex; align-items: center; gap: 26px;
+        height: 142px; margin-bottom: 20px; padding: 0 30px;
+        border-radius: 22px; background: var(--panel);
+        border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.3);
+      }
+      .pcard .ico {
+        width: 72px; height: 72px; flex: 0 0 72px; border-radius: 20px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(127,211,171,.12); border: 1px solid rgba(127,211,171,.28);
+        color: var(--accent);
+      }
+      .pcard .ico svg { width: 36px; height: 36px; }
+      .pcard h3 { font-size: 38px; font-weight: 700; letter-spacing: -0.01em; }
+      .pcard p { font-size: 25px; color: var(--muted); margin-top: 6px; }
+      #s3 .secrets { left: 80px; top: 1160px; width: 920px; height: 280px; }
+      #s3 .foot {
+        position: absolute; left: 80px; top: 1490px; font-size: 24px;
+        color: var(--dim); letter-spacing: 0.05em;
+      }
+      #s3 .foot b { color: var(--muted); }
+
+      /* ---------- scene 4 ---------- */
+      #s4 .h2 { top: 315px; font-size: 70px; }
+      #s4 .ws-wrap { position: absolute; left: 70px; top: 620px; width: 940px; }
+      .ws-card {
+        width: 500px; height: 168px; padding: 24px 28px; margin-bottom: 22px;
+        border-radius: 22px; background: var(--panel); border: 1px solid var(--line);
+        box-shadow: 0 22px 55px rgba(0,0,0,.32);
+      }
+      .ws-card .top { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 700; }
+      .ws-card .top .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+      .ws-card .top .branch {
+        margin-left: auto; font-size: 19px; color: var(--accent); font-weight: 700;
+        padding: 6px 13px; border-radius: 999px; background: rgba(127,211,171,.12);
+        border: 1px solid rgba(127,211,171,.24);
+      }
+      .ws-card .path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 21px; color: var(--muted); margin-top: 12px;
+      }
+      .ws-card .meta { font-size: 19px; color: var(--dim); margin-top: 8px; }
+      #s4 .ws-shot { position: absolute; right: 70px; top: 620px; width: 440px; height: 484px; }
+      #s4 .ws-shot img { object-fit: cover; object-position: top center; }
+      #s4 .foot {
+        position: absolute; left: 80px; top: 1390px; font-size: 27px;
+        color: var(--muted); letter-spacing: 0.04em;
+      }
+      #s4 .isolation {
+        position: absolute; left: 80px; top: 1460px; font-size: 23px;
+        color: var(--dim); letter-spacing: 0.04em;
+      }
+      #s4 .isolation b { color: var(--muted); font-weight: 600; }
+      #s4 .foot b { color: var(--accent); }
+
+      /* ---------- scene 5 ---------- */
+      #s5 .h2 { top: 360px; font-size: 66px; }
+      #s5 .sync-shot { left: 120px; top: 510px; width: 660px; height: 602px; }
+      #s5 .conflict-shot { left: 90px; top: 1210px; width: 900px; height: 267px; }
+      #s5 .bullets { position: absolute; left: 80px; top: 1520px; width: 920px; }
+      #s5 .bullet {
+        display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+        font-size: 27px; color: var(--muted); font-weight: 500;
+      }
+      #s5 .bullet .tick {
+        width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
+        background: rgba(127,211,171,.14); color: var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; font-weight: 800; border: 1px solid rgba(127,211,171,.3);
+      }
+      #s5 .badge {
+        position: absolute; left: 80px; top: 1136px;
+        display: inline-flex; align-items: center; gap: 12px;
+        padding: 12px 20px; border-radius: 999px;
+        background: rgba(245,185,113,.14); border: 1px solid rgba(245,185,113,.4);
+        color: var(--warm); font-size: 21px; font-weight: 700;
+      }
+
+      /* ---------- scene 6 ---------- */
+      #s6 .cta-glow {
+        position: absolute; left: 190px; top: 420px; width: 700px; height: 700px;
+        border-radius: 50%; background: radial-gradient(circle, rgba(127,211,171,.28), transparent 62%);
+        filter: blur(30px);
+      }
+      #s6 .cta-logo {
+        position: absolute; left: 450px; top: 500px; width: 180px; height: 180px;
+        border-radius: 46px; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      }
+      #s6 .cta-name {
+        position: absolute; left: 0; right: 0; top: 720px; text-align: center;
+        font-size: 130px; font-weight: 800; letter-spacing: -0.03em;
+      }
+      #s6 .cta-tag {
+        position: absolute; left: 0; right: 0; top: 900px; text-align: center;
+        font-size: 46px; color: var(--ink); font-weight: 600; letter-spacing: 0.02em;
+      }
+      #s6 .pills {
+        position: absolute; left: 0; right: 0; top: 1000px; display: flex;
+        justify-content: center; gap: 14px;
+      }
+      #s6 .pills span {
+        padding: 12px 22px; border-radius: 999px; font-size: 22px; font-weight: 600;
+        color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.03);
+      }
+      #s6 .links {
+        position: absolute; left: 0; right: 0; top: 1160px; text-align: center;
+      }
+      #s6 .links .site {
+        font-size: 38px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em;
+      }
+      #s6 .links .gh { font-size: 23px; color: var(--dim); margin-top: 16px; }
+      #s6 .cta {
+        position: absolute; left: 290px; top: 1320px; width: 500px; height: 96px;
+        border-radius: 999px; background: var(--accent); color: #0b1d15;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 32px; font-weight: 800; letter-spacing: 0.02em;
+        box-shadow: 0 20px 60px rgba(127,211,171,.28);
+      }
+      #s6 .cta-foot {
+        position: absolute; left: 0; right: 0; top: 1500px; text-align: center;
+        font-size: 20px; color: var(--dim); letter-spacing: 0.16em;
+      }
+      #s6 .cta-strip {
+        position: absolute; left: 0; right: 0; top: 1570px; text-align: center;
+        font-size: 19px; color: var(--dim); letter-spacing: 0.1em;
+      }
+      #s6 .underline {
+        position: absolute; left: 350px; top: 960px; width: 380px; height: 3px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="bg"></div>
+      <div class="grid"></div>
+      <div class="blob a" id="blob-a"></div>
+      <div class="blob b" id="blob-b"></div>
+      <div class="side-label">LOCAL FIRST</div>
+
+      <div class="topbar">
+        <div class="brand-mini">
+          <img src="/website/public/assets/logo.svg" alt="" />
+          <span>AUK</span>
+        </div>
+        <div class="meta">API WORKSPACE</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+      <!-- 1. hook -->
+      <section class="scene" id="s1">
+        <svg class="cloud" viewBox="0 0 200 130" fill="none" stroke="#7fd3ab" stroke-width="4">
+          <path d="M56 105h96a30 30 0 0 0 3-59.8A46 46 0 0 0 65 52a27 27 0 0 0-9 53z" />
+          <path d="M40 20 168 128" stroke="#f5b971" stroke-width="6" stroke-linecap="round" />
+        </svg>
+        <div class="ring r1" id="hook-r1"></div>
+        <div class="ring r2" id="hook-r2"></div>
+        <div class="hook-eyebrow" id="hook-eyebrow">LOCAL-FIRST · API WORKSPACE</div>
+        <h1 class="hook-line1" id="hook-l1">你的 API 请求</h1>
+        <h1 class="hook-line2" id="hook-l2">真的要交给<span class="warm">云端</span>吗？</h1>
+        <div class="hook-rule" id="hook-rule"></div>
+        <div class="hook-sub" id="hook-sub">调试数据，应该留在你手里。</div>
+        <div class="hook-tag" id="hook-tag">AUK / 本地优先</div>
+      </section>
+
+      <!-- 2. positioning -->
+      <section class="scene" id="s2">
+        <div class="lockup" id="s2-lockup">
+          <img src="/website/public/assets/logo.svg" alt="" />
+          <div>
+            <div class="name">Auk</div>
+            <div class="tag">LOCAL-FIRST API WORKSPACE</div>
+          </div>
+        </div>
+        <div class="intro-sub" id="s2-sub">
+          本地优先的 <b>API 工作台</b><br />
+          请求、集合、环境，都在你自己的目录里。
+        </div>
+        <div class="chip" id="s2-chip-a" style="left:100px; top:655px">
+          <span class="dot"></span> GET · 200 OK
+        </div>
+        <div class="shot hero-shot" id="s2-shot">
+          <img src="/website/src/assets/screenshots/auk-macos-light.png" alt="" />
+        </div>
+        <div class="chip" id="s2-chip-b" style="right:90px; top:1300px">
+          ~/projects/acme-api
+        </div>
+        <div class="feats" id="s2-feats"><span>本地文件</span><span>可选 Git</span><span>开源</span></div>
+        <div class="foot" id="s2-foot">请求默认直连你填写的 API <b>· 也可按需选择代理</b></div>
+      </section>
+
+      <!-- 3. privacy -->
+      <section class="scene" id="s3">
+        <div class="kicker">PRIVACY BY DEFAULT</div>
+        <h2 class="h2">你的数据，<br /><em>默认在你手里。</em></h2>
+        <div class="cards">
+          <div class="pcard" id="pcard-1">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.7-3.4 3.2-5.2 6.5-5.2s5.8 1.8 6.5 5.2"/></svg></div>
+            <div><h3>不强制账号</h3><p>打开就能用，不用先注册</p></div>
+          </div>
+          <div class="pcard" id="pcard-2">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.2"/><path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10"/><circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+            <div><h3>秘密值只存本机</h3><p>不写进工作区文件，也不随 Git 共享</p></div>
+          </div>
+          <div class="pcard" id="pcard-3">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="5.5" r="2.4"/><circle cx="17" cy="5.5" r="2.4"/><circle cx="12" cy="18.5" r="2.4"/><path d="M7 8v2.2c0 2 1.6 3.6 3.6 3.6h2.8c2 0 3.6-1.6 3.6-3.6V8"/><path d="M12 13.8v2.3"/></svg></div>
+            <div><h3>Git 按需开启</h3><p>不开 Git，它就是一组本地文件</p></div>
+          </div>
+        </div>
+        <div class="shot dim secrets" id="s3-shot">
+          <img src="/website/src/assets/screenshots/guides/environment-secrets.png" alt="" />
+        </div>
+        <div class="foot" id="s3-foot">本地优先，但请求仍会发往 <b>你自己填写的 API</b></div>
+      </section>
+
+      <!-- 4. workspaces -->
+      <section class="scene" id="s4">
+        <div class="kicker">MULTI-WORKSPACE · GIT</div>
+        <h2 class="h2">一个工作区，<br /><em>一套 Git。</em></h2>
+        <div class="ws-wrap">
+          <div class="ws-card" id="ws-1">
+            <div class="top"><span class="dot"></span> Work <span class="branch">⑂ main</span></div>
+            <div class="path">~/work/auk-work</div>
+            <div class="meta">company.git · 自动同步</div>
+          </div>
+          <div class="ws-card" id="ws-2">
+            <div class="top"><span class="dot"></span> Personal <span class="branch">⑂ main</span></div>
+            <div class="path">~/projects/auk-personal</div>
+            <div class="meta">github.com/me · 自动同步</div>
+          </div>
+          <div class="ws-card" id="ws-3">
+            <div class="top"><span class="dot"></span> Client A <span class="branch">⑂ release</span></div>
+            <div class="path">~/clients/acme-api</div>
+            <div class="meta">gitlab.com/acme · 按需同步</div>
+          </div>
+        </div>
+        <div class="shot ws-shot" id="s4-shot">
+          <img src="/promo/douyin/assets/workspace-switch.png" alt="" />
+        </div>
+        <div class="foot" id="s4-foot">切换工作区，就是 <b>切换项目</b>。</div>
+        <div class="isolation" id="s4-isolation">每个目录 <b>独立实例 ID · 独立密钥 · 独立变量当前值</b></div>
+      </section>
+
+      <!-- 5. sync + conflicts -->
+      <section class="scene" id="s5">
+        <div class="kicker">SYNC &amp; CONFLICTS</div>
+        <h2 class="h2">同步，<em>按工作区独立。</em></h2>
+        <div class="shot sync-shot" id="s5-sync">
+          <img src="/website/src/assets/screenshots/guides/git-sync.png" alt="" />
+        </div>
+        <div class="badge" id="s5-badge">冲突不静默选边</div>
+        <div class="shot conflict-shot" id="s5-conflict">
+          <img src="/website/src/assets/screenshots/guides/git-conflicts.png" alt="" />
+        </div>
+        <div class="bullets">
+          <div class="bullet" id="s5-b1"><span class="tick">✓</span> 自动同步 · 默认 5 分钟，可按工作区调整</div>
+          <div class="bullet" id="s5-b2"><span class="tick">✓</span> 本地 / 远程 / 合并，由你决定</div>
+          <div class="bullet" id="s5-b3"><span class="tick">✓</span> 同步历史只保存在本机</div>
+        </div>
+      </section>
+
+      <!-- 6. cta -->
+      <section class="scene" id="s6">
+        <div class="cta-glow"></div>
+        <img class="cta-logo" id="cta-logo" src="/website/public/assets/logo.svg" alt="" />
+        <div class="cta-name" id="cta-name">Auk</div>
+        <div class="cta-tag" id="cta-tag">你的 API，你的工作区。</div>
+        <div class="underline" id="cta-underline"></div>
+        <div class="pills" id="cta-pills">
+          <span>开源</span><span>macOS</span><span>本地优先</span><span>Git 可选</span>
+        </div>
+        <div class="links" id="cta-links">
+          <div class="site">auk.mamahuhu.io</div>
+          <div class="gh">github.com/mamahuhu-io/auk</div>
+        </div>
+        <div class="cta" id="cta-button">官网下载 · 搜索 Auk</div>
+        <div class="cta-foot" id="cta-foot">YOUR APIS. YOUR WORKSPACE.</div>
+        <div class="cta-strip" id="cta-strip">OPEN SOURCE · MIT · macOS 客户端</div>
+      </section>
+    </div>
+
+    <script>
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const easeOut = (p) => 1 - Math.pow(1 - clamp(p), 3);
+      const easeInOut = (p) => {
+        p = clamp(p);
+        return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      };
+      const range = (p, a, b) => clamp((p - a) / (b - a));
+      const $ = (id) => document.getElementById(id);
+
+      const SCENES = [
+        { id: "s1", start: 0, end: 4.6 },
+        { id: "s2", start: 4.6, end: 13.1 },
+        { id: "s3", start: 13.1, end: 20.5 },
+        { id: "s4", start: 20.5, end: 30.9 },
+        { id: "s5", start: 30.9, end: 40.6 },
+        { id: "s6", start: 40.6, end: 49.0 },
+      ];
+      window.DURATION = SCENES[SCENES.length - 1].end;
+
+      function show(el, p, delay = 0, dist = 34) {
+        const q = easeOut(range(p, delay, delay + 0.26));
+        el.style.opacity = q;
+        el.style.transform = `translateY(${(1 - q) * dist}px)`;
+      }
+      function fade(el, p, delay = 0) {
+        const q = easeOut(range(p, delay, delay + 0.26));
+        el.style.opacity = q;
+      }
+      function scaleIn(el, p, delay = 0, from = 0.94) {
+        const q = easeOut(range(p, delay, delay + 0.3));
+        el.style.opacity = q;
+        el.style.transform = `scale(${from + (1 - from) * q})`;
+      }
+
+      function render1(p, t) {
+        fade($("hook-eyebrow"), p, -0.04);
+        show($("hook-l1"), p, -0.12, 46);
+        show($("hook-l2"), p, -0.04, 46);
+        const rule = easeOut(range(p, 0.44, 0.7));
+        $("hook-rule").style.width = `${240 * rule}px`;
+        $("hook-rule").style.opacity = rule;
+        show($("hook-sub"), p, 0.5, 24);
+        fade($("hook-tag"), p, 0.65);
+        $("hook-r1").style.opacity = 0.7 * range(p, 0.1, 0.8);
+        $("hook-r1").style.transform = `scale(${0.86 + p * 0.16})`;
+        $("hook-r2").style.opacity = 0.5 * range(p, 0.3, 1);
+        $("hook-r2").style.transform = `scale(${0.9 + p * 0.12})`;
+      }
+
+      function render2(p, t) {
+        scaleIn($("s2-lockup"), p, 0.02, 0.92);
+        show($("s2-sub"), p, 0.12, 30);
+        fade($("s2-chip-a"), p, 0.22);
+        const q = easeOut(range(p, 0.2, 0.55));
+        $("s2-shot").style.opacity = q;
+        $("s2-shot").style.transform = `translateY(${(1 - q) * 70}px) scale(${1.04 - 0.04 * q})`;
+        fade($("s2-chip-b"), p, 0.42);
+        fade($("s2-feats"), p, 0.5);
+        fade($("s2-foot"), p, 0.6);
+      }
+
+      function render3(p, t) {
+        fade(document.querySelector("#s3 .kicker"), p, 0.01);
+        show(document.querySelector("#s3 .h2"), p, 0.08, 36);
+        ["pcard-1", "pcard-2", "pcard-3"].forEach((id, i) => {
+          show($(id), p, 0.16 + i * 0.09, 44);
+        });
+        const q = easeOut(range(p, 0.42, 0.68));
+        $("s3-shot").style.opacity = q;
+        $("s3-shot").style.transform = `translateY(${(1 - q) * 40}px)`;
+        fade($("s3-foot"), p, 0.56);
+      }
+
+      function render4(p, t) {
+        fade(document.querySelector("#s4 .kicker"), p, 0.01);
+        show(document.querySelector("#s4 .h2"), p, 0.08, 36);
+        ["ws-1", "ws-2", "ws-3"].forEach((id, i) => {
+          show($(id), p, 0.18 + i * 0.1, 46);
+        });
+        const q = easeOut(range(p, 0.44, 0.7));
+        $("s4-shot").style.opacity = q;
+        $("s4-shot").style.transform = `translateX(${(1 - q) * 40}px)`;
+        fade($("s4-foot"), p, 0.5);
+        fade($("s4-isolation"), p, 0.58);
+      }
+
+      function render5(p, t) {
+        fade(document.querySelector("#s5 .kicker"), p, 0.01);
+        show(document.querySelector("#s5 .h2"), p, 0.08, 36);
+        const q = easeOut(range(p, 0.16, 0.42));
+        $("s5-sync").style.opacity = q;
+        $("s5-sync").style.transform = `translateY(${(1 - q) * 50}px)`;
+        fade($("s5-badge"), p, 0.38);
+        const c = easeOut(range(p, 0.44, 0.66));
+        $("s5-conflict").style.opacity = c;
+        $("s5-conflict").style.transform = `translateY(${(1 - c) * 40}px)`;
+        ["s5-b1", "s5-b2", "s5-b3"].forEach((id, i) => show($(id), p, 0.5 + i * 0.07, 24));
+      }
+
+      function render6(p, t) {
+        const l = easeOut(range(p, 0.02, 0.3));
+        $("cta-logo").style.opacity = l;
+        $("cta-logo").style.transform = `scale(${0.8 + 0.2 * l}) rotate(${(1 - l) * -6}deg)`;
+        show($("cta-name"), p, 0.1, 30);
+        fade($("cta-tag"), p, 0.2);
+        const u = easeOut(range(p, 0.26, 0.46));
+        $("cta-underline").style.opacity = u;
+        $("cta-underline").style.transform = `scaleX(${u})`;
+        fade($("cta-pills"), p, 0.3);
+        fade($("cta-links"), p, 0.38);
+        scaleIn($("cta-button"), p, 0.46, 0.9);
+        fade($("cta-foot"), p, 0.56);
+        fade($("cta-strip"), p, 0.66);
+      }
+
+      const renderers = { s1: render1, s2: render2, s3: render3, s4: render4, s5: render5, s6: render6 };
+
+      window.renderAt = function (t) {
+        t = clamp(t, 0, window.DURATION);
+        for (const sc of SCENES) {
+          const el = $(sc.id);
+          const active = t >= sc.start && t < sc.end + 0.001;
+          el.style.visibility = active ? "visible" : "hidden";
+          el.style.opacity = 1;
+          if (active) renderers[sc.id]((t - sc.start) / (sc.end - sc.start), t - sc.start);
+        }
+        $("progress").style.width = `${(t / window.DURATION) * 100}%`;
+        $("blob-a").style.transform = `translate(${Math.sin(t * 0.22) * 34}px, ${Math.cos(t * 0.17) * 26}px)`;
+        $("blob-b").style.transform = `translate(${Math.cos(t * 0.19) * 40}px, ${Math.sin(t * 0.14) * 30}px)`;
+      };
+
+      window.__ready = new Promise((resolve) => {
+        const imgs = Array.from(document.images);
+        let left = imgs.length;
+        const done = () => (--left <= 0 ? resolve(true) : null);
+        imgs.forEach((img) => {
+          if (img.complete && img.naturalWidth) done();
+          else {
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+          }
+        });
+        if (!imgs.length) resolve(true);
+        document.fonts.ready.then(() => resolve(true));
+      });
+      window.renderAt(0);
+    </script>
+  </body>
+</html>

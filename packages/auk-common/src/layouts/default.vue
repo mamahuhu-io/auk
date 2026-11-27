@@ -17,16 +17,7 @@
           >
             <AppSidenav />
           </Pane>
-          <Pane
-            v-if="showOrgSidebar"
-            style="width: auto; height: auto"
-            class="hidden !overflow-auto md:flex md:flex-col"
-          >
-            <component
-              :is="platform.organization.customOrganizationSidebarComponent"
-            />
-          </Pane>
-          <!-- Changed to !overflow-auto to allow organization sidebar and main content to scroll independently -->
+
           <Pane class="flex flex-1 !overflow-auto">
             <Splitpanes
               class="no-splitter"
@@ -100,14 +91,13 @@ import { RouterView, useRouter } from "vue-router"
 
 import { useI18n } from "~/composables/i18n"
 import { useToast } from "~/composables/toast"
-import { InvocationTriggers, defineActionHandler } from "~/helpers/actions"
+import { defineActionHandler } from "~/helpers/actions"
 import { hookKeybindingsListener } from "~/helpers/keybindings"
 import { listenDesktopEvent } from "~/platform/capabilities"
 import { applySetting, toggleSetting } from "~/store/settings"
 import { platform } from "~/platform"
-import { AukSpotlightSessionEventData } from "~/platform/analytics"
 import { PersistenceService } from "~/services/persistence"
-import { SpotlightService } from "~/services/spotlight"
+
 import { UIExtensionService } from "~/services/ui-extension.service"
 import GitConflictBanner from "~/components/workspace/GitConflictBanner.vue"
 import GitConflictModal from "~/components/workspace/GitConflictModal.vue"
@@ -128,21 +118,12 @@ const toast = useToast()
 const t = useI18n()
 
 const persistenceService = useService(PersistenceService)
-const spotlightService = useService(SpotlightService)
 const uiExtensionService = useService(UIExtensionService)
 
 const rootExtensionComponents = uiExtensionService.rootUIExtensionComponents
 
 const HAS_OPENED_SPOTLIGHT = useSetting("HAS_OPENED_SPOTLIGHT")
 let unlistenMenuOpenSettings: (() => void) | null = null
-
-// Show organization sidebar if organization switching is enabled and sidebar component is provided
-const showOrgSidebar = computed(() => {
-  return (
-    platform.organization?.organizationSwitchingEnabled === true &&
-    platform.organization.customOrganizationSidebarComponent
-  )
-})
 
 onBeforeMount(() => {
   if (!mdAndLarger.value) {
@@ -167,7 +148,10 @@ onMounted(async () => {
             await persistenceService.setLocalConfig("cookiesAllowed", "yes")
             toastObject.goAway(0)
             window
-              .open("https://auk.mamahuhu.dev/support/privacy", "_blank")
+              .open(
+                "https://auk.mamahuhu.io/docs/reference/about/#workspace-data",
+                "_blank"
+              )
               ?.focus()
           },
         },
@@ -208,18 +192,7 @@ const spacerClass = computed(() =>
   expandNavigation.value ? "spacer-small" : "spacer-expand"
 )
 
-defineActionHandler("modals.search.toggle", (_, trigger) => {
-  const triggerMethodMap: Record<
-    InvocationTriggers,
-    AukSpotlightSessionEventData["method"]
-  > = {
-    keypress: "keyboard-shortcut",
-    mouseclick: "click-spotlight-bar",
-  }
-  spotlightService.setAnalyticsData({
-    method: triggerMethodMap[trigger as InvocationTriggers],
-  })
-
+defineActionHandler("modals.search.toggle", () => {
   showSearch.value = !showSearch.value
   !HAS_OPENED_SPOTLIGHT.value && toggleSetting("HAS_OPENED_SPOTLIGHT")
 })

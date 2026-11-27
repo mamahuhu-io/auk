@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Kopiëren",
     "copy_interface_type": "Kopieer interface type",
-    "copy_user_id": "Kopieer gebruikers authentificatietoken",
-    "developer_option": "Ontwikkelaarsopties",
-    "developer_option_description": "Ontwikkelaarstools die helpen bij de ontwikkeling en onderhoud van Auk.",
     "discord": "Discord",
     "documentation": "Documentatie",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Word lid van onze Discord-community",
     "keyboard_shortcuts": "Toetsenbord sneltoetsen",
     "name": "Auk",
-    "new_version_found": "Nieuwe versie gevonden. Vernieuwen om te updaten.",
-    "open_in_auk": "Open in Auk",
     "options": "Options",
     "proxy_privacy_policy": "Proxy-privacybeleid",
     "reload": "Herladen",
@@ -105,27 +100,6 @@
     "whats_new": "Wat is er nieuw?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Account bestaat met verschillende inloggegevens. Log in om beide accounts te koppelen",
-    "all_sign_in_options": "Alle aanmeldmogelijkheden",
-    "continue_with_auth_provider": "Ga verder met {provider}",
-    "continue_with_email": "Ga verder met e-mail",
-    "continue_with_github": "Ga verder met GitHub",
-    "continue_with_github_enterprise": "Ga verder met GitHub Enterprise",
-    "continue_with_google": "Ga verder met Google",
-    "continue_with_microsoft": "Ga verder met Microsoft",
-    "email": "E-mail",
-    "logged_out": "Uitgelogd",
-    "login": "Log in",
-    "login_success": "Succesvol ingelogd",
-    "login_to_auk": "Inloggen op Auk",
-    "logout": "Uitloggen",
-    "re_enter_email": "E-mailadres opnieuw invoeren",
-    "send_magic_link": "Stuur een magische link",
-    "sync": "Synchroniseren",
-    "we_sent_magic_link": "We hebben je een magische link gestuurd!",
-    "we_sent_magic_link_description": "Controleer je mailbox. We hebben een e-mail gestuurd naar {email}. Het bevat een magische link waarmee je kunt inloggen."
   },
   "authorization": {
     "generate_token": "Token genereren",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Weet u zeker dat u dit tabblad wilt sluiten?",
     "close_unsaved_tabs": "Weet u zeker dat u alle tabbladen wilt sluiten? {count} niet-opgeslagen tabbladen gaan verloren.",
-    "logout": "Weet u zeker dat u wilt uitloggen?",
     "remove_collection": "Weet je zeker dat je deze collectie definitief wilt verwijderen?",
     "remove_environment": "Weet u zeker dat u deze omgeving permanent wilt verwijderen?",
     "remove_folder": "Weet u zeker dat u deze map definitief wilt verwijderen?",
     "remove_history": "Weet je zeker dat je hele geschiedenis permanent wilt verwijderen?",
     "remove_request": "Weet u zeker dat u dit verzoek definitief wilt verwijderen?",
     "remove_shared_request": "Weet u zeker dat u dit gedeelde verzoek definitief wilt verwijderen?",
-    "remove_telemetry": "Weet u zeker dat u zich wilt afmelden voor telemetrie?",
     "request_change": "Weet u zeker dat u het huidige verzoek wilt verwijderen; niet-opgeslagen wijzigingen gaan verloren.",
     "save_unsaved_tab": "Wilt u de wijzigingen die op dit tabblad zijn aangebracht opslaan?",
-    "sync": "Weet u zeker dat u deze werkruimte wilt synchroniseren?",
     "delete_access_token": "Weet u zeker dat u het toegangstoken {tokenLabel} wilt verwijderen?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Map is leeg",
     "headers": "Dit verzoek heeft geen headers",
     "history": "Geschiedenis is leeg",
-    "invites": "Invite list is empty",
     "members": "Team is leeg",
     "parameters": "Dit verzoek heeft geen parameters",
-    "pending_invites": "Er zijn geen uitnodigingen in behandeling voor dit team.",
-    "profile": "Log in om uw profiel te bekijken",
     "protocols": "Protocollen zijn leeg",
     "request_variables": "Dit verzoek heeft geen verzoekvariabelen",
     "schema": "Verbinding maken met een GraphQL-eindpunt",
     "secret_environments": "Geheimen worden niet gesynchroniseerd met Auk",
     "shared_requests": "Gedeelde verzoeken zijn leeg",
-    "shared_requests_logout": "Log in om uw gedeelde verzoeken te bekijken of een nieuwe aan te maken",
     "subscription": "Abonnementen zijn leeg",
     "tests": "Er zijn geen tests voor dit verzoek",
     "access_tokens": "Toegangstokens zijn leeg",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Controleer hoe u een origin kunt toevoegen",
     "curl_invalid_format": "cURL is niet correct geformatteerd",
     "danger_zone": "Gevarenzone",
-    "delete_account": "Uw account is momenteel eigenaar van deze teams:",
-    "delete_account_description": "U moet uzelf verwijderen,het eigendom overdragen of deze teams verwijderen voordat u uw account kunt verwijderen.",
     "empty_email_address": "E-mailadres mag niet leeg zijn",
     "empty_profile_name": "Profielnaam mag niet leeg zijn",
     "empty_req_name": "Lege verzoeksnaam",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "Geen omgevingen om te exporteren. Maak een omgeving aan om te beginnen.",
     "no_results_found": "Geen overeenkomsten gevonden",
     "page_not_found": "Deze pagina kon niet worden gevonden",
-    "please_install_extension": "Installeer de extensie en voeg origin toe aan de extensie.",
     "proxy_error": "Proxyfout",
     "same_email_address": "Het bijgewerkte e-mailadres is hetzelfde als het huidige e-mailadres",
     "same_profile_name": "De bijgewerkte profielnaam is hetzelfde als de huidige profielnaam",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Exporteren als JSON",
-    "create_secret_gist": "Maak secret Gist",
-    "create_secret_gist_tooltip_text": "Exporteren als secret Gist",
     "failed": "Er is iets misgegaan tijdens het exporteren",
-    "secret_gist_success": "Succesvol geëxporteerd als secret Gist",
-    "require_github": "Log in met GitHub om een secret Gist te maken",
     "title": "Export",
     "success": "Succesvol geëxporteerd",
     "gist_created": "Gist gemaakt"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Installeer app",
-    "login": "Log in",
     "save_workspace": "Bewaar mijn werkruimte"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Controleer uw netwerkverbinding."
     },
     "title": "Inspecteur",
-    "url": {
-      "extension_not_installed": "Extensie niet geïnstalleerd.",
-      "extension_unknown_origin": "Zorg ervoor dat je de oorsprong van het API-eindpunt hebt toegevoegd aan de lijst met Auk-browserextensies.",
-      "extention_enable_action": "Browser-extensie inschakelen",
-      "extention_not_enabled": "Extensie niet ingeschakeld."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Collecties inklappen",
@@ -499,8 +453,7 @@
     "confirm": "Bevestigen",
     "customize_request": "Verzoek aanpassen",
     "edit_request": "Verzoek bewerken",
-    "import_export": "Importeren / exporteren",
-    "share_request": "Verzoek delen"
+    "import_export": "Importeren / exporteren"
   },
   "mqtt": {
     "already_subscribed": "U bent al geabonneerd op dit onderwerp.",
@@ -545,21 +498,6 @@
     "learn": "Documentatie lezen",
     "script": "Script vooraf aanvragen",
     "snippets": "Fragmenten"
-  },
-  "profile": {
-    "app_settings": "App-instellingen",
-    "default_auk_displayname": "Naamloze gebruiker",
-    "editor": "Editor",
-    "editor_description": "Editors kunnen verzoeken toevoegen,bewerken en verwijderen.",
-    "email_verification_mail": "Er is een verificatiemail naar uw e-mailadres verzonden. Klik op de link om uw e-mailadres te verifiëren.",
-    "no_permission": "U hebt geen toestemming om deze actie uit te voeren.",
-    "owner": "Eigenaar",
-    "owner_description": "Eigenaren kunnen verzoeken,collecties en teamleden toevoegen,bewerken en verwijderen.",
-    "roles": "Rollen",
-    "roles_description": "Rollen worden gebruikt om de toegang tot de gedeelde collecties te beheren.",
-    "updated": "Profiel bijgewerkt",
-    "viewer": "Kijker",
-    "viewer_description": "Kijkers kunnen alleen verzoeken bekijken en gebruiken."
   },
   "remove": {
     "star": "Ster verwijderen"
@@ -608,7 +546,6 @@
     "saved": "Verzoek opgeslagen",
     "share": "Deel",
     "share_description": "Deel Auk met je vrienden",
-    "share_request": "Deel Verzoek",
     "stop": "Stoppen",
     "title": "Verzoek",
     "type": "Verzoektype",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Accentkleur",
-    "account": "Account",
-    "account_deleted": "Uw account is verwijderd",
-    "account_description": "Beheer uw accountinstellingen.",
     "account_email_description": "Uw primaire e-mailadres.",
     "account_name_description": "Dit is uw weergavenaam.",
     "additional": "Aanvullende instellingen",
@@ -649,15 +583,10 @@
     "black_mode": "Zwart",
     "choose_language": "Kies een taal",
     "dark_mode": "Donker",
-    "delete_account": "Account verwijderen",
-    "delete_account_description": "Als u uw account verwijdert,worden al uw gegevens permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
     "expand_navigation": "Navigatie uitvouwen",
     "experiments": "Experimentele functies",
     "experiments_notice": "Dit is een verzameling experimenten waaraan we werken en die nuttig,leuk,beide of geen van beide kunnen zijn. Ze zijn niet definitief en mogelijk niet stabiel. Als er iets raars gebeurt,raak niet in paniek. Zet de functie uit en ga verder.",
     "extension_ver_not_reported": "Niet gerapporteerd",
-    "extension_version": "Extensie versie",
-    "extensions": "Extensies",
-    "extensions_use_toggle": "Gebruik de browserextensie om verzoeken te versturen (indien aanwezig)",
     "follow": "Volg ons",
     "interceptor": "Interceptor",
     "interceptor_description": "Middleware tussen applicatie en API's.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Zijbalk aan de linkerkant",
     "sync": "Synchroniseren",
     "sync_collections": "Collecties",
-    "sync_description": "Deze instellingen worden gesynchroniseerd met de cloud.",
     "sync_environments": "Omgevingen",
     "sync_history": "Geschiedenis",
     "system_mode": "Systeem",
-    "telemetry": "Telemetrie",
-    "telemetry_helps_us": "Telemetrie helpt ons om onze diensten te personaliseren en u de beste ervaring te bieden.",
     "theme": "Thema",
     "theme_description": "Pas uw applicatiethema aan.",
     "use_experimental_url_bar": "Experimentele URL-balk gebruiken met omgevingsmarkering",
@@ -759,7 +685,6 @@
       "save_request": "Verzoek opslaan",
       "save_to_collections": "Opslaan in collecties",
       "send_request": "Verstuur verzoek",
-      "share_request": "Verzoek delen",
       "show_code": "Genereer codefragment",
       "title": "Verzoek",
       "copy_request_link": "Kopieer verzoeklink"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Verwijder huidig team",
       "edit": "Bewerk huidig team",
-      "invite": "Nodig mensen uit voor team",
       "new": "Nieuw team aanmaken",
       "switch_to_personal": "Schakel naar uw persoonlijke werkruimte",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Probeer",
       "import_collections": "Importeer collecties",
       "create_environment": "Maak omgeving aan",
-      "create_workspace": "Maak werkruimte aan",
-      "share_request": "Deel verzoek"
+      "create_workspace": "Maak werkruimte aan"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Gedeelde verzoeken",
     "codegen": "Genereer code",
     "code_snippet": "Codefragment",
-    "share_tab_request": "Deel tabbladverzoek",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Testen",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Persoonlijke toegangstokens hebben geen toegang tot uw persoonlijke werkruimte."
   },
   "site_protection": {
-    "login_to_continue": "Log in om door te gaan",
-    "login_to_continue_description": "U moet ingelogd zijn om toegang te krijgen tot deze Auk Enterprise-instantie.",
     "error_fetching_site_protection_status": "Er is iets misgegaan bij het ophalen van de sitebeveiligingsstatus"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Persoonlijke toegangstokens",
-    "section_description": "Persoonlijke toegangstokens helpen u momenteel de CLI met uw Auk-account te verbinden",
-    "last_used_on": "Laatst gebruikt op",
-    "expires_on": "Verloopt op",
-    "no_expiration": "Geen vervaldatum",
-    "expired": "Verlopen",
-    "copy_token_warning": "Kopieer nu uw persoonlijke toegangstoken. U kunt het later niet meer bekijken!",
-    "token_purpose": "Waar is dit token voor?",
-    "expiration_label": "Vervaldatum",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Alleen-lezen toegang tot werkruimtedata.",
-    "personal_workspace_access_limitation": "Persoonlijke toegangstokens hebben geen toegang tot uw persoonlijke werkruimte.",
-    "generate_token": "Genereer token",
-    "invalid_label": "Geef een label op voor het token",
-    "no_expiration_verbose": "Dit token verloopt nooit!",
-    "token_expires_on": "Dit token verloopt op",
-    "generate_new_token": "Genereer nieuw token",
-    "generate_modal_title": "Nieuw persoonlijk toegangstoken",
-    "deletion_success": "Het toegangstoken {label} is verwijderd"
   },
   "collection_runner": {
     "collection_id": "Collectie-ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Inclusief actieve omgeving:",
     "cli": "CLI",
     "ui": "Runner (binnenkort beschikbaar)",
-    "cli_command_generation_description_cloud": "Kopieer het onderstaande commando en voer het uit in de CLI. Geef een persoonlijk toegangstoken op.",
     "cli_command_generation_description_sh": "Kopieer het onderstaande commando en voer het uit in de CLI. Geef een persoonlijk toegangstoken op en controleer de gegenereerde SH-instantie server-URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Kopieer het onderstaande commando en voer het uit in de CLI. Geef een persoonlijk toegangstoken en de SH-instantie server-URL op.",
     "run_collection": "Collectie uitvoeren"

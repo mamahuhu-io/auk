@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Copiar",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Copiar User Auth Token",
-    "developer_option": "Opcions de desenvolupador",
-    "developer_option_description": "Eines de desenvolupament que ajuden en el desenvolupament i manteniment de Auk.",
     "discord": "Discord",
     "documentation": "Documentació",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Uniu-vos a la nostra comunitat Discord",
     "keyboard_shortcuts": "Dreceres de teclat",
     "name": "Auk",
-    "new_version_found": "S'ha trobat una nova versió. Refresca per actualitzar.",
-    "open_in_auk": "Open in Auk",
     "options": "Opcions",
     "proxy_privacy_policy": "Política de privadesa del servidor intermediari (proxy)",
     "reload": "Recarregar",
@@ -105,27 +100,6 @@
     "whats_new": "Què hi ha de nou?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "El compte existeix amb credencials diferents - Inicieu sessió per enllaçar els dos comptes",
-    "all_sign_in_options": "Totes les opcions d'inici de sessió",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Continuar amb el correu electrònic",
-    "continue_with_github": "Continuar amb GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Continuar amb Google",
-    "continue_with_microsoft": "Continuar amb Microsoft",
-    "email": "Correu electrònic",
-    "logged_out": "Sessió tancada",
-    "login": "Iniciar Sessió",
-    "login_success": "S'ha iniciat la sessió correctament",
-    "login_to_auk": "Iniciar la sessió a Auk",
-    "logout": "Tancar sessió",
-    "re_enter_email": "Re-escriu el teu correu",
-    "send_magic_link": "Envia un enllaç màgic",
-    "sync": "Sincronitzar",
-    "we_sent_magic_link": "T'hem enviat un enllaç màgic!",
-    "we_sent_magic_link_description": "Comprova la vostra safata d'entrada - T'hem enviat un correu electrònic a {email}. Conté un enllaç màgic que us permetrà iniciar la sessió."
   },
   "authorization": {
     "generate_token": "Generar Token",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Està segur que vol tancar la sessió?",
     "remove_collection": "Està segur que vol suprimir permanentment aquesta col·lecció?",
     "remove_environment": "Està segur que vol suprimir permanentment aquest entorn?",
     "remove_folder": "Està segur que vol suprimir definitivament aquesta carpeta?",
     "remove_history": "Està segur que vol suprimir definitivament tot l'historial?",
     "remove_request": "Està segur que vol suprimir definitivament aquesta sol·licitud?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Està segur que vol desactivar Telemetry?",
     "request_change": "Està segur que vol descartar la sol·licitud actual, els canvis no desats es perdran.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Està segur que vol sincronitzar aquest espai de treball?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "La carpeta està buida",
     "headers": "Aquesta sol·licitud no té cap capçalera",
     "history": "L'historial està buit",
-    "invites": "La llista d'invitació està buida",
     "members": "L'equip està buit",
     "parameters": "Aquesta sol·licitud no té cap paràmetre",
-    "pending_invites": "No hi ha invitacions pendents per a aquest equip",
-    "profile": "Inicia sessió per veure el vostre perfil",
     "protocols": "Els protocols estan buits",
     "request_variables": "This request does not have any request variables",
     "schema": "Connecta't a un endpoint GraphQL",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Subscriptions are empty",
     "tests": "No hi ha proves per a aquesta sol·licitud",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURL no està formatat correctament",
     "danger_zone": "Danger zone",
-    "delete_account": "Your account is currently an owner in these teams:",
-    "delete_account_description": "You must either remove yourself, transfer ownership, or delete these teams before you can delete your account.",
     "empty_email_address": "L'adreça electrònica no pot estar buida",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Nom de la sol·licitud buida",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "No s'ha trobat cap coincidència",
     "page_not_found": "This page could not be found",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "L'adreça de correu electrònic actualitzada és la mateixa que l'adreça de correu electrònic actual",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Exporta com a JSON",
-    "create_secret_gist": "Crear un Gist secret",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Inicieu la sessió amb GitHub per crear un Gisst secret",
     "title": "Exportar",
     "success": "Successfully exported",
     "gist_created": "Gist creat"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Instal·la l'aplicació",
-    "login": "Iniciar Sessió",
     "save_workspace": "Desa el meu espai de treball"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Amagar o Ampliar Col·leccions",
@@ -499,8 +453,7 @@
     "confirm": "Confirmar",
     "customize_request": "Customize Request",
     "edit_request": "Sol·licitud d'edició",
-    "import_export": "Importar / Exportar",
-    "share_request": "Share Request"
+    "import_export": "Importar / Exportar"
   },
   "mqtt": {
     "already_subscribed": "You are already subscribed to this topic.",
@@ -545,21 +498,6 @@
     "learn": "Llegiu la documentació",
     "script": "Script de sol·licitud prèvia",
     "snippets": "Fragments (Snippets)"
-  },
-  "profile": {
-    "app_settings": "Configuració de l'aplicació",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Els editors poden afegir, editar i eliminar sol·licituds.",
-    "email_verification_mail": "S'ha enviat un correu electrònic de verificació a la vostra adreça electrònica. Feu clic a l'enllaç per verificar la vostra adreça de correu electrònic.",
-    "no_permission": "No teniu permís per dur a terme aquesta acció.",
-    "owner": "Propietari",
-    "owner_description": "Els propietaris poden afegir, editar i suprimir sol·licituds, col·leccions i membres de l'equip.",
-    "roles": "Rols",
-    "roles_description": "Els rols s'utilitzen per controlar l'accés a les col·leccions compartides.",
-    "updated": "Perfil actualitzat",
-    "viewer": "Espectador",
-    "viewer_description": "Els espectadors només poden veure i utilitzar sol·licituds."
   },
   "remove": {
     "star": "Eliminar estrella"
@@ -608,7 +546,6 @@
     "saved": "S'ha desat la sol·licitud",
     "share": "Compartir",
     "share_description": "Comparteix Auk amb els teus amics",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Sol·licitud",
     "type": "Tipus de sol·licitud",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Color d'accent",
-    "account": "Compte",
-    "account_deleted": "Your account has been deleted",
-    "account_description": "Personalitzeu la configuració del compte.",
     "account_email_description": "La vostra adreça de correu electrònic principal.",
     "account_name_description": "Aquest és el vostre nom d'exposició",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Negre",
     "choose_language": "Tria l'idioma",
     "dark_mode": "Fosc",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Ampliar navegació",
     "experiments": "Experiments",
     "experiments_notice": "Es tracta d'una col·lecció d'experiments en què estem treballant que poden resultar útils, divertits, o ambdós. No són finals i potser no són estables, de manera que si passa alguna cosa massa estrany, no us espanteu. Només cal que el desactiveu. Bromes a part,",
     "extension_ver_not_reported": "No informat",
-    "extension_version": "Versió d'extensió",
-    "extensions": "Extensions",
-    "extensions_use_toggle": "Utilitzeu l'extensió del navegador per enviar sol·licituds (si n'hi ha)",
     "follow": "Segueix-nos",
     "interceptor": "Interceptor",
     "interceptor_description": "Middleware entre aplicació i APIs.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Barra lateral a l'esquerra",
     "sync": "Sincronitzar",
     "sync_collections": "Col·leccions",
-    "sync_description": "Aquesta configuració es sincronitza amb el núvol.",
     "sync_environments": "Entorns",
     "sync_history": "Historial",
     "system_mode": "Sistema",
-    "telemetry": "Telemetria",
-    "telemetry_helps_us": "La telemetria ens ajuda a personalitzar les nostres operacions i oferir-vos la millor experiència.",
     "theme": "Tema",
     "theme_description": "Personalitzeu el tema de l'aplicació.",
     "use_experimental_url_bar": "Utilitzeu la barra d'URL experimental amb ressaltat de l'entorn",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Guardar a les col·leccions",
       "send_request": "Enviar sol.licitud",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Sol·licitud",
       "copy_request_link": "Copiar l'enllaç de la sol·licitud"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Proves",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Els tokens d'accés personal no poden accedir al teu espai de treball personal."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

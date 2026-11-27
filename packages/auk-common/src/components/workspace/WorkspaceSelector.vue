@@ -1,13 +1,23 @@
 <template>
-  <div class="flex items-center">
-    <div ref="selectorRef" class="relative">
+  <div class="flex min-w-0 items-center gap-2">
+    <WorkspaceReliability compact />
+    <WorkspaceReadiness compact />
+    <button
+      v-if="isGitEnabled"
+      class="hidden shrink-0 xl:block text-xs truncate max-w-[160px]"
+      :title="syncStatusText"
+      @click="openSyncCenter"
+    >
+      {{ syncStatusText }}
+    </button>
+    <div ref="selectorRef" class="relative min-w-0">
       <!-- Current Workspace Button -->
       <button
         ref="buttonRef"
-        class="flex items-center gap-2 px-3 h-8 rounded border border-accentDark bg-accentLight/50 text-accent hover:border-accent hover:bg-accentLight focus-visible:border-accent focus-visible:bg-accentLight transition-colors"
+        class="flex min-w-0 max-w-full items-center gap-2 px-3 h-8 rounded border border-accentDark bg-accentLight/50 text-accent hover:border-accent hover:bg-accentLight focus-visible:border-accent focus-visible:bg-accentLight transition-colors"
         @click="toggleDropdown"
       >
-        <div class="relative flex items-center">
+        <div class="relative flex shrink-0 items-center">
           <IconFolder class="w-4 h-4 text-current" />
           <span
             v-if="currentWorkspace?.git?.enabled"
@@ -17,11 +27,13 @@
             :class="syncStatusClass"
           />
         </div>
-        <span class="text-sm font-medium text-current truncate max-w-[150px]">
+        <span
+          class="text-sm font-medium text-current truncate max-w-[100px] xl:max-w-[150px]"
+        >
           {{ currentWorkspace?.name || t("workspace.select") }}
         </span>
         <IconChevronDown
-          class="w-4 h-4 text-current transition-transform"
+          class="w-4 h-4 shrink-0 text-current transition-transform"
           :class="{ 'rotate-180': isOpen }"
         />
       </button>
@@ -42,6 +54,12 @@
             class="fixed w-64 rounded-lg bg-popover border border-dividerDark shadow-lg z-[9999]"
             :style="dropdownStyle"
           >
+            <div class="p-2">
+              <AukButtonSecondary
+                :label="t('usability.start_guide')"
+                @click="openGettingStarted"
+              />
+            </div>
             <!-- Sync Center Entry -->
             <div v-if="isGitEnabled" class="p-2 bg-primaryLight/50">
               <AukButtonSecondary
@@ -135,6 +153,7 @@
       <!-- Create Workspace Dialog -->
       <WorkspaceCreateModal
         v-if="showCreateDialog"
+        :initial-source="createSource"
         @close="showCreateDialog = false"
         @created="onWorkspaceCreated"
       />
@@ -199,6 +218,9 @@
 </template>
 
 <script setup lang="ts">
+import WorkspaceReadiness from "./WorkspaceReadiness.vue"
+import WorkspaceReliability from "./WorkspaceReliability.vue"
+import { syncPhase } from "~/services/workspace-storage/reliability"
 import { ref, computed, onMounted, onUnmounted, nextTick } from "vue"
 import { useI18n } from "@composables/i18n"
 import { useWorkspaceStore } from "~/store/workspace"
@@ -231,6 +253,7 @@ const {
 
 // Use Git status composable
 const {
+  gitSyncManager,
   isGitEnabled,
   isSyncing,
   hasConflicts,
@@ -246,6 +269,17 @@ const selectorRef = ref<HTMLElement | null>(null)
 const buttonRef = ref<HTMLElement | null>(null)
 const dropdownRef = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
+function openGettingStarted() {
+  isOpen.value = false
+  window.dispatchEvent(new CustomEvent("auk:getting-started"))
+}
+const createSource = ref<"blank" | "existing" | "git">("blank")
+function createWorkspaceTask(event: Event) {
+  const source = (event as CustomEvent).detail
+  if (!["blank", "existing", "git"].includes(source)) return
+  createSource.value = source
+  showCreateDialog.value = true
+}
 const showCreateDialog = ref(false)
 const showManageDialog = ref(false)
 const showSyncCenter = ref(false)
@@ -288,6 +322,7 @@ function updateDropdownPosition() {
 
 // Initialize workspace store on mount
 onMounted(async () => {
+  window.addEventListener("auk:workspace-create", createWorkspaceTask)
   await initializeWorkspaceStore()
   document.addEventListener("click", handleClickOutside)
   window.addEventListener("resize", updateDropdownPosition)
@@ -295,6 +330,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener("auk:workspace-create", createWorkspaceTask)
   document.removeEventListener("click", handleClickOutside)
   window.removeEventListener("resize", updateDropdownPosition)
   window.removeEventListener("scroll", updateDropdownPosition, true)
@@ -335,6 +371,7 @@ async function selectWorkspace(workspaceId: string) {
 }
 
 function openCreateDialog() {
+  createSource.value = "blank"
   isOpen.value = false
   showCreateDialog.value = true
 }
@@ -351,15 +388,20 @@ function onWorkspaceCreated(payload?: { openSyncCenter: boolean }) {
   }
 }
 
-const syncStatusType = computed(() => {
-  if (!isGitEnabled.value) return "disabled"
-  if (error.value === "INITIAL_SYNC_REQUIRED") return "setup"
-  if (hasConflicts.value) return "conflicts"
-  if (isSyncing.value) return "syncing"
-  if (lastSyncResult.value && !lastSyncResult.value.success) return "failed"
-  if (lastSyncTime.value) return "synced"
-  return "ready"
-})
+const syncStatusType = computed(() =>
+  syncPhase({
+    enabled: isGitEnabled.value,
+    error: error.value,
+    conflicts: hasConflicts.value,
+    busy: isSyncing.value,
+    pendingPush: lastSyncResult.value?.pendingPush,
+    changes:
+      gitSyncManager.hasChanges.value ||
+      !!gitSyncManager.gitStatus.value?.ahead ||
+      !!gitSyncManager.gitStatus.value?.behind,
+    checked: !!lastSyncTime.value,
+  })
+)
 
 const syncStatusClass = computed(() => {
   switch (syncStatusType.value) {
@@ -379,6 +421,10 @@ const syncStatusClass = computed(() => {
 
 const syncStatusText = computed(() => {
   switch (syncStatusType.value) {
+    case "pending_push":
+      return t("workspace.reliability_pending_push")
+    case "changes":
+      return t("workspace.reliability_changes")
     case "setup":
       return t("workspace.sync_center_status_setup")
     case "conflicts":

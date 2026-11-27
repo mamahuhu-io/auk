@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-1 flex-col">
     <div
-      class="sticky z-10 flex flex-1 justify-between border-b border-dividerLight bg-primary"
+      class="sticky z-10 flex flex-wrap flex-1 items-center justify-between gap-1 border-b border-dividerLight bg-primary"
       :style="
         saveRequest
           ? 'top: calc(var(--upper-primary-sticky-fold) - var(--line-height-body))'
@@ -17,7 +17,7 @@
       <span class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/features/collections"
+          to="https://auk.mamahuhu.io/docs/requests/collections/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -346,18 +346,12 @@
                 requestIndex: pathToIndex(node.id),
               })
             "
-            @share-request="
-              node.data.type === 'requests' &&
-              emit('share-request', {
-                request: node.data.data.data,
-              })
-            "
             @add-example="
               node.data.type === 'requests' &&
               emit('add-example', {
                 folderPath: node.data.data.parentIndex,
                 request: node.data.data.data,
-                requestIndex: pathToIndex(node.id),
+                requestIndex: parseInt(pathToIndex(node.id), 10),
               })
             "
             @drag-request="
@@ -651,12 +645,6 @@ const emit = defineEmits<{
       collectionID: string | null
       sortOrder: "asc" | "desc"
       collectionRefID: string
-    }
-  ): void
-  (
-    event: "share-request",
-    payload: {
-      request: AukRESTRequest
     }
   ): void
   (

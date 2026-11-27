@@ -12,7 +12,7 @@
       <div class="flex flex-col h-full bg-primary w-full">
         <!-- Header -->
         <div
-          class="flex items-center justify-between px-4 py-3 border-b border-dividerLight shrink-0 bg-primary z-20"
+          class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-dividerLight shrink-0 bg-primary z-20"
         >
           <div class="flex items-center gap-4 min-w-0">
             <div class="flex flex-col">
@@ -34,7 +34,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <div
               v-if="conflicts.length > 0"
               class="flex items-center bg-primaryLight rounded p-0.5 border border-dividerLight"
@@ -69,7 +69,7 @@
               interactive
               trigger="click"
               theme="popover"
-              :on-shown="() => tippyActions.focus()"
+              :on-shown="() => tippyActions?.focus()"
             >
               <AukButtonSecondary
                 :icon="IconMoreVertical"
@@ -118,7 +118,7 @@
         <div class="flex flex-1 min-h-0">
           <!-- Sidebar -->
           <div
-            class="w-64 border-r border-dividerLight bg-primaryLight/20 flex flex-col shrink-0 overflow-y-auto"
+            class="w-36 sm:w-48 lg:w-64 border-r border-dividerLight bg-primaryLight/20 flex flex-col shrink-0 overflow-y-auto"
           >
             <div
               v-for="file in conflicts"
@@ -180,7 +180,7 @@
             >
               <!-- Toolbar for current file -->
               <div
-                class="flex items-center justify-between shrink-0 bg-primaryLight/30 p-2 rounded-lg border border-dividerLight"
+                class="flex flex-wrap items-center justify-between gap-2 shrink-0 bg-primaryLight/30 p-2 rounded-lg border border-dividerLight"
               >
                 <div class="flex items-center gap-2 min-w-0">
                   <IconFileDiff class="w-4 h-4 text-secondaryLight shrink-0" />
@@ -188,7 +188,7 @@
                     selectedFile
                   }}</span>
                 </div>
-                <div class="flex gap-2 shrink-0">
+                <div class="flex flex-wrap gap-2 shrink-0">
                   <AukButtonSecondary
                     :label="t('workspace.git_use_ours')"
                     class="!h-8 !text-xs"
@@ -256,6 +256,7 @@ import { ref, watch, computed } from "vue"
 import { useI18n } from "~/composables/i18n"
 import { useGitStatus } from "~/composables/useGitStatus"
 import { useGitDiff } from "~/composables/useGitDiff"
+import { getDraftStore } from "~/services/workspace-storage/drafts"
 import { getGitService } from "~/services/git/tauri-git"
 import GitConflictMergeView from "./GitConflictMergeView.vue"
 import GitDiffModal from "./GitDiffModal.vue"
@@ -332,11 +333,15 @@ watch(
 )
 
 watch(
-  () => selectedFile.value,
-  async (file) => {
-    if (file) {
-      await loadConflictContent(file)
-    }
+  () =>
+    [
+      selectedFile.value,
+      currentWorkspace.value?.instanceId ?? currentWorkspace.value?.id,
+      showConflictModal.value,
+    ] as const,
+  async ([file, , show]) => {
+    if (file && show) await loadConflictContent(file)
+    else conflictContent.value = null
   },
   { immediate: true }
 )
@@ -345,11 +350,22 @@ const handleSave = async (content?: string) => {
   if (!selectedFile.value) return
   isSaving.value = true
   const resolvedContent = content ?? mergeViewRef.value?.getContent() ?? ""
-  await resolveConflictWithContentAndContinue(
-    selectedFile.value,
-    resolvedContent
-  )
-  isSaving.value = false
+  const workspace = currentWorkspace.value && { ...currentWorkspace.value }
+  const file = selectedFile.value
+  try {
+    await resolveConflictWithContentAndContinue(file, resolvedContent)
+    if (
+      workspace &&
+      !(await getGitService().getConflicts(workspace.path)).includes(file)
+    )
+      await getDraftStore().write(
+        workspace.instanceId ?? workspace.id,
+        workspace.path,
+        "git:" + file
+      )
+  } finally {
+    isSaving.value = false
+  }
 }
 
 const applyPreset = (preset: "ours" | "theirs") => {
@@ -365,18 +381,27 @@ const applyAllPreset = async (preset: "ours" | "theirs") => {
   if (!conflicts.value.length) return
   isSaving.value = true
   const files = [...conflicts.value]
+  const workspace = currentWorkspace.value && { ...currentWorkspace.value }
+  if (!workspace) {
+    isSaving.value = false
+    return
+  }
   const gitService = getGitService()
 
   try {
     for (const file of files) {
-      if (!currentWorkspace.value) break
-      const content = await gitService.getConflictContent(
-        currentWorkspace.value.path,
-        file
-      )
+      if (currentWorkspace.value?.id !== workspace.id) break
+      const content = await gitService.getConflictContent(workspace.path, file)
       const resolved =
         preset === "ours" ? (content.ours ?? "") : (content.theirs ?? "")
+      if (currentWorkspace.value?.id !== workspace.id) break
       await resolveConflictWithContentAndContinue(file, resolved)
+      if (!(await gitService.getConflicts(workspace.path)).includes(file))
+        await getDraftStore().write(
+          workspace.instanceId ?? workspace.id,
+          workspace.path,
+          "git:" + file
+        )
     }
   } finally {
     isSaving.value = false
@@ -427,18 +452,11 @@ async function loadConflictStats(files: string[]) {
 </script>
 
 <style scoped>
-/* Ensure modal body takes full height and overrides default max-height */
-:deep(.git-conflict-modal [class*="max-h-"]) {
-  max-height: none !important;
-  height: 100% !important;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Fallback if the class isn't exactly as expected */
+/* Let the editor use the remaining dialog height without hiding header actions. */
 :deep(.auk-smart-modal-body) {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+  max-height: none !important;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
 }
 </style>

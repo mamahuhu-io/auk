@@ -9,7 +9,14 @@
 </template>
 
 <script setup lang="ts">
-import { Environment, NonSecretEnvironment } from "@auk/data"
+import { environments$ } from "~/store/environments"
+import IconUser from "~icons/lucide/user"
+
+import {
+  currentWorkspaceIdentity,
+  reportImport,
+} from "~/services/workspace-usability"
+import { Environment } from "@auk/data"
 import * as E from "fp-ts/Either"
 import { ref } from "vue"
 
@@ -20,11 +27,7 @@ import { aukEnvImporter } from "~/helpers/import-export/import/aukEnv"
 import { FileSource } from "~/helpers/import-export/import/import-sources/FileSource"
 import { GistSource } from "~/helpers/import-export/import/import-sources/GistSource"
 
-import {
-  addGlobalEnvVariable,
-  appendEnvironments,
-  environments$,
-} from "~/store/environments"
+import { addGlobalEnvVariable, appendEnvironments } from "~/store/environments"
 
 import { insomniaEnvImporter } from "~/helpers/import-export/import/insomnia/insomniaEnv"
 import { postmanEnvImporter } from "~/helpers/import-export/import/postmanEnv"
@@ -34,13 +37,12 @@ import { useReadonlyStream } from "~/composables/stream"
 import { initializeDownloadFile } from "~/helpers/import-export/export"
 import { transformEnvironmentVariables } from "~/helpers/import-export/export/environment"
 import { environmentsExporter } from "~/helpers/import-export/export/environments"
-import { gistExporter } from "~/helpers/import-export/export/gist"
-import { platform } from "~/platform"
+
 import IconInsomnia from "~icons/auk/insomnia"
 import IconPostman from "~icons/auk/postman"
 import IconFolderPlus from "~icons/lucide/folder-plus"
-import IconUser from "~icons/lucide/user"
 
+const importTarget = currentWorkspaceIdentity()
 const t = useI18n()
 const toast = useToast()
 
@@ -50,17 +52,10 @@ defineProps<{
 
 const myEnvironments = useReadonlyStream(environments$, [])
 
-const currentUser = useReadonlyStream(
-  platform.auth.getCurrentUserStream(),
-  platform.auth.getCurrentUser()
-)
-
 const isPostmanImporterInProgress = ref(false)
 const isInsomniaImporterInProgress = ref(false)
 const isRESTImporterInProgress = ref(false)
 const isGistImporterInProgress = ref(false)
-
-const isEnvironmentGistExportInProgress = ref(false)
 
 const environmentJson = computed(() => {
   return myEnvironments.value.map(transformEnvironmentVariables)
@@ -84,13 +79,7 @@ const AukEnvironmentsImport: ImporterOrExporter = {
       const res = await aukEnvImporter(environments)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_ENVIRONMENT",
-          platform: "rest",
-          workspaceType: "personal",
-        })
+        if (!(await handleImportToStore(res.right))) return
 
         emit("hide-modal")
       } else {
@@ -121,13 +110,7 @@ const PostmanEnvironmentsImport: ImporterOrExporter = {
       const res = await postmanEnvImporter(environments)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_ENVIRONMENT",
-          platform: "rest",
-          workspaceType: "personal",
-        })
+        if (!(await handleImportToStore(res.right))) return
 
         emit("hide-modal")
       } else {
@@ -165,13 +148,7 @@ const insomniaEnvironmentsImport: ImporterOrExporter = {
           (env) => env.name !== "Base Environment"
         )
 
-        await handleImportToStore(otherEnvs, globalEnvs)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_ENVIRONMENT",
-          platform: "rest",
-          workspaceType: "personal",
-        })
+        if (!(await handleImportToStore(otherEnvs, globalEnvs))) return
 
         emit("hide-modal")
       } else {
@@ -206,13 +183,7 @@ const EnvironmentsImportFromGIST: ImporterOrExporter = {
       const res = await aukEnvImporter(environments.right)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_ENVIRONMENT",
-          platform: "rest",
-          workspaceType: "personal",
-        })
+        if (!(await handleImportToStore(res.right))) return
         emit("hide-modal")
       } else {
         showImportFailedError()
@@ -249,69 +220,6 @@ const AukEnvironmentsExport: ImporterOrExporter = {
     }
 
     toast.success(t("state.download_started"))
-
-    platform.analytics?.logEvent({
-      type: "AUK_EXPORT_ENVIRONMENT",
-      platform: "rest",
-    })
-  },
-}
-
-const AukEnvironmentsGistExporter: ImporterOrExporter = {
-  metadata: {
-    id: "export.as_gist",
-    name: "export.create_secret_gist",
-    title:
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      currentUser?.value?.provider === "github.com"
-        ? "export.create_secret_gist_tooltip_text"
-        : "export.require_github",
-    icon: IconUser,
-    disabled: !currentUser.value
-      ? true
-      : currentUser.value?.provider !== "github.com",
-    applicableTo: ["personal-workspace"],
-    isLoading: isEnvironmentGistExportInProgress,
-  },
-  action: async () => {
-    if (!environmentJson.value.length) {
-      return toast.error(t("error.no_environments_to_export"))
-    }
-
-    if (!currentUser.value) {
-      toast.error(t("error.no_permission"))
-      return
-    }
-
-    isEnvironmentGistExportInProgress.value = true
-
-    const accessToken = currentUser.value?.accessToken
-
-    if (accessToken) {
-      const res = await gistExporter(
-        JSON.stringify(environmentJson.value),
-        accessToken,
-        "auk-environment.json"
-      )
-
-      if (E.isLeft(res)) {
-        toast.error(t("export.failed"))
-        isEnvironmentGistExportInProgress.value = false
-        return
-      }
-
-      toast.success(t("export.secret_gist_success"))
-
-      platform.analytics?.logEvent({
-        type: "AUK_EXPORT_ENVIRONMENT",
-        platform: "rest",
-      })
-
-      platform.kernelIO.openExternalLink({ url: res.right })
-    }
-
-    isEnvironmentGistExportInProgress.value = false
   },
 }
 
@@ -322,15 +230,7 @@ const importerModules = [
   insomniaEnvironmentsImport,
 ]
 
-const exporterModules = computed(() => {
-  const enabledExporters = [AukEnvironmentsExport]
-
-  if (platform.platformFeatureFlags.exportAsGIST) {
-    enabledExporters.push(AukEnvironmentsGistExporter)
-  }
-
-  return enabledExporters
-})
+const exporterModules = [AukEnvironmentsExport]
 
 const showImportFailedError = () => {
   toast.error(t("import.failed").toString())
@@ -338,17 +238,25 @@ const showImportFailedError = () => {
 
 const handleImportToStore = async (
   environments: Environment[],
-  globalEnvs: NonSecretEnvironment[] = []
+  globalEnvs: Environment[] = []
 ) => {
-  // Add global envs to the store
-  globalEnvs.forEach(({ variables }) => {
-    variables.forEach(({ key, initialValue, currentValue, secret }) => {
+  if (!importTarget || importTarget !== currentWorkspaceIdentity()) {
+    toast.error(t("usability.import_workspace_changed"))
+    isPostmanImporterInProgress.value = false
+    isInsomniaImporterInProgress.value = false
+    isRESTImporterInProgress.value = false
+    isGistImporterInProgress.value = false
+    return false
+  }
+  globalEnvs.forEach(({ variables }) =>
+    variables.forEach(({ key, initialValue, currentValue, secret }) =>
       addGlobalEnvVariable({ key, initialValue, currentValue, secret })
-    })
-  })
-
+    )
+  )
   appendEnvironments(environments)
+  await reportImport([], environments.length + globalEnvs.length)
   toast.success(t("state.file_imported"))
+  return true
 }
 
 const emit = defineEmits<{

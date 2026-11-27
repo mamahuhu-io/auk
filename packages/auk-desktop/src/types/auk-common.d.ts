@@ -6,32 +6,6 @@ declare module "@auk/common/platform" {
   export type PlatformDef = any
 }
 
-declare module "@auk/common/platform/auth" {
-  export type AuthEvent = any
-  export type AukUser = any
-  export type AuthPlatformDef = any
-}
-
-declare module "@auk/common/platform/collections" {
-  export type CollectionsPlatformDef = any
-}
-
-declare module "@auk/common/platform/environments" {
-  export type EnvironmentsPlatformDef = any
-}
-
-declare module "@auk/common/platform/history" {
-  export type HistoryPlatformDef = any
-}
-
-declare module "@auk/common/platform/settings" {
-  export type SettingsPlatformDef = any
-}
-
-declare module "@auk/common/platform/infra" {
-  export type InfraPlatformDef = any
-}
-
 declare module "@auk/common/platform/std/kernel-io" {
   export const kernelIO: any
 }
@@ -101,6 +75,6 @@ declare module "@auk/common/platform/capabilities" {
   ): Promise<() => void>
 }
 
-declare module "@auk/common/src/platform/backend" {
-  export type BackendPlatformDef = any
+declare module "@auk/common/services/workspace-storage/close-guard" {
+  export function prepareWorkspaceClose(): Promise<void>
 }

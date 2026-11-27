@@ -1,5 +1,7 @@
 /* eslint-disable no-restricted-globals, no-restricted-syntax */
 
+import { watch } from "vue"
+import { persistLocalValues } from "../workspace-storage/local-writes"
 import * as E from "fp-ts/Either"
 import { z } from "zod"
 
@@ -13,15 +15,13 @@ import {
   translateToNewRESTCollection,
 } from "@auk/data"
 
-import { StoreError } from "@auk/kernel"
+import { StoreError, getKernelMode } from "@auk/kernel"
+import { useWorkspaceStore } from "~/store/workspace"
 
 import { Store } from "~/kernel/store"
 import { GQLTabService } from "~/services/tab/graphql"
 import { RESTTabService } from "~/services/tab/rest"
-import {
-  SecretEnvironmentService,
-  SecretVariable,
-} from "../secret-environment.service"
+import { SecretEnvironmentService } from "../secret-environment.service"
 import { WorkspaceEnvironmentsService } from "../workspace-environments.service"
 
 import { useToast } from "~/composables/toast"
@@ -96,10 +96,7 @@ import {
 import { PersistableTabState } from "../tab"
 import { AukTabDocument } from "~/helpers/rest/document"
 import { AukGQLDocument } from "~/helpers/graphql/document"
-import {
-  CurrentValueService,
-  Variable,
-} from "../current-environment-value.service"
+import { CurrentValueService } from "../current-environment-value.service"
 import { fixBrokenRequestVersion } from "~/helpers/fixBrokenRequestVersion"
 import { fixBrokenEnvironmentVersion } from "~/helpers/fixBrokenEnvironmentVersion"
 import {
@@ -466,11 +463,21 @@ export class PersistenceService extends Service {
     })
   }
 
+  private hasFileWorkspace() {
+    return (
+      getKernelMode() === "desktop" &&
+      !!useWorkspaceStore().currentWorkspace.value?.path
+    )
+  }
+
   private async setupRESTCollectionsPersistence() {
+    if (this.hasFileWorkspace()) return
     const restLoadResult = await Store.get<any>(
       STORE_NAMESPACE,
       STORE_KEYS.REST_COLLECTIONS
     )
+    // A workspace may finish loading while the legacy read is pending.
+    if (this.hasFileWorkspace()) return
 
     try {
       if (E.isRight(restLoadResult)) {
@@ -501,15 +508,19 @@ export class PersistenceService extends Service {
     }
 
     restCollectionStore.subject$.subscribe(async ({ state }) => {
+      if (this.hasFileWorkspace()) return
       await Store.set(STORE_NAMESPACE, STORE_KEYS.REST_COLLECTIONS, state)
     })
   }
 
   private async setupGQLCollectionsPersistence() {
+    if (this.hasFileWorkspace()) return
     const gqlLoadResult = await Store.get<any>(
       STORE_NAMESPACE,
       STORE_KEYS.GQL_COLLECTIONS
     )
+    // A workspace may finish loading while the legacy read is pending.
+    if (this.hasFileWorkspace()) return
 
     try {
       if (E.isRight(gqlLoadResult)) {
@@ -535,11 +546,13 @@ export class PersistenceService extends Service {
     }
 
     graphqlCollectionStore.subject$.subscribe(async ({ state }) => {
+      if (this.hasFileWorkspace()) return
       await Store.set(STORE_NAMESPACE, STORE_KEYS.GQL_COLLECTIONS, state)
     })
   }
 
   private async setupEnvironmentsPersistence() {
+    if (this.hasFileWorkspace()) return
     // Check if WorkspaceEnvironmentsService is handling persistence
     let workspaceEnvService: WorkspaceEnvironmentsService | null = null
     try {
@@ -552,6 +565,7 @@ export class PersistenceService extends Service {
       STORE_NAMESPACE,
       STORE_KEYS.ENVIRONMENTS
     )
+    if (this.hasFileWorkspace()) return
 
     try {
       if (E.isRight(loadResult)) {
@@ -595,7 +609,11 @@ export class PersistenceService extends Service {
     environments$.subscribe(async (envs) => {
       // Skip Tauri Store persistence when WorkspaceEnvironmentsService is handling it
       // 检查 hasWorkspace 或 isLoading，确保在 workspace 模式下不会写入 Tauri Store
-      if (workspaceEnvService?.hasWorkspace || workspaceEnvService?.isLoading) {
+      if (
+        this.hasFileWorkspace() ||
+        workspaceEnvService?.hasWorkspace ||
+        workspaceEnvService?.isLoading
+      ) {
         return
       }
       await Store.set(STORE_NAMESPACE, STORE_KEYS.ENVIRONMENTS, envs)
@@ -625,26 +643,23 @@ export class PersistenceService extends Service {
             `${STORE_KEYS.SECRET_ENVIRONMENTS}-backup`,
             loadResult.right
           )
-          console.error(
-            `Failed parsing persisted SECRET_ENVIRONMENTS:`,
-            JSON.stringify(loadResult.right)
-          )
+          console.error(`Failed parsing persisted SECRET_ENVIRONMENTS`)
         }
       }
     } catch (_e) {
-      console.error(`Failed parsing persisted SECRET_ENVIRONMENTS:`, loadResult)
+      console.error(`Failed parsing persisted SECRET_ENVIRONMENTS`)
     }
 
-    watchDebounced(
+    watch(
       this.secretEnvironmentService.persistableSecretEnvironments,
-      async (newData: Record<string, SecretVariable[]>) => {
-        await Store.set(
+      (newData) => {
+        void persistLocalValues(
           STORE_NAMESPACE,
           STORE_KEYS.SECRET_ENVIRONMENTS,
           newData
         )
       },
-      { debounce: 500 }
+      { deep: true, flush: "sync" }
     )
   }
 
@@ -684,24 +699,27 @@ export class PersistenceService extends Service {
       )
     }
 
-    watchDebounced(
+    watch(
       this.currentEnvironmentValueService.persistableEnvironments,
-      async (newData: Record<string, Variable[]>) => {
-        await Store.set(
+      (newData) => {
+        void persistLocalValues(
           STORE_NAMESPACE,
           STORE_KEYS.CURRENT_ENVIRONMENT_VALUE,
           newData
         )
       },
-      { debounce: 500 }
+      { deep: true, flush: "sync" }
     )
   }
 
   private async setupSelectedEnvPersistence() {
+    if (this.hasFileWorkspace()) return
     const loadResult = await Store.get<any>(
       STORE_NAMESPACE,
       STORE_KEYS.SELECTED_ENV
     )
+    // A workspace may finish loading while the legacy read is pending.
+    if (this.hasFileWorkspace()) return
 
     try {
       if (E.isRight(loadResult)) {
@@ -728,6 +746,7 @@ export class PersistenceService extends Service {
     }
 
     selectedEnvironmentIndex$.subscribe(async (index) => {
+      if (this.hasFileWorkspace()) return
       await Store.set(STORE_NAMESPACE, STORE_KEYS.SELECTED_ENV, index)
     })
   }
@@ -936,8 +955,8 @@ export class PersistenceService extends Service {
       console.error(`Failed parsing persisted GLOBAL_ENV:`, loadResult)
     }
 
-    globalEnv$.subscribe(async (vars) => {
-      await Store.set(STORE_NAMESPACE, STORE_KEYS.GLOBAL_ENV, vars)
+    globalEnv$.subscribe((vars) => {
+      void persistLocalValues(STORE_NAMESPACE, STORE_KEYS.GLOBAL_ENV, vars)
     })
   }
 

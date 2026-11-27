@@ -1,28 +1,20 @@
-/**
- * Git Sync Manager
- * Orchestrates Git operations with workspace integration
- */
-
-import { ref, computed, watch } from "vue"
+import { ref, computed, watch, type WatchStopHandle } from "vue"
 import { Service } from "dioc"
 import type { GitService, SyncResult, GitStatus, GitCredentials } from "./types"
 import { getGitService } from "./tauri-git"
 import { addSyncHistoryEntry } from "./history-store"
 import { useWorkspaceStore } from "~/store/workspace"
+import type { Workspace } from "~/services/workspace-storage/types"
 import { WorkspaceCollectionsService } from "~/services/workspace-collections.service"
 import { WorkspaceEnvironmentsService } from "~/services/workspace-environments.service"
-import { gitSyncLock } from "~/services/workspace-storage/async-lock"
+import { workspaceRuntime } from "~/services/workspace-storage/runtime"
+import { workspaceDataErrors } from "~/services/workspace-storage/data-session"
 import { useToast } from "~/composables/toast"
 import { getI18n } from "~/modules/i18n"
 
-// Flag to pause file watchers during Git sync operations
-// This prevents the watcher -> load -> save -> watcher cycle from blocking write lock acquisition
-let isGitSyncInProgress = false
-
-export function getIsGitSyncInProgress(): boolean {
-  return isGitSyncInProgress
+export function getIsGitSyncInProgress(path?: string) {
+  return workspaceRuntime.isPaused(path)
 }
-
 export interface SyncState {
   isSyncing: boolean
   lastSyncTime: Date | null
@@ -32,1323 +24,553 @@ export interface SyncState {
   showConflictModal: boolean
   bannerDismissedForWorkspace: string | null
 }
+const emptyState = (): SyncState => ({
+  isSyncing: false,
+  lastSyncTime: null,
+  lastSyncResult: null,
+  status: null,
+  error: null,
+  showConflictModal: false,
+  bannerDismissedForWorkspace: null,
+})
+const failure = (error: unknown): SyncResult => ({
+  success: false,
+  pulled: 0,
+  pushed: 0,
+  conflicts: [],
+  error: String(error),
+})
+const success = (): SyncResult => ({
+  success: true,
+  pulled: 0,
+  pushed: 0,
+  conflicts: [],
+})
 
 export class GitSyncManager extends Service {
   public static readonly ID = "GIT_SYNC_MANAGER"
+  private gitService: GitService = getGitService()
+  private states = ref<Record<string, SyncState>>({})
+  private notified = new Map<string, Set<string>>()
+  private stop?: WatchStopHandle
+  private timer?: ReturnType<typeof setInterval>
+  private collections = this.bind(WorkspaceCollectionsService)
+  private environments = this.bind(WorkspaceEnvironmentsService)
 
-  private gitService!: GitService
-  private syncIntervals: Map<string, ReturnType<typeof setInterval>> = new Map()
-
-  // Track the conflicts we've already notified about (to avoid repeated toasts)
-  private notifiedConflicts: Set<string> = new Set()
-
-  private readonly workspaceCollectionsService = this.bind(
-    WorkspaceCollectionsService
-  )
-  private readonly workspaceEnvironmentsService = this.bind(
-    WorkspaceEnvironmentsService
-  )
-
-  // Reactive state
-  public state = ref<SyncState>({
-    isSyncing: false,
-    lastSyncTime: null,
-    lastSyncResult: null,
-    status: null,
-    error: null,
-    showConflictModal: false,
-    bannerDismissedForWorkspace: null,
+  private capture(): Workspace | null {
+    const workspace = useWorkspaceStore().currentWorkspace.value
+    return workspace ? JSON.parse(JSON.stringify(workspace)) : null
+  }
+  private key(workspace: Workspace) {
+    return workspace.instanceId ?? workspace.id
+  }
+  private forWorkspace(workspace: Workspace): SyncState {
+    return (this.states.value[this.key(workspace)] ??= emptyState())
+  }
+  public state = computed({
+    get: () => {
+      const workspace = useWorkspaceStore().currentWorkspace.value
+      return workspace ? this.forWorkspace(workspace) : emptyState()
+    },
+    set: (value: SyncState) => {
+      const workspace = useWorkspaceStore().currentWorkspace.value
+      if (workspace) this.states.value[this.key(workspace)] = value
+    },
   })
-
-  // Computed properties for easy access
   public isSyncing = computed(() => this.state.value.isSyncing)
   public lastSyncTime = computed(() => this.state.value.lastSyncTime)
   public lastSyncResult = computed(() => this.state.value.lastSyncResult)
   public gitStatus = computed(() => this.state.value.status)
-  public error = computed(() => this.state.value.error)
+  public error = computed(() => {
+    const path = useWorkspaceStore().currentWorkspace.value?.path
+    return (
+      this.state.value.error ??
+      Object.entries(workspaceDataErrors.value).find(([key]) =>
+        key.startsWith(`${path}:`)
+      )?.[1] ??
+      null
+    )
+  })
+  public hasChanges = computed(() => {
+    const status = this.gitStatus.value
+    return (
+      !!status &&
+      !!(
+        status.modified.length +
+        status.untracked.length +
+        status.staged.length
+      )
+    )
+  })
+  public hasConflicts = computed(
+    () => !!this.gitStatus.value?.conflicted.length
+  )
   public showConflictModal = computed({
     get: () => this.state.value.showConflictModal,
     set: (value: boolean) => {
-      this.state.value = {
-        ...this.state.value,
-        showConflictModal: value,
-      }
+      this.state.value.showConflictModal = value
     },
   })
-
-  public hasChanges = computed(() => {
-    const status = this.state.value.status
-    if (!status) return false
-    return (
-      status.modified.length > 0 ||
-      status.untracked.length > 0 ||
-      status.staged.length > 0
-    )
-  })
-
-  public hasConflicts = computed(() => {
-    const status = this.state.value.status
-    if (!status) return false
-    return status.conflicted.length > 0
-  })
-
-  // Check if banner is dismissed for current workspace
-  public isBannerDismissed = computed(() => {
-    const { currentWorkspace } = useWorkspaceStore()
-    return (
+  public isBannerDismissed = computed(
+    () =>
       this.state.value.bannerDismissedForWorkspace ===
-      currentWorkspace.value?.id
-    )
-  })
-
-  /**
-   * Dismiss the conflict banner for current workspace
-   */
+      useWorkspaceStore().currentWorkspace.value?.id
+  )
   public dismissBanner() {
-    const { currentWorkspace } = useWorkspaceStore()
-    this.state.value = {
-      ...this.state.value,
-      bannerDismissedForWorkspace: currentWorkspace.value?.id ?? null,
-    }
-  }
-
-  /**
-   * Show toast notification when NEW conflicts are detected (not already notified)
-   */
-  private showConflictToast(conflicts: string[], workspaceName?: string) {
-    if (conflicts.length === 0) return
-
-    // Check if there are any new conflicts we haven't notified about
-    const newConflicts = conflicts.filter(
-      (file) => !this.notifiedConflicts.has(file)
-    )
-
-    // If all conflicts have already been notified, don't show toast again
-    if (newConflicts.length === 0) return
-
-    // Mark all current conflicts as notified
-    conflicts.forEach((file) => this.notifiedConflicts.add(file))
-
-    const toast = useToast()
-    const t = getI18n()
-
-    const message = workspaceName
-      ? t("workspace.git_conflict_toast_with_name", {
-          name: workspaceName,
-          count: conflicts.length,
-        })
-      : t("workspace.git_conflict_toast", { count: conflicts.length })
-
-    toast.error(message, {
-      duration: 5000,
-      action: {
-        text: t("workspace.git_resolve_conflicts"),
-        onClick: (_e, toastObject) => {
-          this.state.value = {
-            ...this.state.value,
-            showConflictModal: true,
-          }
-          toastObject.goAway(0)
-        },
-      },
-    })
+    this.state.value.bannerDismissedForWorkspace =
+      useWorkspaceStore().currentWorkspace.value?.id ?? null
   }
 
   override onServiceInit() {
-    console.log("[GitSyncManager] Initializing...")
-    this.gitService = getGitService()
-    this.setupWorkspaceWatcher()
-  }
-
-  onServiceDestroy() {
-    // Clear all sync intervals
-    for (const interval of this.syncIntervals.values()) {
-      clearInterval(interval)
-    }
-    this.syncIntervals.clear()
-  }
-
-  private setupWorkspaceWatcher() {
+    // Bind storage participants before any Git operation can flush or reload.
+    void this.collections
+    void this.environments
     const { currentWorkspace, isInitialized } = useWorkspaceStore()
-
-    // Watch for workspace changes
-    watch(
-      () => currentWorkspace.value,
-      async (newWorkspace, oldWorkspace) => {
-        console.log(
-          "[GitSyncManager] Workspace changed:",
-          newWorkspace?.name,
-          "git enabled:",
-          newWorkspace?.git?.enabled
-        )
-        if (
-          newWorkspace?.id !== oldWorkspace?.id ||
-          newWorkspace?.git?.enabled !== oldWorkspace?.git?.enabled
-        ) {
-          await this.onWorkspaceChanged(newWorkspace)
-        }
-      },
-      { immediate: true }
-    )
-
-    // Also watch for initialization
-    watch(
-      () => isInitialized.value,
-      async (initialized) => {
-        if (initialized && currentWorkspace.value?.git?.enabled) {
-          console.log(
-            "[GitSyncManager] Workspace initialized, setting up auto-sync"
+    this.stop = watch(
+      () =>
+        [
+          isInitialized.value,
+          currentWorkspace.value?.id,
+          currentWorkspace.value?.git,
+        ] as const,
+      () => {
+        clearInterval(this.timer)
+        const workspace = this.capture()
+        if (!isInitialized.value || !workspace?.git?.enabled) return
+        void this.refreshStatus(workspace)
+        if (workspace.git.autoSync !== false)
+          this.timer = setInterval(
+            () => {
+              if (
+                useWorkspaceStore().currentWorkspace.value?.id ===
+                  workspace.id &&
+                !this.forWorkspace(workspace).isSyncing
+              )
+                void this.sync({ initialStrategy: "ask" })
+            },
+            Math.max(10, workspace.git.syncInterval || 300) * 1000
           )
-          await this.onWorkspaceChanged(currentWorkspace.value)
-        }
       },
-      { immediate: true }
+      { immediate: true, deep: true }
     )
   }
-
-  private async onWorkspaceChanged(
-    workspace: {
-      id: string
-      path: string
-      git?: {
-        enabled: boolean
-        autoSync?: boolean
-        syncInterval?: number
-        authMethod?: "none" | "https" | "oauth" | "ssh"
-        token?: string
-        oauthAccountId?: string
-      }
-    } | null
-  ) {
-    // Clear previous interval
-    for (const [id, interval] of this.syncIntervals.entries()) {
-      clearInterval(interval)
-      this.syncIntervals.delete(id)
-    }
-
-    // Reset conflict notification flag when workspace changes
-    this.notifiedConflicts.clear()
-
-    if (!workspace?.git?.enabled) {
-      this.state.value = {
-        isSyncing: false,
-        lastSyncTime: null,
-        lastSyncResult: null,
-        status: null,
-        error: null,
-        showConflictModal: false,
-        bannerDismissedForWorkspace: null,
-      }
-      return
-    }
-
-    // Refresh status
-    await this.refreshStatus()
-
-    // Start auto-sync if enabled
-    if (workspace.git.autoSync !== false) {
-      this.startAutoSync(
-        workspace.id,
-        workspace.path,
-        workspace.git.syncInterval || 300
-      )
-    }
+  onServiceDestroy() {
+    this.stop?.()
+    clearInterval(this.timer)
   }
 
-  private getCredentialsForWorkspace(workspace: {
-    git?: {
-      authMethod?: "none" | "https" | "oauth" | "ssh"
-      token?: string
-      oauthAccountId?: string
-    }
-  }): GitCredentials | undefined {
-    const authMethod = workspace.git?.authMethod ?? "none"
-
-    if (authMethod === "https" && workspace.git?.token) {
-      return {
-        type: "https",
-        token: workspace.git.token,
-      }
-    }
-
-    if (authMethod === "oauth" && workspace.git?.oauthAccountId) {
-      return {
-        type: "oauth",
-        oauthAccountId: workspace.git.oauthAccountId,
-      }
-    }
-
+  private credentials(workspace: Workspace): GitCredentials | undefined {
+    if (workspace.git?.authMethod === "https" && workspace.git.token)
+      return { type: "https", token: workspace.git.token }
+    if (workspace.git?.authMethod === "oauth" && workspace.git.oauthAccountId)
+      return { type: "oauth", oauthAccountId: workspace.git.oauthAccountId }
     return undefined
   }
 
-  private startAutoSync(
-    workspaceId: string,
-    workspacePath: string,
-    intervalSeconds: number
-  ) {
-    // Check if already running for this workspace
-    if (this.syncIntervals.has(workspaceId)) {
-      console.log(
-        `[GitSyncManager] Auto-sync already running for workspace ${workspaceId}`
-      )
-      return
-    }
-
-    console.log(
-      `[GitSyncManager] Starting auto-sync for workspace ${workspaceId} every ${intervalSeconds}s`
-    )
-
-    const interval = setInterval(async () => {
-      const { currentWorkspace } = useWorkspaceStore()
-
-      // Only sync if still on the same workspace and git is enabled
-      if (
-        currentWorkspace.value?.id === workspaceId &&
-        currentWorkspace.value?.git?.enabled
-      ) {
-        console.log(
-          "[GitSyncManager] Auto-sync triggered at",
-          new Date().toISOString()
-        )
-        await this.sync({ initialStrategy: "ask" })
-      } else {
-        console.log(
-          "[GitSyncManager] Auto-sync skipped - workspace changed or git disabled"
-        )
-      }
-    }, intervalSeconds * 1000)
-
-    this.syncIntervals.set(workspaceId, interval)
-    console.log(
-      `[GitSyncManager] Auto-sync interval set, next sync in ${intervalSeconds}s`
-    )
-  }
-
-  /**
-   * Refresh Git status for current workspace
-   */
-  async refreshStatus(): Promise<void> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return
-    }
-
+  async refreshStatus(workspace = this.capture()): Promise<void> {
+    if (!workspace?.git?.enabled) return
+    const state = this.forWorkspace(workspace)
     try {
-      // Check if it's a git repo first
-      const isGitRepo = await this.gitService.isRepo(
-        currentWorkspace.value.path
-      )
-      if (!isGitRepo) {
-        console.log(
-          "[GitSyncManager] Not a git repo yet, skipping status refresh"
-        )
-        this.state.value = {
-          ...this.state.value,
-          status: null,
-          error: null,
-        }
-        return
-      }
-
-      console.log(
-        "[GitSyncManager] Refreshing status for",
-        currentWorkspace.value.path
-      )
-      const status = await this.gitService.status(currentWorkspace.value.path)
-
-      // Remove resolved conflicts from notified set
-      // This allows re-notification if the same file conflicts again later
-      const currentConflicts = new Set(status.conflicted)
-      for (const file of this.notifiedConflicts) {
-        if (!currentConflicts.has(file)) {
-          this.notifiedConflicts.delete(file)
-        }
-      }
-
-      this.state.value = {
-        ...this.state.value,
-        status,
-        error: null,
-      }
-
-      console.log("[GitSyncManager] Status:", status)
+      state.status = (await this.gitService.isRepo(workspace.path))
+        ? await this.gitService.status(workspace.path)
+        : null
     } catch (error) {
-      console.error("[GitSyncManager] Failed to get status:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
+      state.error = String(error)
     }
   }
 
-  /**
-   * Initialize Git repository for current workspace
-   */
-  async initRepo(): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
+  private notify(workspace: Workspace, conflicts: string[]) {
+    const previous = this.notified.get(this.key(workspace)) ?? new Set<string>()
+    this.notified.set(this.key(workspace), new Set(conflicts))
+    if (
+      !conflicts.some((file) => !previous.has(file)) ||
+      useWorkspaceStore().currentWorkspace.value?.id !== workspace.id
+    )
+      return
+    useToast().error(
+      getI18n()("workspace.git_conflict_toast_with_name", {
+        name: workspace.name,
+        count: conflicts.length,
+      }),
+      { duration: 5000 }
+    )
+  }
 
-    if (!currentWorkspace.value) {
-      return false
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for initRepo")
-
+  private async perform(
+    operation: "sync" | "pull" | "push" | "fetch",
+    workspace: Workspace,
+    action: () => Promise<SyncResult>,
+    flush = true,
+    reload = true
+  ): Promise<SyncResult> {
+    const state = this.forWorkspace(workspace)
+    if (state.isSyncing) return failure("Sync already in progress")
+    state.isSyncing = true
+    state.error = null
+    let result: SyncResult = failure("Operation interrupted")
     try {
-      // Acquire write lock to block all file writes during Git init
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for initRepo")
-
-      console.log(
-        "[GitSyncManager] Initializing repo at",
-        currentWorkspace.value.path
+      result = await workspaceRuntime.mutate(
+        workspace.path,
+        async () => {
+          let outcome: SyncResult
+          try {
+            outcome = await action()
+          } catch (error) {
+            outcome = failure(error)
+            try {
+              outcome.conflicts = (
+                await this.gitService.status(workspace.path)
+              ).conflicted
+            } catch {
+              /* Keep the original failure if status is unavailable offline. */
+            }
+          }
+          if (outcome.conflicts.length)
+            workspaceRuntime.block(
+              workspace.path,
+              outcome.error ?? "Git conflicts require resolution"
+            )
+          if (
+            reload &&
+            outcome.conflicts.length === 0 &&
+            (outcome.success || outcome.pulled > 0 || outcome.worktreeChanged)
+          ) {
+            try {
+              ;(await workspaceRuntime.prepare(workspace.path))()
+              outcome.dataApplied = true
+              outcome.appliedCommit =
+                (await this.gitService.getHead(workspace.path)) ?? undefined
+            } catch (error) {
+              return { ...outcome, success: false, error: String(error) }
+            }
+          }
+          return outcome
+        },
+        false,
+        flush
       )
-      const branch = currentWorkspace.value.git?.branch
-      await this.gitService.init(currentWorkspace.value.path, branch)
-      await this.refreshStatus()
-      return true
+      return result
     } catch (error) {
-      console.error("[GitSyncManager] Failed to init repo:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
-      return false
+      result = failure(error)
+      return result
     } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for initRepo")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after initRepo")
+      state.isSyncing = false
+      state.lastSyncResult = result
+      state.error = result.error ?? null
+      if (result.success && operation !== "fetch")
+        state.lastSyncTime = new Date()
+      await this.refreshStatus(workspace)
+      result.pendingPush = result.pendingPush || !!state.status?.ahead
+      this.notify(workspace, result.conflicts)
+      addSyncHistoryEntry({
+        operation,
+        result: result.success
+          ? "success"
+          : result.conflicts.length
+            ? "conflicts"
+            : "failed",
+        pulled: result.pulled,
+        pushed: result.pushed,
+        conflicts: result.conflicts,
+        error: result.error,
+        workspaceId: workspace.id,
+        workspaceName: workspace.name,
+        appliedCommit: result.appliedCommit,
+        dataApplied: result.dataApplied,
+        pendingPush: result.pendingPush,
+      })
     }
   }
 
-  /**
-   * Check if current workspace is a Git repository
-   */
-  async isRepo(): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value) {
-      return false
-    }
-
-    try {
-      return await this.gitService.isRepo(currentWorkspace.value.path)
-    } catch {
-      return false
-    }
-  }
-
-  /**
-   * Manual sync operation
-   */
   async sync(options?: {
     initialStrategy?: "ask" | "remote" | "local"
   }): Promise<SyncResult> {
-    const { currentWorkspace } = useWorkspaceStore()
-    const t = getI18n()
-    const initialStrategy = options?.initialStrategy ?? "remote"
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: "Git not enabled for this workspace",
-      }
-    }
-
-    // Check if Git is available before attempting sync
-    const availability = await this.gitService.isAvailable()
-    if (!availability.available) {
-      const toast = useToast()
-      toast.error(t("workspace.git_not_available"))
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: availability.error || t("workspace.git_not_available"),
-      }
-    }
-
-    if (this.state.value.isSyncing) {
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: "Sync already in progress",
-      }
-    }
-
-    this.state.value = {
-      ...this.state.value,
-      isSyncing: true,
-      error: null,
-    }
-
-    const credentials = this.getCredentialsForWorkspace(currentWorkspace.value)
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock to prevent the
-    // watcher -> load -> save -> watcher cycle from blocking lock acquisition
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for sync")
-
-    try {
-      // Acquire write lock to block all file writes during Git sync
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for sync")
-
-      const workspacePath = currentWorkspace.value.path
-      let pulledFromRemote = false
-
-      // Check if it's a git repo, if not initialize it
-      const isGitRepo = await this.gitService.isRepo(workspacePath)
-      if (!isGitRepo) {
-        console.log("[GitSyncManager] Not a git repo, initializing...")
-        const branch = currentWorkspace.value.git.branch
-        await this.gitService.init(workspacePath, branch)
-
-        // Set remote if configured and try to sync from it
-        if (currentWorkspace.value.git.remote) {
-          console.log(
-            "[GitSyncManager] Setting up remote:",
-            currentWorkspace.value.git.remote
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled)
+      return failure("Git not enabled for this workspace")
+    const available = await this.gitService.isAvailable()
+    if (!available.available)
+      return failure(available.error ?? "Git not available")
+    const credentials = this.credentials(workspace)
+    const strategy = options?.initialStrategy ?? "ask"
+    return this.perform("sync", workspace, async () => {
+      const path = workspace.path
+      if (!(await this.gitService.isRepo(path)))
+        await this.gitService.init(path, workspace.git!.branch)
+      if (
+        !(await this.gitService.getRemote(path, "origin")) &&
+        workspace.git!.remote
+      )
+        await this.gitService.setRemote(path, "origin", workspace.git!.remote)
+      let initializedFromRemote = false
+      if (
+        (await this.gitService.isInitialSyncPending(path)) &&
+        (await this.gitService.getRemote(path, "origin"))
+      ) {
+        await this.gitService.fetch(path, credentials)
+        const branch = workspace.git!.branch || "main"
+        if (
+          await this.gitService.remoteBranchExists(path, branch, credentials)
+        ) {
+          if (strategy === "ask") return failure("INITIAL_SYNC_REQUIRED")
+          if (strategy === "local")
+            return failure(
+              "INITIAL_SYNC_LOCAL_REQUIRES_EMPTY_REMOTE: clone into a new workspace or select remote"
+            )
+          // resetToRemoteBranch records a durable local backup ref before replacing files.
+          await this.gitService.resetToRemoteBranch(path, branch, credentials)
+          initializedFromRemote = true
+          // Do not mark initialization complete until the replacement is valid.
+          await workspaceRuntime.prepare(path)
+        } else if (
+          await this.gitService.remoteBranchExists(path, "*", credentials)
+        ) {
+          return failure(
+            "INITIAL_SYNC_BRANCH_MISSING: clone the existing repository or select an existing remote branch"
           )
-          await this.gitService.setRemote(
-            workspacePath,
-            "origin",
-            currentWorkspace.value.git.remote
-          )
-
-          // Fetch from remote to get remote content
-          console.log("[GitSyncManager] Fetching from remote...")
-          await this.gitService.fetch(workspacePath, credentials)
-
-          // Check if remote branch exists and has content
-          const branch = currentWorkspace.value.git.branch || "main"
-          const remoteBranchExists = await this.gitService.remoteBranchExists(
-            workspacePath,
-            branch,
-            credentials
-          )
-
-          if (remoteBranchExists && initialStrategy === "ask") {
-            console.log(
-              "[GitSyncManager] Initial sync requires user decision, aborting"
-            )
-            this.state.value = {
-              ...this.state.value,
-              isSyncing: false,
-              lastSyncResult: null,
-              error: "INITIAL_SYNC_REQUIRED",
-            }
-            return {
-              success: false,
-              pulled: 0,
-              pushed: 0,
-              conflicts: [],
-              error: "INITIAL_SYNC_REQUIRED",
-            }
-          }
-
-          if (remoteBranchExists && initialStrategy !== "local") {
-            console.log(
-              "[GitSyncManager] Remote branch exists, resetting to remote content..."
-            )
-            await this.gitService.resetToRemoteBranch(
-              workspacePath,
-              branch,
-              credentials
-            )
-
-            // Reload collections after pulling remote content
-            await this.reloadWorkspaceData()
-
-            pulledFromRemote = true
-          } else {
-            console.log(
-              "[GitSyncManager] Remote branch does not exist yet, will push local content"
-            )
-          }
         }
+        await this.gitService.completeInitialSync(path)
       }
-
-      // Check if remote is configured
-      const remote = await this.gitService.getRemote(workspacePath, "origin")
-      if (!remote && currentWorkspace.value.git.remote) {
-        await this.gitService.setRemote(
-          workspacePath,
-          "origin",
-          currentWorkspace.value.git.remote
-        )
-      }
-
-      // If no remote configured, just commit local changes
-      if (!remote && !currentWorkspace.value.git.remote) {
-        console.log(
-          "[GitSyncManager] No remote configured, committing local changes only"
-        )
-        const status = await this.gitService.status(workspacePath)
-
-        if (status.modified.length > 0 || status.untracked.length > 0) {
-          await this.gitService.addAll(workspacePath)
+      if (!(await this.gitService.getRemote(path, "origin"))) {
+        const status = await this.gitService.status(path)
+        if (
+          status.modified.length +
+          status.untracked.length +
+          status.staged.length
+        ) {
+          await this.gitService.addAll(path)
           await this.gitService.commit(
-            workspacePath,
+            path,
             "Auto-sync: Update collections and environments"
           )
         }
-
-        this.state.value = {
-          ...this.state.value,
-          isSyncing: false,
-          lastSyncTime: new Date(),
-          lastSyncResult: {
-            success: true,
-            pulled: 0,
-            pushed: 0,
-            conflicts: [],
-          },
-        }
-
-        await this.refreshStatus()
-        return { success: true, pulled: 0, pushed: 0, conflicts: [] }
+        return success()
       }
-
-      console.log("[GitSyncManager] Starting sync for", workspacePath)
-      const result = await this.gitService.sync(workspacePath, credentials)
-      if (pulledFromRemote && result.pulled === 0) {
-        result.pulled = 1
-      }
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        lastSyncTime: new Date(),
-        lastSyncResult: result,
-      }
-
-      if (result.status) {
-        this.state.value = {
-          ...this.state.value,
-          status: result.status,
-          error: null,
-        }
-      } else {
-        await this.refreshStatus()
-      }
-
-      const statusConflicts = this.state.value.status?.conflicted ?? []
-      if (statusConflicts.length > 0 && result.conflicts.length === 0) {
-        result.conflicts = statusConflicts
-        this.state.value = {
-          ...this.state.value,
-          lastSyncResult: result,
-        }
-      }
-
-      // Show toast notification if conflicts detected
-      if (statusConflicts.length > 0) {
-        this.showConflictToast(statusConflicts, currentWorkspace.value.name)
-      } else if (result.conflicts && result.conflicts.length > 0) {
-        this.showConflictToast(result.conflicts, currentWorkspace.value.name)
-      }
-
-      // Reload collections if pull was successful and had changes
-      if (result.success && result.pulled > 0) {
-        console.log("[GitSyncManager] Reloading collections after pull")
-        await this.reloadWorkspaceData()
-      }
-
-      console.log("[GitSyncManager] Sync completed:", result)
-
-      // Record sync history
-      addSyncHistoryEntry({
-        operation: "sync",
-        result: result.success
-          ? "success"
-          : result.conflicts.length > 0
-            ? "conflicts"
-            : "failed",
-        pulled: result.pulled,
-        pushed: result.pushed,
-        conflicts: result.conflicts,
-        error: result.error,
-        workspaceId: currentWorkspace.value.id,
-        workspaceName: currentWorkspace.value.name,
+      const result = await this.gitService.sync(path, credentials, async () => {
+        ;(await workspaceRuntime.prepare(path))()
       })
+      if (initializedFromRemote) {
+        result.pulled = Math.max(1, result.pulled)
+        result.worktreeChanged = true
+      }
       return result
-    } catch (error) {
-      console.error("[GitSyncManager] Sync failed:", error)
-      const errorResult: SyncResult = {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: String(error),
-      }
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        lastSyncResult: errorResult,
-        error: String(error),
-      }
-
-      return errorResult
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for sync")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after sync")
-    }
+    })
   }
 
-  /**
-   * Pull changes from remote
-   */
+  /** Fetch updates refs only: no save, commit, worktree application or push. */
+  async fetch(): Promise<SyncResult> {
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled)
+      return failure("Git not enabled for this workspace")
+    return this.perform(
+      "fetch",
+      workspace,
+      async () => {
+        await this.gitService.fetch(workspace.path, this.credentials(workspace))
+        return success()
+      },
+      false,
+      false
+    )
+  }
+
   async pull(): Promise<SyncResult> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: "Git not enabled for this workspace",
-      }
-    }
-
-    this.state.value = {
-      ...this.state.value,
-      isSyncing: true,
-      error: null,
-    }
-
-    const credentials = this.getCredentialsForWorkspace(currentWorkspace.value)
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for pull")
-
-    try {
-      // Acquire write lock to block all file writes during Git pull
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for pull")
-
-      const result = await this.gitService.pull(
-        currentWorkspace.value.path,
-        credentials
-      )
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        lastSyncTime: new Date(),
-        lastSyncResult: result,
-      }
-
-      if (result.status) {
-        this.state.value = {
-          ...this.state.value,
-          status: result.status,
-          error: null,
-        }
-      } else {
-        await this.refreshStatus()
-      }
-
-      const statusConflicts = this.state.value.status?.conflicted ?? []
-      if (statusConflicts.length > 0 && result.conflicts.length === 0) {
-        result.conflicts = statusConflicts
-        this.state.value = {
-          ...this.state.value,
-          lastSyncResult: result,
-        }
-      }
-
-      // Show toast notification if conflicts detected
-      if (statusConflicts.length > 0) {
-        this.showConflictToast(statusConflicts, currentWorkspace.value.name)
-      } else if (result.conflicts && result.conflicts.length > 0) {
-        this.showConflictToast(result.conflicts, currentWorkspace.value.name)
-      }
-
-      // Reload collections if pull was successful and had changes
-      if (result.success && result.pulled > 0) {
-        console.log("[GitSyncManager] Reloading collections after pull")
-        await this.reloadWorkspaceData()
-      }
-
-      // Record pull history
-      addSyncHistoryEntry({
-        operation: "pull",
-        result: result.success
-          ? "success"
-          : result.conflicts.length > 0
-            ? "conflicts"
-            : "failed",
-        pulled: result.pulled,
-        pushed: 0,
-        conflicts: result.conflicts,
-        error: result.error,
-        workspaceId: currentWorkspace.value.id,
-        workspaceName: currentWorkspace.value.name,
-      })
-
-      return result
-    } catch (error) {
-      const errorResult: SyncResult = {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: String(error),
-      }
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        error: String(error),
-      }
-
-      // Record failed pull history
-      addSyncHistoryEntry({
-        operation: "pull",
-        result: "failed",
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: String(error),
-        workspaceId: currentWorkspace.value.id,
-        workspaceName: currentWorkspace.value.name,
-      })
-
-      return errorResult
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for pull")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after pull")
-    }
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled)
+      return failure("Git not enabled for this workspace")
+    return this.perform("pull", workspace, () =>
+      this.gitService.pull(workspace.path, this.credentials(workspace))
+    )
   }
-
-  /**
-   * Push changes to remote
-   */
   async push(): Promise<SyncResult> {
-    const { currentWorkspace } = useWorkspaceStore()
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled)
+      return failure("Git not enabled for this workspace")
+    return this.perform(
+      "push",
+      workspace,
+      async () => {
+        await workspaceRuntime.prepare(workspace.path)
+        return this.gitService.push(workspace.path, this.credentials(workspace))
+      },
+      true,
+      false
+    )
+  }
 
-    if (!currentWorkspace.value?.git?.enabled) {
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: "Git not enabled for this workspace",
-      }
-    }
-
-    this.state.value = {
-      ...this.state.value,
-      isSyncing: true,
-      error: null,
-    }
-
-    const credentials = this.getCredentialsForWorkspace(currentWorkspace.value)
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for push")
-
+  /** Shared entry point for checkout, stash and other mutations. The path is captured once. */
+  async runWorkspaceOperation<T>(
+    action: (path: string) => Promise<T>,
+    reload = true
+  ): Promise<T> {
+    const workspace = this.capture()
+    if (!workspace) throw new Error("No workspace selected")
+    return workspaceRuntime.mutate(
+      workspace.path,
+      action.bind(null, workspace.path),
+      reload
+    )
+  }
+  async reloadWorkspaceData(): Promise<void> {
+    const workspace = this.capture()
+    if (!workspace) return
     try {
-      // Acquire write lock to block all file writes during Git push
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for push")
-
-      const result = await this._pushInternal(
-        currentWorkspace.value.path,
-        credentials
-      )
-
-      // Record push history
-      addSyncHistoryEntry({
-        operation: "push",
-        result: result.success ? "success" : "failed",
-        pulled: 0,
-        pushed: result.pushed,
-        conflicts: [],
-        error: result.error,
-        workspaceId: currentWorkspace.value.id,
-        workspaceName: currentWorkspace.value.name,
+      await workspaceRuntime.run(workspace.path, async () => {
+        ;(await workspaceRuntime.prepare(workspace.path))()
       })
-
-      return result
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for push")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after push")
-    }
-  }
-
-  /**
-   * Internal push implementation (caller must hold write lock)
-   */
-  private async _pushInternal(
-    workspacePath: string,
-    credentials?: GitCredentials
-  ): Promise<SyncResult> {
-    try {
-      const result = await this.gitService.push(workspacePath, credentials)
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        lastSyncTime: new Date(),
-        lastSyncResult: result,
-      }
-
-      if (result.status) {
-        this.state.value = {
-          ...this.state.value,
-          status: result.status,
-          error: null,
-        }
-      } else {
-        await this.refreshStatus()
-      }
-      return result
+      await this.collections.resumeWorkspace(workspace.path)
+      await this.environments.resumeWorkspace(workspace.path)
+      this.forWorkspace(workspace).error = null
     } catch (error) {
-      const errorResult: SyncResult = {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: String(error),
-      }
-
-      this.state.value = {
-        ...this.state.value,
-        isSyncing: false,
-        error: String(error),
-      }
-
-      return errorResult
+      this.forWorkspace(workspace).error = String(error)
     }
   }
-
-  /**
-   * Commit local changes
-   */
-  async commit(message: string): Promise<string | null> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return null
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for commit")
-
+  async initRepo(): Promise<boolean> {
+    const workspace = this.capture()
+    if (!workspace) return false
     try {
-      // Acquire write lock to block all file writes during Git commit
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for commit")
-
-      // Stage all changes
-      await this.gitService.addAll(currentWorkspace.value.path)
-
-      // Commit
-      const hash = await this.gitService.commit(
-        currentWorkspace.value.path,
-        message
+      await workspaceRuntime.mutate(
+        workspace.path,
+        () => this.gitService.init(workspace.path, workspace.git?.branch),
+        false
       )
-
-      await this.refreshStatus()
+      await this.refreshStatus(workspace)
+      return true
+    } catch (error) {
+      this.forWorkspace(workspace).error = String(error)
+      return false
+    }
+  }
+  async isRepo(): Promise<boolean> {
+    const workspace = this.capture()
+    return !!workspace && this.gitService.isRepo(workspace.path)
+  }
+  async commit(message: string): Promise<string | null> {
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled) return null
+    try {
+      const hash = await workspaceRuntime.mutate(
+        workspace.path,
+        async () => {
+          await workspaceRuntime.prepare(workspace.path)
+          await this.gitService.addAll(workspace.path)
+          return this.gitService.commit(workspace.path, message)
+        },
+        false
+      )
+      await this.refreshStatus(workspace)
       return hash
     } catch (error) {
-      console.error("[GitSyncManager] Commit failed:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
+      this.forWorkspace(workspace).error = String(error)
       return null
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for commit")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after commit")
     }
   }
-
-  /**
-   * Resolve a conflict
-   */
-  async resolveConflict(
-    file: string,
-    resolution: "ours" | "theirs"
-  ): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return false
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for resolveConflict")
-
-    try {
-      // Acquire write lock to block all file writes during conflict resolution
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for resolveConflict")
-
-      await this.gitService.resolveConflict(
-        currentWorkspace.value.path,
-        file,
-        resolution
-      )
-      await this.refreshStatus()
-      return true
-    } catch (error) {
-      console.error("[GitSyncManager] Failed to resolve conflict:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
-      return false
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for resolveConflict")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log(
-        "[GitSyncManager] File watchers resumed after resolveConflict"
-      )
-    }
-  }
-
-  /**
-   * Resolve a conflict by writing merged content
-   */
-  async resolveConflictWithContent(
-    file: string,
-    content: string
-  ): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return false
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log(
-      "[GitSyncManager] File watchers paused for resolveConflictWithContent"
-    )
-
-    try {
-      // Acquire write lock to block all file writes during conflict resolution
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log(
-        "[GitSyncManager] Write lock acquired for resolveConflictWithContent"
-      )
-
-      await this.gitService.resolveConflictWithContent(
-        currentWorkspace.value.path,
-        file,
-        content
-      )
-      await this.refreshStatus()
-      return true
-    } catch (error) {
-      console.error("[GitSyncManager] Failed to resolve conflict:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
-      return false
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log(
-          "[GitSyncManager] Write lock released for resolveConflictWithContent"
-        )
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log(
-        "[GitSyncManager] File watchers resumed after resolveConflictWithContent"
-      )
-    }
-  }
-
-  /**
-   * Resolve a conflict and automatically handle modal/rebase continuation
-   */
-  async resolveConflictAndContinue(
-    file: string,
-    resolution: "ours" | "theirs"
-  ): Promise<boolean> {
-    const success = await this.resolveConflict(file, resolution)
-
-    // If no more conflicts, close modal and continue rebase
-    if (!this.hasConflicts.value) {
-      this.state.value = {
-        ...this.state.value,
-        showConflictModal: false,
-      }
-
-      if (success) {
-        await this.continueRebaseAfterConflictResolution()
-      }
-    }
-
-    return success
-  }
-
-  /**
-   * Resolve a conflict with merged content and automatically handle modal/rebase continuation
-   */
-  async resolveConflictWithContentAndContinue(
-    file: string,
-    content: string
-  ): Promise<boolean> {
-    const success = await this.resolveConflictWithContent(file, content)
-
-    // If no more conflicts, close modal and continue rebase
-    if (!this.hasConflicts.value) {
-      this.state.value = {
-        ...this.state.value,
-        showConflictModal: false,
-      }
-
-      if (success) {
-        await this.continueRebaseAfterConflictResolution()
-      }
-    }
-
-    return success
-  }
-
-  /**
-   * Set remote URL
-   */
   async setRemote(url: string): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value) {
-      return false
-    }
-
+    const workspace = this.capture()
+    if (!workspace) return false
     try {
-      await this.gitService.setRemote(
-        currentWorkspace.value.path,
-        "origin",
-        url
+      await workspaceRuntime.run(workspace.path, () =>
+        this.gitService.setRemote(workspace.path, "origin", url)
       )
       return true
     } catch (error) {
-      console.error("[GitSyncManager] Failed to set remote:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
+      this.forWorkspace(workspace).error = String(error)
       return false
     }
   }
 
-  /**
-   * Reload workspace data (collections and environments) after git sync
-   */
-  private async reloadWorkspaceData(): Promise<void> {
-    try {
-      console.log("[GitSyncManager] Reloading workspace data...")
-      await Promise.all([
-        this.workspaceCollectionsService.forceReload(),
-        this.workspaceEnvironmentsService.forceReload(),
-      ])
-      console.log("[GitSyncManager] Workspace data reloaded successfully")
-    } catch (error) {
-      console.error("[GitSyncManager] Failed to reload workspace data:", error)
-    }
-  }
-
-  /**
-   * Continue rebase after all conflicts are resolved
-   */
-  async continueRebaseAfterConflictResolution(): Promise<SyncResult> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: "Git not enabled for this workspace",
-      }
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log(
-      "[GitSyncManager] File watchers paused for continueRebaseAfterConflictResolution"
-    )
-
-    try {
-      // Acquire write lock to block all file writes during rebase continuation
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log(
-        "[GitSyncManager] Write lock acquired for continueRebaseAfterConflictResolution"
-      )
-
-      console.log(
-        "[GitSyncManager] Continuing rebase after conflict resolution"
-      )
-
-      // Continue the rebase
-      await this.gitService.continueRebase(currentWorkspace.value.path)
-
-      // Refresh status
-      await this.refreshStatus()
-
-      // Reload workspace data
-      await this.reloadWorkspaceData()
-
-      // Now push the changes (use internal method since we already hold the lock)
-      const credentials = this.getCredentialsForWorkspace(
-        currentWorkspace.value
-      )
-      const pushResult = await this._pushInternal(
-        currentWorkspace.value.path,
-        credentials
-      )
-
-      return pushResult
-    } catch (error) {
-      console.error("[GitSyncManager] Failed to continue rebase:", error)
-      return {
-        success: false,
-        pulled: 0,
-        pushed: 0,
-        conflicts: [],
-        error: String(error),
-      }
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log(
-          "[GitSyncManager] Write lock released for continueRebaseAfterConflictResolution"
+  private async resolve(
+    file: string,
+    resolution: "ours" | "theirs" | { content: string },
+    continueAfter: boolean
+  ): Promise<boolean> {
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled) return false
+    const result = await this.perform(
+      "sync",
+      workspace,
+      async () => {
+        if (typeof resolution === "string")
+          await this.gitService.resolveConflict(
+            workspace.path,
+            file,
+            resolution
+          )
+        else
+          await this.gitService.resolveConflictWithContent(
+            workspace.path,
+            file,
+            resolution.content
+          )
+        const status = await this.gitService.status(workspace.path)
+        if (status.conflicted.length)
+          return {
+            ...failure("Conflicts remain"),
+            conflicts: status.conflicted,
+          }
+        if (!continueAfter) return success()
+        await workspaceRuntime.prepare(workspace.path)
+        await this.gitService.continueRebase(workspace.path)
+        ;(await workspaceRuntime.prepare(workspace.path))()
+        this.forWorkspace(workspace).showConflictModal = false
+        const pushed = await this.gitService.push(
+          workspace.path,
+          this.credentials(workspace)
         )
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log(
-        "[GitSyncManager] File watchers resumed after continueRebaseAfterConflictResolution"
-      )
-    }
+        return { ...pushed, worktreeChanged: true }
+      },
+      false,
+      continueAfter
+    )
+    return result.success
   }
-
-  /**
-   * Abort current rebase and reset to clean state
-   */
+  resolveConflict(file: string, resolution: "ours" | "theirs") {
+    return this.resolve(file, resolution, false)
+  }
+  resolveConflictWithContent(file: string, content: string) {
+    return this.resolve(file, { content }, false)
+  }
+  resolveConflictAndContinue(file: string, resolution: "ours" | "theirs") {
+    return this.resolve(file, resolution, true)
+  }
+  resolveConflictWithContentAndContinue(file: string, content: string) {
+    return this.resolve(file, { content }, true)
+  }
+  async continueRebaseAfterConflictResolution(): Promise<SyncResult> {
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled)
+      return failure("Git not enabled for this workspace")
+    return this.perform(
+      "sync",
+      workspace,
+      async () => {
+        await workspaceRuntime.prepare(workspace.path)
+        await this.gitService.continueRebase(workspace.path)
+        ;(await workspaceRuntime.prepare(workspace.path))()
+        return {
+          ...(await this.gitService.push(
+            workspace.path,
+            this.credentials(workspace)
+          )),
+          worktreeChanged: true,
+        }
+      },
+      false
+    )
+  }
   async abortRebase(): Promise<boolean> {
-    const { currentWorkspace } = useWorkspaceStore()
-
-    if (!currentWorkspace.value?.git?.enabled) {
-      return false
-    }
-
-    // Track acquired lock to ensure proper cleanup on any failure
-    let syncRelease: (() => void) | null = null
-
-    // Pause file watchers before acquiring write lock
-    isGitSyncInProgress = true
-    console.log("[GitSyncManager] File watchers paused for abortRebase")
-
-    try {
-      // Acquire write lock to block all file writes during rebase abort
-      syncRelease = await gitSyncLock.acquireWrite()
-      console.log("[GitSyncManager] Write lock acquired for abortRebase")
-
-      console.log("[GitSyncManager] Aborting rebase")
-      await this.gitService.abortRebase(currentWorkspace.value.path)
-      await this.refreshStatus()
-      await this.reloadWorkspaceData()
-      return true
-    } catch (error) {
-      console.error("[GitSyncManager] Failed to abort rebase:", error)
-      this.state.value = {
-        ...this.state.value,
-        error: String(error),
-      }
-      return false
-    } finally {
-      // Only release lock if it was successfully acquired
-      if (syncRelease) {
-        syncRelease()
-        console.log("[GitSyncManager] Write lock released for abortRebase")
-      }
-      // Always resume file watchers
-      isGitSyncInProgress = false
-      console.log("[GitSyncManager] File watchers resumed after abortRebase")
-    }
+    const workspace = this.capture()
+    if (!workspace?.git?.enabled) return false
+    return (
+      await this.perform(
+        "sync",
+        workspace,
+        async () => {
+          await this.gitService.abortRebase(workspace.path)
+          return { ...success(), worktreeChanged: true }
+        },
+        false
+      )
+    ).success
   }
 }

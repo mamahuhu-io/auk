@@ -3,11 +3,11 @@
     <header
       ref="headerRef"
       data-tauri-drag-region
-      class="grid grid-cols-5 grid-rows-1 gap-2 overflow-x-auto overflow-y-hidden p-2"
+      class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 p-2"
     >
       <div
         data-tauri-drag-region
-        class="col-span-2 flex items-center justify-between space-x-2"
+        class="flex shrink-0 items-center gap-2"
         :style="{
           paddingTop: platform.ui?.appHeader?.paddingTop?.value,
           paddingLeft: platform.ui?.appHeader?.paddingLeft?.value,
@@ -23,56 +23,15 @@
       </div>
       <div
         data-tauri-drag-region
-        class="col-span-1 flex items-center justify-between space-x-2"
+        class="flex min-w-0 items-center justify-center self-stretch"
       >
         <AppSpotlightSearch />
       </div>
       <div
         data-tauri-drag-region
-        class="col-span-2 flex items-center justify-between space-x-2"
+        class="flex min-w-0 items-center justify-end gap-2"
       >
-        <div class="flex">
-          <tippy
-            v-if="
-              kernelMode === 'web' &&
-              downloadableLinks &&
-              downloadableLinks.length > 0
-            "
-            interactive
-            trigger="click"
-            theme="popover"
-            :on-shown="() => downloadableLinksRef.focus()"
-          >
-            <AukButtonSecondary
-              :icon="IconDownload"
-              class="rounded hover:bg-primaryDark focus-visible:bg-primaryDark"
-            />
-            <template #content="{ hide }">
-              <div
-                ref="downloadableLinksRef"
-                class="flex flex-col focus:outline-none"
-                tabindex="0"
-                @keyup.escape="hide()"
-              >
-                <template v-for="link in downloadableLinks" :key="link.id">
-                  <AukButtonSecondary
-                    v-if="link.show ?? true"
-                    :icon="link.icon"
-                    :label="link.text(t)"
-                    :blank="true"
-                    class="rounded hover:bg-primaryDark focus-visible:bg-primaryDark justify-between"
-                    :to="
-                      link.action.type === 'link' ? link.action.href : undefined
-                    "
-                    @click="
-                      link.action.type === 'custom' ? link.action.do() : null
-                    "
-                  />
-                </template>
-              </div>
-            </template>
-          </tippy>
-
+        <div class="flex shrink-0">
           <AukButtonSecondary
             v-tippy="{ theme: 'tooltip', allowHTML: true }"
             :title="`${
@@ -83,10 +42,10 @@
             @click="invokeAction('modals.support.toggle')"
           />
         </div>
-        <div class="flex">
-          <div class="inline-flex items-center space-x-2">
+        <div class="flex shrink-0">
+          <div class="inline-flex min-w-0 items-center gap-2">
             <LocalWorkspaceSelector />
-            <span class="px-2">
+            <span class="shrink-0">
               <tippy
                 interactive
                 trigger="click"
@@ -100,7 +59,7 @@
                     }"
                     :icon="IconUser"
                     :title="currentWorkspaceName"
-                    class="!rounded-full"
+                    class="!rounded-full shrink-0"
                   />
                   <span
                     class="absolute bottom-1.5 right-1.5 h-2 w-2 rounded-full"
@@ -196,15 +155,12 @@
 </template>
 
 <script setup lang="ts">
-import { getKernelMode } from "@auk/kernel"
-
 import { useI18n } from "@composables/i18n"
 import { invokeAction } from "@helpers/actions"
 import { breakpointsTailwind, useBreakpoints, useNetwork } from "@vueuse/core"
 import { useService } from "dioc/vue"
 import { computed, reactive, ref, watch } from "vue"
 import { platform } from "~/platform"
-import { AdditionalLinksService } from "~/services/additionalLinks.service"
 import {
   BANNER_PRIORITY_LOW,
   BannerContent,
@@ -212,7 +168,6 @@ import {
 } from "~/services/banner.service"
 import LocalWorkspaceSelector from "~/components/workspace/WorkspaceSelector.vue"
 import { useWorkspaceStore } from "~/store/workspace"
-import IconDownload from "~icons/lucide/download"
 import IconLifeBuoy from "~icons/lucide/life-buoy"
 import IconSettings from "~icons/lucide/settings"
 import IconUser from "~icons/lucide/user"
@@ -227,10 +182,6 @@ const { currentWorkspace } = useWorkspaceStore()
 const currentWorkspaceName = computed(
   () => currentWorkspace.value?.name || t("workspace.select")
 )
-const kernelMode = getKernelMode()
-
-const downloadableLinksRef =
-  kernelMode === "web" ? ref<any | null>(null) : ref(null)
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const mdAndLarger = breakpoints.greater("md")
@@ -246,24 +197,6 @@ const offlineBanner: BannerContent = {
   score: BANNER_PRIORITY_LOW,
   dismissible: true,
 }
-
-const additionalLinks = useService(AdditionalLinksService)
-
-platform.additionalLinks?.forEach((linkSet) => {
-  useService(linkSet)
-})
-
-const downloadableLinks = computed(() => {
-  if (kernelMode !== "web") return null
-
-  const headerDownloadableLink = additionalLinks?.getLinkSet(
-    "HEADER_DOWNLOADABLE_LINKS"
-  )
-
-  if (!headerDownloadableLink) return null
-
-  return headerDownloadableLink.getLinks().value
-})
 
 // Show the offline banner if the app is offline
 const network = reactive(useNetwork())

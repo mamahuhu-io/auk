@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "αντίγραφο",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Copy User Auth Token",
-    "developer_option": "Developer options",
-    "developer_option_description": "Εργαλεία για προγραμματιστές που βοηθάνε στην ανάπτυξη και συντήρηση του Auk.",
     "discord": "Discord",
     "documentation": "Τεκμηρίωση",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Γίνετε μέλος της κοινότητάς μας Discord",
     "keyboard_shortcuts": "Συντομεύσεις πληκτρολογίου",
     "name": "Auk",
-    "new_version_found": "Βρέθηκε νέα έκδοση. Ανανέωση για ενημέρωση.",
-    "open_in_auk": "Open in Auk",
     "options": "Options",
     "proxy_privacy_policy": "Πολιτική απορρήτου μεσολάβησης",
     "reload": "Φορτώνω πάλι",
@@ -105,27 +100,6 @@
     "whats_new": "Τι νέα?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Ο λογαριασμός υπάρχει με διαφορετικά διαπιστευτήρια - Συνδεθείτε για να συνδέσετε και τους δύο λογαριασμούς",
-    "all_sign_in_options": "Όλες οι επιλογές σύνδεσης",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Συνεχίστε με το Email",
-    "continue_with_github": "Συνεχίστε με το GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Συνεχίστε με την Google",
-    "continue_with_microsoft": "Συνεχίστε με την Microsoft",
-    "email": "ΗΛΕΚΤΡΟΝΙΚΗ ΔΙΕΥΘΥΝΣΗ",
-    "logged_out": "Αποσυνδέθηκα",
-    "login": "Σύνδεση",
-    "login_success": "Επιτυχής σύνδεση",
-    "login_to_auk": "Συνδεθείτε στο Auk",
-    "logout": "Αποσύνδεση",
-    "re_enter_email": "Εισάγετε ξανά τη διεύθυνση ηλεκτρονικού ταχυδρομείου",
-    "send_magic_link": "Στείλτε έναν μαγικό σύνδεσμο",
-    "sync": "Συγχρονισμός",
-    "we_sent_magic_link": "Σας στείλαμε έναν μαγικό σύνδεσμο!",
-    "we_sent_magic_link_description": "Ελέγξτε τα εισερχόμενά σας - στείλαμε ένα μήνυμα ηλεκτρονικού ταχυδρομείου στη διεύθυνση {email}. Περιέχει έναν μαγικό σύνδεσμο που θα σας συνδέσει."
   },
   "authorization": {
     "generate_token": "Δημιουργήστε το διακριτικό",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Είστε βέβαιοι ότι θέλετε να αποσυνδεθείτε?",
     "remove_collection": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτήν τη συλλογή;",
     "remove_environment": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτό το περιβάλλον;",
     "remove_folder": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτόν τον φάκελο;",
     "remove_history": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά όλο το ιστορικό;",
     "remove_request": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτό το αίτημα;",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Είστε βέβαιοι ότι θέλετε να εξαιρεθείτε από την τηλεμετρία;",
     "request_change": "Are you sure you want to discard current request, unsaved changes will be lost.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Είστε βέβαιοι ότι θέλετε να συγχρονίσετε αυτόν τον χώρο εργασίας;",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Ο φάκελος είναι άδειος",
     "headers": "Αυτό το αίτημα δεν έχει κεφαλίδες",
     "history": "Το ιστορικό είναι άδειο",
-    "invites": "Η λίστα προσκλήσεων είναι άδεια",
     "members": "Η ομάδα είναι άδεια",
     "parameters": "Αυτό το αίτημα δεν έχει παραμέτρους",
-    "pending_invites": "Δεν υπάρχουν εκκρεμείς προσκλήσεις για αυτή την ομάδα",
-    "profile": "Συνδεθείτε για προβολή του προφίλ σας",
     "protocols": "Τα πρωτόκολλα είναι κενά",
     "request_variables": "This request does not have any request variables",
     "schema": "Συνδεθείτε σε ένα τελικό σημείο GraphQL",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Subscriptions are empty",
     "tests": "Δεν υπάρχουν δοκιμές για αυτό το αίτημα",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "Το cURL δεν έχει μορφοποιηθεί σωστά",
     "danger_zone": "Danger zone",
-    "delete_account": "Your account is currently an owner in these teams:",
-    "delete_account_description": "You must either remove yourself, transfer ownership, or delete these teams before you can delete your account.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Όνομα κενού αιτήματος",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "Δεν βρέθηκαν αντιστοιχίες",
     "page_not_found": "Αυτή η σελίδα δεν βρέθηκε",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Εξαγωγή ως JSON",
-    "create_secret_gist": "Δημιουργήστε μυστική ουσία",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Συνδεθείτε με το GitHub για να δημιουργήσετε μυστική ουσία",
     "title": "Export",
     "success": "Successfully exported",
     "gist_created": "Η ουσία δημιουργήθηκε"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Εγκατάσταση εφαρμογής",
-    "login": "Σύνδεση",
     "save_workspace": "Αποθήκευση του χώρου εργασίας μου"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Σύμπτυξη ή επέκταση Συλλογών",
@@ -499,8 +453,7 @@
     "confirm": "Επιβεβαιώνω",
     "customize_request": "Customize Request",
     "edit_request": "Αίτημα Επεξεργασίας",
-    "import_export": "Εισαγωγή εξαγωγή",
-    "share_request": "Share Request"
+    "import_export": "Εισαγωγή εξαγωγή"
   },
   "mqtt": {
     "already_subscribed": "You are already subscribed to this topic.",
@@ -545,21 +498,6 @@
     "learn": "Διαβάστε την τεκμηρίωση",
     "script": "Σενάριο προ-αιτήματος",
     "snippets": "Αποσπάσματα"
-  },
-  "profile": {
-    "app_settings": "Ρυθμίσεις Εφαρμογής",
-    "default_auk_displayname": "Ανώνυμος Χρήστης",
-    "editor": "Editor",
-    "editor_description": "Οι Editors μπορούν να προσθέσουν, επεξεργαστούν και διαγράψουν αιτήματα.",
-    "email_verification_mail": "Έχει αποσταλεί ένα μήνυμα επιβεβαίωσης στην διεύθυνση email σας. Παρακαλούμε κάντε κλικ στο Link που περιέχει το email για να επιβεβαιώσετε την διεύθυνση email σας.",
-    "no_permission": "Δεν έχετε άδεια για την εκτέλεση αυτής της λειτουργίας.",
-    "owner": "Ιδιοκτήτης",
-    "owner_description": "Οι Ιδιοκτήτες μπορούν να προσθέσουν, επεξεργαστούν και διαγράψουν αιτήματα, συλλογές και μέλη ομάδων.",
-    "roles": "Ρόλοι",
-    "roles_description": "Οι ρόλοι χρησιμοποιούνται για να ελέγχεται η πρόσβαση και ο χειρισμός μιας κοινοποιημένης συλλογής.",
-    "updated": "Το προφίλ ενημερώθηκε",
-    "viewer": "Viewer",
-    "viewer_description": "Οι Viewers μπορούν μόνο να δούν και χρησιμοποιήσουν αιτήματα."
   },
   "remove": {
     "star": "Αφαίρεση αστεριού"
@@ -608,7 +546,6 @@
     "saved": "Το αίτημα αποθηκεύτηκε",
     "share": "Μερίδιο",
     "share_description": "Κοινοποίηση Auk στους φίλους σου",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Αίτηση",
     "type": "Τύπος αιτήματος",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Χρώμα προφοράς",
-    "account": "λογαριασμός",
-    "account_deleted": "Your account has been deleted",
-    "account_description": "Προσαρμόστε τις ρυθμίσεις του λογαριασμού σας.",
     "account_email_description": "Η κύρια διεύθυνση email σας.",
     "account_name_description": "Αυτό είναι το εμφανιζόμενο όνομά σας.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Μαύρος",
     "choose_language": "Διάλεξε γλώσσα",
     "dark_mode": "Σκοτάδι",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Επέκταση navigation",
     "experiments": "Πειράματα",
     "experiments_notice": "Αυτή είναι μια συλλογή πειραμάτων που δουλεύουμε και που μπορεί να αποδειχθούν χρήσιμα, διασκεδαστικά, και τα δύο ή κανένα από τα δύο. Δεν είναι οριστικά και μπορεί να μην είναι σταθερά, οπότε αν συμβεί κάτι υπερβολικά περίεργο, μην πανικοβληθείτε. Απλώς απενεργοποιήστε το πράγμα. Τα αστεία στην άκρη,",
     "extension_ver_not_reported": "Δεν αναφέρεται",
-    "extension_version": "Έκταση επέκτασης",
-    "extensions": "Επεκτάσεις",
-    "extensions_use_toggle": "Χρησιμοποιήστε την επέκταση του προγράμματος περιήγησης για να στείλετε αιτήματα (εάν υπάρχουν)",
     "follow": "Ακολούθησε Μας",
     "interceptor": "Αναχαιτιστής",
     "interceptor_description": "Middleware μεταξύ εφαρμογής και API.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Sidebar στα αριστερά",
     "sync": "Συγχρονίζω",
     "sync_collections": "Συλλογές",
-    "sync_description": "Αυτές οι ρυθμίσεις συγχρονίζονται με το cloud.",
     "sync_environments": "Περιβάλλοντα",
     "sync_history": "Ιστορία",
     "system_mode": "Σύστημα",
-    "telemetry": "Τηλεμετρία",
-    "telemetry_helps_us": "Η τηλεμετρία μας βοηθά να εξατομικεύουμε τις λειτουργίες μας και να σας προσφέρουμε την καλύτερη εμπειρία.",
     "theme": "Θέμα",
     "theme_description": "Προσαρμόστε το θέμα της εφαρμογής σας.",
     "use_experimental_url_bar": "Χρήση πειραματικής γραμμής URL με ανάδειξη περιβάλλοντος",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Αποθήκευση στις Συλλογές",
       "send_request": "Στείλε αίτημα",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Αίτηση",
       "copy_request_link": "Αντιγραφή συνδέσμου αιτήματος"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Υποδοχή.IO",
     "sse": "SSE",
     "tests": "Δοκιμές",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Τα προσωπικά διακριτικά πρόσβασης δεν μπορούν να έχουν πρόσβαση στον προσωπικό σας χώρο εργασίας."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

@@ -38,7 +38,6 @@ import { editGraphqlCollection } from "~/store/collections"
 import { useToast } from "@composables/toast"
 import { useI18n } from "@composables/i18n"
 import { AukCollection } from "@auk/data"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const props = defineProps<{
   show: boolean
@@ -68,9 +67,6 @@ const saveCollection = async () => {
     toast.error(`${t("collection.invalid_name")}`)
     return
   }
-
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
 
   // TODO: Better typechecking here ?
   const collectionUpdated = {

@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Search from './Search.astro';
+import { navigation } from '../lib/documents.mjs';
+import { localized } from '../lib/routes.mjs';
+const { lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const href = (path) => localized(path, lang);
+---
+<Layout title={en ? 'Documentation' : '使用文档'} active="docs"><main id="main" class="docs-home wrap"><div class="page-heading"><div class="eyebrow">A LITTLE GUIDANCE GOES A LONG WAY.</div><h1>{en ? 'Find your next step.' : '每一步，都有方向。'}</h1><p>{en ? 'From your first request to a workflow of your own.' : '从第一个请求，到适合自己的工作流。'}</p></div><Search en={en} /><div class="docs-groups">{navigation(lang).map(group => <section><h2>{group.title}</h2><div>{group.docs.map(doc => <a class="doc-card" href={doc.href}><h3>{doc.title}<span>↗</span></h3><p>{doc.description}</p></a>)}</div></section>)}</div></main></Layout>

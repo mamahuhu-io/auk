@@ -44,8 +44,6 @@ export type SettingsDef = {
     cookie: boolean
     multipartFormdata: boolean
   }
-
-  CURRENT_INTERCEPTOR_ID: string
   CURRENT_KERNEL_INTERCEPTOR_ID: string
 
   URL_EXCLUDES: {
@@ -58,21 +56,12 @@ export type SettingsDef = {
   THEME_COLOR: AukAccentColor
   BG_COLOR: AukBgColor
   ENCODE_MODE: EncodeMode
-  TELEMETRY_ENABLED: boolean
   EXPAND_NAVIGATION: boolean
   SIDEBAR: boolean
   SIDEBAR_ON_LEFT: boolean
   COLUMN_LAYOUT: boolean
 
   HAS_OPENED_SPOTLIGHT: boolean
-  ENABLE_AI_EXPERIMENTS: boolean
-  AI_REQUEST_NAMING_STYLE:
-    | "DESCRIPTIVE_WITH_SPACES"
-    | "camelCase"
-    | "snake_case"
-    | "PascalCase"
-    | "CUSTOM"
-  CUSTOM_NAMING_STYLE: string
 
   EXPERIMENTAL_SCRIPTING_SANDBOX: boolean
   ENABLE_EXPERIMENTAL_MOCK_SERVERS: boolean
@@ -102,7 +91,6 @@ export const getDefaultSettings = (): SettingsDef => {
     },
 
     // Set empty because interceptor module will set the default value
-    CURRENT_INTERCEPTOR_ID: "",
     CURRENT_KERNEL_INTERCEPTOR_ID: "",
 
     URL_EXCLUDES: {
@@ -115,16 +103,12 @@ export const getDefaultSettings = (): SettingsDef => {
     THEME_COLOR: "indigo",
     BG_COLOR: "system",
     ENCODE_MODE: "enable",
-    TELEMETRY_ENABLED: true,
     EXPAND_NAVIGATION: false,
     SIDEBAR: true,
     SIDEBAR_ON_LEFT: false,
     COLUMN_LAYOUT: true,
 
     HAS_OPENED_SPOTLIGHT: false,
-    ENABLE_AI_EXPERIMENTS: true,
-    AI_REQUEST_NAMING_STYLE: "DESCRIPTIVE_WITH_SPACES",
-    CUSTOM_NAMING_STYLE: "",
 
     EXPERIMENTAL_SCRIPTING_SANDBOX: true,
     ENABLE_EXPERIMENTAL_MOCK_SERVERS: false,
@@ -289,15 +273,17 @@ export function applyNestedSetting<
 export function performSettingsDataMigrations(data: any): SettingsDef {
   const source = cloneDeep(data)
 
-  if (source["EXTENSIONS_ENABLED"]) {
-    delete source["EXTENSIONS_ENABLED"]
-  }
-
-  if (source["PROXY_ENABLED"]) {
-    const result = JSON.parse(source["PROXY_ENABLED"])
-
-    if (result) source["CURRENT_INTERCEPTOR_ID"] = "proxy"
-    delete source["PROXY_ENABLED"]
+  // Retired feature settings are accepted on read but never reactivated.
+  for (const key of [
+    "EXTENSIONS_ENABLED",
+    "PROXY_ENABLED",
+    "CURRENT_INTERCEPTOR_ID",
+    "TELEMETRY_ENABLED",
+    "ENABLE_AI_EXPERIMENTS",
+    "AI_REQUEST_NAMING_STYLE",
+    "CUSTOM_NAMING_STYLE",
+  ]) {
+    delete source[key]
   }
 
   const final = defaultsDeep(source, getDefaultSettings())

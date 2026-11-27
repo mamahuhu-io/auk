@@ -139,7 +139,6 @@ import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
 import { AukGQLRequest } from "@auk/data"
 import { removeGraphqlRequest } from "~/store/collections"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 import { useService } from "dioc/vue"
 import { GQLTabService } from "~/services/tab/graphql"
 
@@ -223,8 +222,6 @@ const dragStart = ({ dataTransfer }: any) => {
 }
 
 const removeRequest = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   // Cancel pick if the picked request is deleted
   if (
     props.picked &&

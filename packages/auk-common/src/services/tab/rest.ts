@@ -1,3 +1,4 @@
+import { bindDocumentWorkspace } from "../workspace-usability"
 import { Container } from "dioc"
 import { computed } from "vue"
 import { getDefaultRESTRequest } from "~/helpers/rest/default"
@@ -74,11 +75,14 @@ export class RESTTabService extends TabService<AukTabDocument> {
   }
 
   public getTabRefWithSaveContext(ctx: AukRESTSaveContext) {
+    bindDocumentWorkspace({ saveContext: ctx })
     for (const tab of this.tabMap.values()) {
       if (tab.document.type === "test-runner") continue
 
       if (
         tab.document.saveContext?.originLocation === "user-collection" &&
+        tab.document.saveContext.workspaceInstanceId ===
+          ctx?.workspaceInstanceId &&
         tab.document.saveContext.folderPath === ctx?.folderPath &&
         tab.document.saveContext.requestIndex === ctx?.requestIndex &&
         tab.document.saveContext.exampleID === ctx?.exampleID &&

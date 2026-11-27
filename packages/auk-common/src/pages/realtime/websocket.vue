@@ -1,15 +1,16 @@
 <template>
-  <AppPaneLayout layout-id="websocket">
+  <AppPaneLayout layout-id="websocket" :style="stickyOffsets">
     <template #primary>
       <div
-        class="sticky top-0 z-10 flex flex-shrink-0 space-x-2 overflow-x-auto bg-primary p-4"
+        ref="toolbar"
+        class="sticky top-0 z-10 flex min-w-0 shrink-0 flex-wrap gap-2 bg-primary p-4"
       >
         <AukSmartInput
           v-model="url"
           type="url"
           :autofocus="false"
-          styles="!inline-flex flex-1 space-x-2"
-          input-styles="w-full px-4 py-2 border rounded !bg-primaryLight border-divider text-secondaryDark"
+          styles="!flex min-w-0 flex-1 flex-wrap gap-2"
+          input-styles="min-w-0 flex-[1_1_12rem] px-4 py-2 border rounded !bg-primaryLight border-divider text-secondaryDark"
           :placeholder="`${t('websocket.url')}`"
           :disabled="
             connectionState === 'CONNECTED' || connectionState === 'CONNECTING'
@@ -20,7 +21,7 @@
             <AukButtonPrimary
               id="connect"
               :disabled="!isUrlValid"
-              class="w-32"
+              class="w-32 shrink-0"
               name="connect"
               :label="
                 connectionState === 'CONNECTING'
@@ -180,6 +181,8 @@
   </AppPaneLayout>
 </template>
 <script setup lang="ts">
+import { useRequestStickyOffsets } from "~/composables/useRequestStickyOffsets"
+const { toolbar, stickyOffsets } = useRequestStickyOffsets()
 import { ref, watch, onUnmounted, onMounted, computed } from "vue"
 import { debounce } from "lodash-es"
 import IconTrash2 from "~icons/lucide/trash-2"

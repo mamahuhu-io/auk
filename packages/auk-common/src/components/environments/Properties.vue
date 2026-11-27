@@ -19,7 +19,7 @@
 
             <AukButtonSecondary
               v-tippy="{ theme: 'tooltip' }"
-              to="https://auk.mamahuhu.dev/documentation/clients/cli/overview#running-collections-present-on-the-api-client"
+              to="https://auk.mamahuhu.io/docs/reference/cli/#read-a-v2-workspace-directly"
               blank
               :title="t('app.wiki')"
               :icon="IconHelpCircle"

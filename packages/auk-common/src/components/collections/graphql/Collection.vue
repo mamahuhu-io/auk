@@ -250,7 +250,6 @@ import { useService } from "dioc/vue"
 import { computed, ref } from "vue"
 import { Picked } from "~/helpers/types/AukPicked"
 import { removeGraphqlCollection } from "~/store/collections"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 import { GQLTabService } from "~/services/tab/graphql"
 import IconCheckCircle from "~icons/lucide/check-circle"
 import IconCopy from "~icons/lucide/copy"
@@ -356,8 +355,6 @@ const toggleShowChildren = () => {
 }
 
 const removeCollection = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   // Cancel pick if picked collection is deleted
   if (
     props.picked?.pickedType === "gql-my-collection" &&

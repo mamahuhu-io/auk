@@ -9,12 +9,7 @@
         <span class="text-red-500">{{ doc.error }}</span>
       </span>
     </div>
-    <HttpResponseMeta
-      v-else
-      :response="doc.response"
-      :is-embed="false"
-      :is-loading="loading"
-    />
+    <HttpResponseMeta v-else :response="doc.response" :is-loading="loading" />
     <LensesResponseBodyRenderer
       v-if="!loading && hasResponse"
       :document="{

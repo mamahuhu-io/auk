@@ -91,7 +91,6 @@ import { useService } from "dioc/vue"
 import { isEqual } from "lodash-es"
 import { computed, ref, watch } from "vue"
 import { platform } from "~/platform"
-import { AukSpotlightSessionEventData } from "~/platform/analytics"
 import {
   SpotlightSearchState,
   SpotlightSearcherResult,
@@ -104,8 +103,6 @@ import {
 } from "~/services/spotlight/searchers/environment.searcher"
 import { GeneralSpotlightSearcherService } from "~/services/spotlight/searchers/general.searcher"
 import { HistorySpotlightSearcherService } from "~/services/spotlight/searchers/history.searcher"
-// NOTE: Old interceptors
-// import { InterceptorSpotlightSearcherService } from "~/services/spotlight/searchers/interceptor.searcher"
 import { KernelInterceptorSpotlightSearcherService } from "~/services/spotlight/searchers/kernel-interceptor.searcher"
 import { MiscellaneousSpotlightSearcherService } from "~/services/spotlight/searchers/miscellaneous.searcher"
 import { NavigationSpotlightSearcherService } from "~/services/spotlight/searchers/navigation.searcher"
@@ -139,8 +136,6 @@ useService(RequestSpotlightSearcherService)
 useService(EnvironmentsSpotlightSearcherService)
 useService(SwitchEnvSpotlightSearcherService)
 useService(WorkspaceSpotlightSearcherService)
-// NOTE: Old interceptors
-// useService(InterceptorSpotlightSearcherService)
 useService(KernelInterceptorSpotlightSearcherService)
 
 platform.spotlight?.additionalSearchers?.forEach((searcher) =>
@@ -291,15 +286,6 @@ function newUseArrowKeysForNavigation() {
 }
 
 function closeSpotlightModal() {
-  const analyticsData: AukSpotlightSessionEventData = {
-    action: "close",
-    searcherID: null,
-    rank: null,
-  }
-
-  // Sets the action indicating `close` and rank as `null` in the state for analytics event logging
-  spotlightService.setAnalyticsData(analyticsData)
-
   emit("hide-modal")
 }
 </script>

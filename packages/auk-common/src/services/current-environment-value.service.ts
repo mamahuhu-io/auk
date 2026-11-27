@@ -1,3 +1,5 @@
+import { currentVariable } from "./workspace-storage/variable-identity"
+import { localEnvironmentKey } from "./workspace-storage/local-environment-key"
 import { Service } from "dioc"
 import { cloneDeep } from "lodash-es"
 import { reactive, computed, watch, nextTick } from "vue"
@@ -9,6 +11,7 @@ export type Variable = {
   key: string
   currentValue: string
   varIndex: number
+  variableId?: string
   isSecret: boolean
 }
 
@@ -39,7 +42,16 @@ export class CurrentValueService extends Service {
    * @param vars List of environment variables
    */
   public addEnvironment(id: string, vars: Variable[]) {
-    this.environments.set(id, vars)
+    vars = vars.map((value) => {
+      const variable = currentVariable(id, value.varIndex)
+      return {
+        ...value,
+        variableId:
+          value.variableId ??
+          (variable?.key === value.key ? variable.id : undefined),
+      }
+    })
+    this.environments.set(localEnvironmentKey(this.environments, id), vars)
   }
 
   /**
@@ -47,7 +59,7 @@ export class CurrentValueService extends Service {
    * @param id ID of the environment
    */
   public getEnvironment(id: string) {
-    return this.environments.get(id)
+    return this.environments.get(localEnvironmentKey(this.environments, id))
   }
 
   /**
@@ -61,9 +73,11 @@ export class CurrentValueService extends Service {
     if (vars) {
       const newVars = cloneDeep(vars)
       newVars.push(variable)
-      this.environments.set(id, newVars)
+      this.environments.set(localEnvironmentKey(this.environments, id), newVars)
     } else {
-      this.environments.set(id, [variable])
+      this.environments.set(localEnvironmentKey(this.environments, id), [
+        variable,
+      ])
     }
   }
 
@@ -72,9 +86,21 @@ export class CurrentValueService extends Service {
    * @param id ID of the environment
    * @param varIndex Index of the variable in the environment
    */
-  public getEnvironmentVariable(id: string, varIndex: number) {
+  public getEnvironmentVariable(
+    id: string,
+    varIndex: number,
+    variableId?: string
+  ) {
     const vars = this.getEnvironment(id)
-    return vars?.find((v) => v.varIndex === varIndex)
+    const variable = variableId
+      ? { id: variableId, key: "" }
+      : currentVariable(id, varIndex)
+    return vars?.find((value) =>
+      variable?.id
+        ? value.variableId === variable.id
+        : value.varIndex === varIndex &&
+          (!variable || value.key === variable.key)
+    )
   }
 
   /**
@@ -98,7 +124,7 @@ export class CurrentValueService extends Service {
       this.environments.clear()
 
       Object.entries(environments).forEach(([id, vars]) => {
-        this.addEnvironment(id, vars)
+        this.environments.set(id, vars)
       })
     }
   }
@@ -108,7 +134,7 @@ export class CurrentValueService extends Service {
    * @param id ID of the environment
    */
   public deleteEnvironment(id: string) {
-    this.environments.delete(id)
+    this.environments.delete(localEnvironmentKey(this.environments, id))
   }
 
   /**
@@ -119,7 +145,10 @@ export class CurrentValueService extends Service {
   public removeEnvironmentVariable(id: string, varIndex: number) {
     const vars = this.getEnvironment(id)
     const newVars = vars?.filter((v) => v.varIndex !== varIndex)
-    this.environments.set(id, newVars || [])
+    this.environments.set(
+      localEnvironmentKey(this.environments, id),
+      newVars || []
+    )
   }
 
   /**
@@ -130,8 +159,11 @@ export class CurrentValueService extends Service {
    */
   public updateEnvironmentID(oldID: string, newID: string) {
     const vars = this.getEnvironment(oldID)
-    this.environments.set(newID, vars || [])
-    this.environments.delete(oldID)
+    this.environments.set(
+      localEnvironmentKey(this.environments, newID),
+      vars || []
+    )
+    this.environments.delete(localEnvironmentKey(this.environments, oldID))
   }
 
   /**
@@ -142,9 +174,9 @@ export class CurrentValueService extends Service {
    */
   public hasValue(id: string, key: string) {
     return (
-      this.environments.has(id) &&
+      this.environments.has(localEnvironmentKey(this.environments, id)) &&
       this.environments
-        .get(id)!
+        .get(localEnvironmentKey(this.environments, id))!
         .some((v) => v.key === key && v.currentValue !== "")
     )
   }
@@ -178,7 +210,9 @@ export class CurrentValueService extends Service {
             const filteredVars = vars.filter((v) => v.key !== "")
 
             if (filteredVars.length === 0) {
-              this.environments.delete(id)
+              this.environments.delete(
+                localEnvironmentKey(this.environments, id)
+              )
             }
           })
         })

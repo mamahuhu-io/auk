@@ -61,11 +61,6 @@ export function getShortcuts(t: (x: string) => string): ShortcutDef[] {
       section: t("shortcut.request.title"),
     },
     {
-      keys: [getPlatformSpecialKey(), "U"],
-      label: t("shortcut.request.share_request"),
-      section: t("shortcut.request.title"),
-    },
-    {
       keys: [getPlatformSpecialKey(), "I"],
       label: t("shortcut.request.reset_request"),
       section: t("shortcut.request.title"),

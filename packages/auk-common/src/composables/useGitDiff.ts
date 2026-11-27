@@ -94,7 +94,13 @@ export function useGitDiff() {
   /**
    * Load conflict content for a conflicted file
    */
+  let conflictGeneration = 0
   async function loadConflictContent(file: string): Promise<void> {
+    const token = ++conflictGeneration
+    const requestedPath = workspacePath.value
+    const instance =
+      currentWorkspace.value?.instanceId ?? currentWorkspace.value?.id
+    conflictContent.value = null
     if (!workspacePath.value || !isGitEnabled.value) {
       conflictContent.value = null
       return
@@ -104,16 +110,19 @@ export function useGitDiff() {
     error.value = null
 
     try {
-      conflictContent.value = await gitService.getConflictContent(
-        workspacePath.value,
-        file
+      const content = await gitService.getConflictContent(requestedPath!, file)
+      if (
+        token === conflictGeneration &&
+        workspacePath.value === requestedPath &&
+        (currentWorkspace.value?.instanceId ?? currentWorkspace.value?.id) ===
+          instance
       )
-    } catch (e) {
-      error.value =
-        e instanceof Error ? e.message : "Failed to load conflict content"
-      console.error("[useGitDiff] Failed to load conflict content:", e)
+        conflictContent.value = content
+    } catch {
+      if (token === conflictGeneration)
+        error.value = "WORKSPACE_CONFLICT_READ_FAILED"
     } finally {
-      isLoading.value = false
+      if (token === conflictGeneration) isLoading.value = false
     }
   }
 
@@ -121,6 +130,7 @@ export function useGitDiff() {
    * Clear all diff state
    */
   function clearDiff(): void {
+    conflictGeneration++
     diff.value = null
     fileDiff.value = null
     conflictContent.value = null

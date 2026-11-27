@@ -63,7 +63,7 @@ export class ResponseInspectorService extends Service implements Inspector {
           },
           doc: {
             text: this.t("action.learn_more"),
-            link: "https://auk.mamahuhu.dev/documentation/features/inspections",
+            link: "https://auk.mamahuhu.io/docs/requests/response-tools/#inspections-and-context-actions",
           },
         })
       }

@@ -6,6 +6,5 @@ type ProxyAppUrl = {
 }
 
 export type InfraPlatformDef = {
-  getIsSMTPEnabled?: () => Promise<E.Either<string, boolean>>
   getProxyAppUrl?: () => Promise<E.Either<string, ProxyAppUrl>>
 }

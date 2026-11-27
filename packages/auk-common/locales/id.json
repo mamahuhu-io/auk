@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Salin",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Salin Token Otentikasi Pengguna",
-    "developer_option": "Opsi pengembang",
-    "developer_option_description": "Alat pengembang yang membantu dalam pengembangan dan pemeliharaan Auk.",
     "discord": "Discord",
     "documentation": "Dokumentasi",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Bergabunglah dengan komunitas Discord kami",
     "keyboard_shortcuts": "Pintasan keyboard",
     "name": "Auk",
-    "new_version_found": "Versi baru ditemukan. Segarkan untuk memperbarui..",
-    "open_in_auk": "Open in Auk",
     "options": "Pilihan",
     "proxy_privacy_policy": "Kebijakan privasi proxy",
     "reload": "Muat ulang",
@@ -105,27 +100,6 @@
     "whats_new": "Apa yang baru?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Akun ada dengan kredensial berbeda - Masuk untuk menautkan kedua akun",
-    "all_sign_in_options": "Semua opsi masuk",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Lanjutkan dengan Surel",
-    "continue_with_github": "Lanjutkan dengan GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Lanjutkan dengan Google",
-    "continue_with_microsoft": "Lanjutkan dengan Microsoft",
-    "email": "Surel",
-    "logged_out": "Keluar",
-    "login": "Masuk",
-    "login_success": "Berhasil masuk",
-    "login_to_auk": "Masuk ke Auk",
-    "logout": "Keluar",
-    "re_enter_email": "Masukkan kembali surel",
-    "send_magic_link": "Kirim tautan ajaib",
-    "sync": "Sinkronkan",
-    "we_sent_magic_link": "Kami mengirimi Anda tautan ajaib!",
-    "we_sent_magic_link_description": "Periksa kotak masuk Anda - kami mengirim surel ke {email}. Ini berisi tautan ajaib yang akan membuat Anda masuk.."
   },
   "authorization": {
     "generate_token": "Buat Token",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Apakah Anda yakin ingin keluar?",
     "remove_collection": "Apakah Anda yakin ingin menghapus koleksi ini secara permanen?",
     "remove_environment": "Apakah Anda yakin ingin menghapus lingkungan ini secara permanen?",
     "remove_folder": "Apakah Anda yakin ingin menghapus folder ini secara permanen?",
     "remove_history": "Apakah Anda yakin ingin menghapus semua riwayat secara permanen?",
     "remove_request": "Apakah Anda yakin ingin menghapus permintaan ini secara permanen?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Apakah Anda yakin ingin menyisih dari Telemetri?",
     "request_change": "Apakah Anda yakin ingin membuang permintaan saat ini, perubahan yang belum disimpan akan hilang.",
     "save_unsaved_tab": "Apakah Anda ingin menyimpan perubahan yang dibuat di tab ini?",
-    "sync": "Apakah Anda ingin memulihkan ruang kerja Anda dari cloud? Ini akan membuang kemajuan lokal Anda.",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Folder kosong",
     "headers": "Permintaan ini tidak memiliki headers",
     "history": "Riwayat kosong",
-    "invites": "Daftar undangan kosong",
     "members": "Team kosong",
     "parameters": "Permintaan ini tidak memiliki parameter apa pun",
-    "pending_invites": "Tidak ada undangan yang tertunda untuk tim ini",
-    "profile": "Masuk untuk melihat profil Anda",
     "protocols": "Protokol kosong",
     "request_variables": "This request does not have any request variables",
     "schema": "Hubungkan ke endpoint GraphQL untuk melihat skema",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Langganan kosong",
     "tests": "Tidak ada tes untuk permintaan ini",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURL tidak diformat dengan benar",
     "danger_zone": "Danger zone",
-    "delete_account": "Akun Anda saat ini merupakan pemilik dalam tim-tim ini:",
-    "delete_account_description": "Anda harus menghapus diri Anda dari tim-tim ini, mentransfer kepemilikan, atau menghapus tim-tim ini sebelum Anda dapat menghapus akun Anda.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Nama Permintaan Kosong",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "Tidak ada kecocokan yang ditemukan",
     "page_not_found": "Halaman ini tidak dapat ditemukan",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Export sebagai JSON",
-    "create_secret_gist": "Buat secret Gist",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Masuk dengan GitHub untuk membuat secret gist",
     "title": "Export",
     "success": "Successfully exported",
     "gist_created": "Gist dibuat"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Pasang app",
-    "login": "Login",
     "save_workspace": "Simpan Ruang Kerja Saya"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Ciutkan atau Perluas Collections",
@@ -499,8 +453,7 @@
     "confirm": "Mengonfirmasi",
     "customize_request": "Customize Request",
     "edit_request": "Edit Request",
-    "import_export": "Impor / Ekspor",
-    "share_request": "Share Request"
+    "import_export": "Impor / Ekspor"
   },
   "mqtt": {
     "already_subscribed": "Anda sudah berlangganan topik ini.",
@@ -545,21 +498,6 @@
     "learn": "Baca dokumentasi",
     "script": "Pre-Request Script",
     "snippets": "Snippets"
-  },
-  "profile": {
-    "app_settings": "Pengaturan aplikasi",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Editor dapat menambah, mengedit, dan menghapus request.",
-    "email_verification_mail": "Surel verifikasi telah dikirim ke alamat surel Anda. Silakan klik tautan untuk memverifikasi alamat surel Anda.",
-    "no_permission": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
-    "owner": "Owner",
-    "owner_description": "Pemilik dapat menambah, mengedit, dan menghapus permintaan, koleksi, dan anggota tim.",
-    "roles": "Roles",
-    "roles_description": "Roles digunakan untuk mengontrol akses ke koleksi bersama.",
-    "updated": "Profil diperbarui",
-    "viewer": "Penonton",
-    "viewer_description": "Penonton hanya dapat melihat dan menggunakan requests.."
   },
   "remove": {
     "star": "Hapus bintang"
@@ -608,7 +546,6 @@
     "saved": "Request disimpan",
     "share": "Membagikan",
     "share_description": "Bagikan Auk dengan teman-teman Anda",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Request",
     "type": "Tipe Request",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Accent color",
-    "account": "Akun",
-    "account_deleted": "Akun Anda telah dihapus",
-    "account_description": "Sesuaikan pengaturan akun Anda.",
     "account_email_description": "Alamat surel utama Anda.",
     "account_name_description": "Ini adalah nama tampilan Anda.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Hitam",
     "choose_language": "Pilih bahasa",
     "dark_mode": "Gelap",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Perluas navigasi",
     "experiments": "Eksperimen",
     "experiments_notice": "Ini adalah kumpulan eksperimen yang sedang kami kerjakan yang mungkin berguna, menyenangkan, keduanya, atau tidak keduanya. Mereka tidak final dan mungkin tidak stabil, jadi jika sesuatu yang terlalu aneh terjadi, jangan panik. Matikan saja. Kesampingkan lelucon, ",
     "extension_ver_not_reported": "Tidak Dilaporkan",
-    "extension_version": "Versi Ekstensi",
-    "extensions": "Ekstensi Peramban",
-    "extensions_use_toggle": "Gunakan ekstensi peramban untuk mengirim permintaan (jika ada)",
     "follow": "Ikuti kami",
     "interceptor": "Pencegat",
     "interceptor_description": "Middleware antara aplikasi dan API.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Sidebar berada di kiri",
     "sync": "Synchronise",
     "sync_collections": "Koleksi",
-    "sync_description": "Pengaturan ini disinkronkan ke cloud.",
     "sync_environments": "Environments",
     "sync_history": "Riwayat",
     "system_mode": "Sistem",
-    "telemetry": "Telemetri",
-    "telemetry_helps_us": "Telemetri membantu kami mempersonalisasi operasi kami dan memberikan pengalaman terbaik kepada Anda.",
     "theme": "Tema",
     "theme_description": "Sesuaikan tema aplikasi Anda.",
     "use_experimental_url_bar": "Gunakan experimental URL bar dengan environment highlighting",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Menyimpan ke Collections",
       "send_request": "Kirim Request",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Request",
       "copy_request_link": "Salin Tautan Permintaan"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Tests",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Personal Access Token tidak dapat mengakses ruang kerja pribadimu."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

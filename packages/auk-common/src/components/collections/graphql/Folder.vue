@@ -232,7 +232,6 @@ import { useToast } from "@composables/toast"
 import { AukCollection } from "@auk/data"
 import { useService } from "dioc/vue"
 import { computed, ref } from "vue"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 import { Picked } from "~/helpers/types/AukPicked"
 import { removeGraphqlFolder } from "~/store/collections"
 import { GQLTabService } from "~/services/tab/graphql"
@@ -319,8 +318,6 @@ const toggleShowChildren = () => {
 }
 
 const removeFolder = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   // Cancel pick if the picked folder is deleted
   if (
     props.picked?.pickedType === "gql-my-folder" &&

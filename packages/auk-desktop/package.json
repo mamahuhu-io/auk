@@ -4,8 +4,8 @@
   "version": "26.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc --noEmit && cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build",
+    "dev": "pnpm --filter @auk/ui build && vite",
+    "build": "node scripts/build-macos-icon.mjs && vue-tsc --noEmit && cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build",
     "preview": "vite preview",
     "tauri": "tauri",
     "lint": "eslint src",

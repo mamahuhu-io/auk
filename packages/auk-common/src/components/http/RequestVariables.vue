@@ -9,7 +9,7 @@
       <div class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/features/rest-api-testing"
+          to="https://auk.mamahuhu.io/docs/requests/variables/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"

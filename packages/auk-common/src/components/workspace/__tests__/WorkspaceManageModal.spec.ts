@@ -2,7 +2,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ref } from "vue"
 import { shallowMount } from "@vue/test-utils"
 
+vi.mock("~/services/workspace-migration.service", () => ({
+  WorkspaceMigrationService: class {
+    static ID = "TEST_MIGRATION"
+  },
+}))
+
 async function setup() {
+  const migration = {
+    preview: vi.fn(async () => ({
+      before: { "old.json": "{}" },
+      after: { "auk-workspace.json": "{}" },
+      alreadyMigrated: false,
+    })),
+    migrate: vi.fn(async () => {}),
+    recover: vi.fn(async () => {}),
+  }
+  vi.doMock("~/modules/dioc", () => ({ getService: () => migration }))
   const deleteWorkspace = vi.fn(async () => {})
   const toast = { success: vi.fn(), error: vi.fn() }
 
@@ -52,7 +68,7 @@ async function setup() {
     },
   })
 
-  return { wrapper, deleteWorkspace, toast, workspaces }
+  return { wrapper, deleteWorkspace, toast, workspaces, migration }
 }
 
 describe("WorkspaceManageModal", () => {
@@ -81,5 +97,30 @@ describe("WorkspaceManageModal", () => {
 
     expect(toast.error).toHaveBeenCalledWith("delete failed")
     expect((wrapper.vm as any).deletingWorkspace).toBeNull()
+  })
+  it("previews before applying migration and exposes recovery without automatic migration", async () => {
+    const { wrapper, migration, toast } = await setup()
+    expect(migration.migrate).not.toHaveBeenCalled()
+    await (wrapper.vm as any).previewMigration()
+    expect(migration.preview).toHaveBeenCalledOnce()
+    expect(migration.migrate).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain("auk-workspace.json")
+    await (wrapper.vm as any).applyMigration()
+    expect(migration.migrate).toHaveBeenCalledOnce()
+    expect(toast.success).toHaveBeenCalledWith("workspace.migration_done")
+    await (wrapper.vm as any).recoverMigration()
+    expect(migration.recover).toHaveBeenCalledOnce()
+  })
+  it("shows migration failure and releases its busy state", async () => {
+    const { wrapper, migration } = await setup()
+    migration.preview.mockRejectedValueOnce(
+      new Error("MIGRATION_UNKNOWN_FIELDS")
+    )
+    await (wrapper.vm as any).previewMigration()
+    expect((wrapper.vm as any).migrationError).toContain(
+      "MIGRATION_UNKNOWN_FIELDS"
+    )
+    expect((wrapper.vm as any).migrationBusy).toBe(false)
+    expect(migration.migrate).not.toHaveBeenCalled()
   })
 })

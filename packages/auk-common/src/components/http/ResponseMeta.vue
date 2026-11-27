@@ -1,21 +1,13 @@
 <template>
   <div
-    class="sticky top-0 z-10 flex flex-shrink-0 items-center justify-center overflow-auto overflow-x-auto whitespace-nowrap bg-primary p-4"
+    class="sticky top-0 z-10 flex flex-shrink-0 items-center justify-center min-w-0 overflow-auto whitespace-normal bg-primary p-4"
   >
-    <AppShortcutsPrompt v-if="response == null && !isEmbed" class="flex-1" />
-
-    <div v-if="response == null && isEmbed">
-      <AukButtonSecondary
-        :label="`${t('app.documentation')}`"
-        to="https://auk.mamahuhu.dev/documentation/features/rest-api-testing#response"
-        :icon="IconExternalLink"
-        blank
-        outline
-        reverse
-      />
+    <div v-if="response == null" class="flex flex-col flex-1">
+      <OnboardingRequestStart />
+      <AppShortcutsPrompt />
     </div>
 
-    <div v-else-if="response" class="flex flex-1 flex-col">
+    <div v-if="response" class="flex min-w-0 flex-1 flex-col">
       <div
         v-if="response.type === 'loading' || isLoading"
         class="flex flex-col items-center justify-center"
@@ -87,7 +79,7 @@
       >
         <div
           :class="statusCategory.className"
-          class="inline-flex flex-1 space-x-4"
+          class="inline-flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1"
         >
           <span v-if="response.statusCode">
             <span class="text-secondary"> {{ t("response.status") }}: </span>
@@ -135,6 +127,7 @@
 </template>
 
 <script setup lang="ts">
+import OnboardingRequestStart from "~/components/onboarding/RequestStart.vue"
 import { computed } from "vue"
 import findStatusGroup from "@helpers/findStatusGroup"
 import type { AukRESTResponse } from "~/helpers/types/AukRESTResponse"
@@ -144,7 +137,6 @@ import { getStatusCodeReasonPhrase } from "~/helpers/utils/statusCodes"
 import { useService } from "dioc/vue"
 import { InspectionService } from "~/services/inspection"
 import { RESTTabService } from "~/services/tab/rest"
-import IconExternalLink from "~icons/lucide/external-link"
 
 const t = useI18n()
 const colorMode = useColorMode()
@@ -153,7 +145,6 @@ const tabs = useService(RESTTabService)
 const props = withDefaults(
   defineProps<{
     response: AukRESTResponse | null | undefined
-    isEmbed?: boolean
     isLoading?: boolean
   }>(),
   {

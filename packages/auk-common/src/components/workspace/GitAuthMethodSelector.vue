@@ -5,7 +5,7 @@
     </label>
 
     <!-- Auth Method Buttons -->
-    <div class="grid grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <button
         v-for="method in authMethods"
         :key="method.id"

@@ -101,9 +101,7 @@ export const getEffectiveFinalMetaData = (
  * @param metaData Array of meta-data to reduce.
  * @returns Object with unique key-value pair.
  */
-export const getMetaDataPairs = (
-  metaData: AukRESTParam[] | AukRESTHeader[]
-) =>
+export const getMetaDataPairs = (metaData: AukRESTParam[] | AukRESTHeader[]) =>
   pipe(
     metaData,
 
@@ -188,7 +186,8 @@ export const getResourceContents = async (
 export const getResolvedVariables = (
   requestVariables: AukRESTRequestVariables,
   environmentVariables: EnvironmentVariable[],
-  collectionVariables: AukCollectionVariable[] = []
+  collectionVariables: AukCollectionVariable[] = [],
+  preserveEmptyValues = false
 ): EnvironmentVariable[] => {
   // Transforming request variables to the shape of environment variables
   const activeRequestVariables = requestVariables
@@ -223,8 +222,11 @@ export const getResolvedVariables = (
     ({ key, initialValue, currentValue, secret }) => ({
       key,
       initialValue,
-      currentValue:
-        currentValue && currentValue !== "" ? currentValue : initialValue,
+      currentValue: preserveEmptyValues
+        ? (currentValue ?? initialValue)
+        : currentValue && currentValue !== ""
+          ? currentValue
+          : initialValue,
       secret,
     })
   );
@@ -233,8 +235,11 @@ export const getResolvedVariables = (
     ({ key, initialValue, currentValue, secret }) => ({
       key,
       initialValue,
-      currentValue:
-        currentValue && currentValue !== "" ? currentValue : initialValue,
+      currentValue: preserveEmptyValues
+        ? (currentValue ?? initialValue)
+        : currentValue && currentValue !== ""
+          ? currentValue
+          : initialValue,
       secret,
     })
   );

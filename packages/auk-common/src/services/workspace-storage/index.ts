@@ -7,18 +7,11 @@ import type {
   WorkspaceStorageService,
   WorkspaceList,
   Workspace,
-  CollectionMeta,
-  RequestFile,
-  EnvironmentFile,
   FileSystemOps,
 } from "./types"
-import {
-  WorkspaceListSchema,
-  CollectionMetaSchema,
-  RequestFileSchema,
-  EnvironmentFileSchema,
-} from "./types"
+import { WorkspaceListSchema } from "./types"
 import { getFileSystem } from "./filesystem"
+import { WorkspaceRepository } from "./repository"
 import { Store } from "~/kernel/store"
 import * as E from "fp-ts/Either"
 
@@ -27,7 +20,6 @@ const WORKSPACE_LIST_KEY = "workspaces"
 const WORKSPACE_NAMESPACE = "workspace.v1"
 const COLLECTIONS_DIR = "collections"
 const ENVIRONMENTS_DIR = "environments"
-const COLLECTION_META_FILE = "collection.json"
 const GITIGNORE_FILE = ".gitignore"
 const AUK_GITIGNORE_START = "# --- AUK managed: workspace sync (start) ---"
 const AUK_GITIGNORE_END = "# --- AUK managed: workspace sync (end) ---"
@@ -61,17 +53,13 @@ async function ensureStoreInit(): Promise<void> {
 
   if (!storeInitPromise) {
     storeInitPromise = (async () => {
-      try {
-        const result = await Store.init()
-        if (E.isLeft(result)) {
-          console.warn("Store init returned error:", result.left)
-        }
-        storeInitialized = true
-      } catch (error) {
-        console.warn("Store init failed:", error)
-        storeInitialized = true // Continue anyway, will use defaults
-      }
-    })()
+      const result = await Store.init()
+      if (E.isLeft(result)) throw new Error("WORKSPACE_REGISTRY_INIT_FAILED")
+      storeInitialized = true
+    })().catch((error) => {
+      storeInitPromise = null
+      throw error
+    })
   }
 
   await storeInitPromise
@@ -89,17 +77,6 @@ function generateId(): string {
  */
 function now(): string {
   return new Date().toISOString()
-}
-
-/**
- * Sanitize a name for use as a filename
- */
-function sanitizeFileName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 50)
 }
 
 /**
@@ -168,21 +145,28 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
 
     await ensureStoreInit()
 
-    try {
-      const result = await Store.get<WorkspaceList>(
-        WORKSPACE_NAMESPACE,
-        WORKSPACE_LIST_KEY
+    const result = await Store.get<WorkspaceList>(
+      WORKSPACE_NAMESPACE,
+      WORKSPACE_LIST_KEY
+    )
+    if (E.isLeft(result)) throw new Error("WORKSPACE_REGISTRY_READ_FAILED")
+    if (result.right !== undefined && result.right !== null) {
+      const parsed = WorkspaceListSchema.safeParse(result.right)
+      if (!parsed.success) throw new Error("WORKSPACE_REGISTRY_INVALID")
+      const ids = parsed.data.workspaces.map((workspace) => workspace.id)
+      if (new Set(ids).size !== ids.length)
+        throw new Error("WORKSPACE_REGISTRY_INVALID")
+      parsed.data.workspaces = parsed.data.workspaces.map((workspace) => ({
+        ...workspace,
+        instanceId: workspace.instanceId ?? workspace.id,
+      }))
+      const instances = parsed.data.workspaces.map(
+        (workspace) => workspace.instanceId
       )
-
-      if (E.isRight(result) && result.right) {
-        const parsed = WorkspaceListSchema.safeParse(result.right)
-        if (parsed.success) {
-          this.workspaceListCache = parsed.data
-          return parsed.data
-        }
-      }
-    } catch (error) {
-      console.warn("Failed to get workspace list from store:", error)
+      if (new Set(instances).size !== instances.length)
+        throw new Error("WORKSPACE_REGISTRY_INVALID")
+      this.workspaceListCache = parsed.data
+      return parsed.data
     }
 
     // Return default empty list
@@ -205,10 +189,10 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
         validated
       )
       if (E.isLeft(result)) {
-        console.warn("Failed to save workspace list:", result.left)
+        throw new Error(`Failed to save workspace list: ${String(result.left)}`)
       }
     } catch (error) {
-      console.warn("Failed to save workspace list:", error)
+      throw error
     }
     this.workspaceListCache = validated
   }
@@ -225,8 +209,7 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
     if (!workspace) {
       throw new Error(`Workspace not found: ${workspaceId}`)
     }
-    list.currentWorkspaceId = workspaceId
-    await this.saveWorkspaceList(list)
+    await this.saveWorkspaceList({ ...list, currentWorkspaceId: workspaceId })
   }
 
   async createWorkspace(
@@ -246,6 +229,16 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
       updatedAt: now(),
     }
 
+    workspace.instanceId = workspace.id
+
+    // Only genuinely empty directories are initialized; existing formats are never upgraded here.
+    const entries = (await this.fs.dirExists(path))
+      ? await this.fs.readDir(path)
+      : []
+    const blank = entries.every(
+      (entry) => entry === ".git" || entry === ".gitignore"
+    )
+
     // Create workspace directory structure
     await this.fs.createDir(path)
     await this.fs.createDir(this.fs.joinPath(path, COLLECTIONS_DIR))
@@ -254,13 +247,21 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
     // Create or merge .gitignore managed section without overwriting user content
     await this.ensureWorkspaceGitignore(path)
 
+    if (blank) {
+      const repository = new WorkspaceRepository(this.fs, async () => {
+        const { appLocalDataDir } = await import("@tauri-apps/api/path")
+        return this.fs.joinPath(await appLocalDataDir(), "workspace-recovery")
+      })
+      await repository.initializeBlank(path, name)
+    }
+
     // Add to workspace list
     const list = await this.getWorkspaceList()
-    list.workspaces.push(workspace)
-    if (!list.currentWorkspaceId) {
-      list.currentWorkspaceId = workspace.id
-    }
-    await this.saveWorkspaceList(list)
+    await this.saveWorkspaceList({
+      ...list,
+      workspaces: [...list.workspaces, workspace],
+      currentWorkspaceId: list.currentWorkspaceId ?? workspace.id,
+    })
 
     return workspace
   }
@@ -276,276 +277,15 @@ export class WorkspaceStorageServiceImpl implements WorkspaceStorageService {
       throw new Error("Cannot delete the last workspace")
     }
 
-    list.workspaces.splice(index, 1)
-
-    // Update current workspace if needed
-    if (list.currentWorkspaceId === workspaceId) {
-      list.currentWorkspaceId = list.workspaces[0]?.id
-    }
-
-    await this.saveWorkspaceList(list)
-  }
-
-  // ==================== Collection Operations ====================
-
-  private getCollectionsPath(workspacePath: string): string {
-    return this.fs.joinPath(workspacePath, COLLECTIONS_DIR)
-  }
-
-  async listCollections(workspacePath: string): Promise<CollectionMeta[]> {
-    const collectionsPath = this.getCollectionsPath(workspacePath)
-
-    try {
-      const entries = await this.fs.readDir(collectionsPath)
-      const collections: CollectionMeta[] = []
-
-      for (const entry of entries) {
-        const metaPath = this.fs.joinPath(
-          collectionsPath,
-          entry,
-          COLLECTION_META_FILE
-        )
-        try {
-          const content = await this.fs.readFile(metaPath)
-          const parsed = CollectionMetaSchema.safeParse(JSON.parse(content))
-          if (parsed.success) {
-            collections.push(parsed.data)
-          }
-        } catch {
-          // Skip invalid collections
-        }
-      }
-
-      return collections
-    } catch {
-      return []
-    }
-  }
-
-  async getCollection(
-    workspacePath: string,
-    collectionId: string
-  ): Promise<CollectionMeta | null> {
-    const collections = await this.listCollections(workspacePath)
-    return collections.find((c) => c.id === collectionId) || null
-  }
-
-  async saveCollection(
-    workspacePath: string,
-    collection: CollectionMeta
-  ): Promise<void> {
-    const validated = CollectionMetaSchema.parse(collection)
-    const collectionDir = this.fs.joinPath(
-      this.getCollectionsPath(workspacePath),
-      sanitizeFileName(collection.name) + "-" + collection.id.slice(0, 8)
-    )
-
-    await this.fs.createDir(collectionDir)
-
-    const metaPath = this.fs.joinPath(collectionDir, COLLECTION_META_FILE)
-    await this.fs.writeFile(metaPath, JSON.stringify(validated, null, 2))
-  }
-
-  async deleteCollection(
-    workspacePath: string,
-    collectionId: string
-  ): Promise<void> {
-    const collectionsPath = this.getCollectionsPath(workspacePath)
-    const entries = await this.fs.readDir(collectionsPath)
-
-    for (const entry of entries) {
-      const metaPath = this.fs.joinPath(
-        collectionsPath,
-        entry,
-        COLLECTION_META_FILE
-      )
-      try {
-        const content = await this.fs.readFile(metaPath)
-        const meta = JSON.parse(content)
-        if (meta.id === collectionId) {
-          await this.fs.deleteDir(this.fs.joinPath(collectionsPath, entry))
-          return
-        }
-      } catch {
-        // Continue searching
-      }
-    }
-  }
-
-  // ==================== Request Operations ====================
-
-  async listRequests(
-    workspacePath: string,
-    collectionPath: string
-  ): Promise<RequestFile[]> {
-    const fullPath = this.fs.joinPath(
-      this.getCollectionsPath(workspacePath),
-      collectionPath
-    )
-
-    try {
-      const entries = await this.fs.readDir(fullPath)
-      const requests: RequestFile[] = []
-
-      for (const entry of entries) {
-        if (entry === COLLECTION_META_FILE || !entry.endsWith(".json")) {
-          continue
-        }
-
-        try {
-          const content = await this.fs.readFile(
-            this.fs.joinPath(fullPath, entry)
-          )
-          const parsed = RequestFileSchema.safeParse(JSON.parse(content))
-          if (parsed.success) {
-            requests.push(parsed.data)
-          }
-        } catch {
-          // Skip invalid requests
-        }
-      }
-
-      return requests
-    } catch {
-      return []
-    }
-  }
-
-  async getRequest(
-    workspacePath: string,
-    collectionPath: string,
-    requestId: string
-  ): Promise<RequestFile | null> {
-    const requests = await this.listRequests(workspacePath, collectionPath)
-    return requests.find((r) => r.id === requestId) || null
-  }
-
-  async saveRequest(
-    workspacePath: string,
-    collectionPath: string,
-    request: RequestFile
-  ): Promise<void> {
-    const validated = RequestFileSchema.parse(request)
-    const fileName =
-      sanitizeFileName(request.name) + "-" + request.id.slice(0, 8) + ".json"
-    const filePath = this.fs.joinPath(
-      this.getCollectionsPath(workspacePath),
-      collectionPath,
-      fileName
-    )
-
-    await this.fs.writeFile(filePath, JSON.stringify(validated, null, 2))
-  }
-
-  async deleteRequest(
-    workspacePath: string,
-    collectionPath: string,
-    requestId: string
-  ): Promise<void> {
-    const fullPath = this.fs.joinPath(
-      this.getCollectionsPath(workspacePath),
-      collectionPath
-    )
-
-    const entries = await this.fs.readDir(fullPath)
-
-    for (const entry of entries) {
-      if (!entry.endsWith(".json") || entry === COLLECTION_META_FILE) {
-        continue
-      }
-
-      try {
-        const content = await this.fs.readFile(
-          this.fs.joinPath(fullPath, entry)
-        )
-        const request = JSON.parse(content)
-        if (request.id === requestId) {
-          await this.fs.deleteFile(this.fs.joinPath(fullPath, entry))
-          return
-        }
-      } catch {
-        // Continue searching
-      }
-    }
-  }
-
-  // ==================== Environment Operations ====================
-
-  private getEnvironmentsPath(workspacePath: string): string {
-    return this.fs.joinPath(workspacePath, ENVIRONMENTS_DIR)
-  }
-
-  async listEnvironments(workspacePath: string): Promise<EnvironmentFile[]> {
-    const envsPath = this.getEnvironmentsPath(workspacePath)
-
-    try {
-      const entries = await this.fs.readDir(envsPath)
-      const environments: EnvironmentFile[] = []
-
-      for (const entry of entries) {
-        if (!entry.endsWith(".json")) continue
-
-        try {
-          const content = await this.fs.readFile(
-            this.fs.joinPath(envsPath, entry)
-          )
-          const parsed = EnvironmentFileSchema.safeParse(JSON.parse(content))
-          if (parsed.success) {
-            environments.push(parsed.data)
-          }
-        } catch {
-          // Skip invalid environments
-        }
-      }
-
-      return environments
-    } catch {
-      return []
-    }
-  }
-
-  async getEnvironment(
-    workspacePath: string,
-    envId: string
-  ): Promise<EnvironmentFile | null> {
-    const environments = await this.listEnvironments(workspacePath)
-    return environments.find((e) => e.id === envId) || null
-  }
-
-  async saveEnvironment(
-    workspacePath: string,
-    env: EnvironmentFile
-  ): Promise<void> {
-    const validated = EnvironmentFileSchema.parse(env)
-    const fileName = sanitizeFileName(env.name) + ".json"
-    const filePath = this.fs.joinPath(
-      this.getEnvironmentsPath(workspacePath),
-      fileName
-    )
-
-    await this.fs.writeFile(filePath, JSON.stringify(validated, null, 2))
-  }
-
-  async deleteEnvironment(workspacePath: string, envId: string): Promise<void> {
-    const envsPath = this.getEnvironmentsPath(workspacePath)
-    const entries = await this.fs.readDir(envsPath)
-
-    for (const entry of entries) {
-      if (!entry.endsWith(".json")) continue
-
-      try {
-        const content = await this.fs.readFile(
-          this.fs.joinPath(envsPath, entry)
-        )
-        const env = JSON.parse(content)
-        if (env.id === envId) {
-          await this.fs.deleteFile(this.fs.joinPath(envsPath, entry))
-          return
-        }
-      } catch {
-        // Continue searching
-      }
-    }
+    const remaining = list.workspaces.filter((item) => item.id !== workspaceId)
+    await this.saveWorkspaceList({
+      ...list,
+      workspaces: remaining,
+      currentWorkspaceId:
+        list.currentWorkspaceId === workspaceId
+          ? remaining[0]?.id
+          : list.currentWorkspaceId,
+    })
   }
 }
 

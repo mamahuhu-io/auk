@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Copiază",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Copiază token-ul de autentificare",
-    "developer_option": "Setări pentru dezvoltatori",
-    "developer_option_description": "Unelte pentru dezvoltatori care ajută în dezvoltarea și menținerea Hoopscotch.",
     "discord": "Discord",
     "documentation": "Documentație",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Alătură-te comunității noastre Discord",
     "keyboard_shortcuts": "Comenzi rapide de la tastatură",
     "name": "Auk",
-    "new_version_found": "Nouă versiune găsită. Reîmprospătați pentru a actualiza.",
-    "open_in_auk": "Open in Auk",
     "options": "Opțiuni",
     "proxy_privacy_policy": "Politica de confidențialitate proxy",
     "reload": "Reîncarcă",
@@ -105,27 +100,6 @@
     "whats_new": "Ce mai e nou?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Contul există cu credențiale diferite - Conectați-vă pentru a conecta ambele conturi",
-    "all_sign_in_options": "Toate opțiunile de conectare",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Continuați cu e-mailul",
-    "continue_with_github": "Continuați cu GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Continuați cu Google",
-    "continue_with_microsoft": "Continuați cu Microsoft",
-    "email": "E-mail",
-    "logged_out": "Delogat",
-    "login": "Autentificare",
-    "login_success": "Conectat cu succes",
-    "login_to_auk": "Conectați-vă la Auk",
-    "logout": "Deconectați-vă",
-    "re_enter_email": "Reintroduceți emailul",
-    "send_magic_link": "Trimiteți un link magic",
-    "sync": "Sincronizare",
-    "we_sent_magic_link": "V-am trimis un link magic!",
-    "we_sent_magic_link_description": "Verificați căsuța de e-mail - am trimis un e-mail la {email}. Conține un link magic care vă va conecta."
   },
   "authorization": {
     "generate_token": "Generați token",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Sigur doriți să vă deconectați?",
     "remove_collection": "Sigur doriți să ștergeți definitiv această colecție?",
     "remove_environment": "Sigur doriți să ștergeți definitiv acest mediu?",
     "remove_folder": "Sigur doriți să ștergeți definitiv acest folder?",
     "remove_history": "Sigur doriți să ștergeți definitiv tot istoricul?",
     "remove_request": "Sigur doriți să ștergeți definitiv această solicitare?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Sigur doriți să renunțați la telemetrie?",
     "request_change": "Sigur doriți să renunțați la cererea curentă? Modificările nesalvate se vor pierde.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Sigur doriți să sincronizați acest spațiu de lucru?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Dosarul este gol",
     "headers": "Această solicitare nu are anteturi",
     "history": "Istoria este goală",
-    "invites": "Lista de invitații este goală",
     "members": "Echipa este goală",
     "parameters": "Această solicitare nu are niciun parametru",
-    "pending_invites": "Nu sunt invitații în așteptare pentru această echipă",
-    "profile": "Autentificați-vă pentru a putea vizualiza profilul",
     "protocols": "Protocoalele sunt goale",
     "request_variables": "This request does not have any request variables",
     "schema": "Conectați-vă la un Endpoint GraphQL",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Subscriptions are empty",
     "tests": "Nu există teste pentru această solicitare",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURL nu este formatat corect",
     "danger_zone": "Danger zone",
-    "delete_account": "Your account is currently an owner in these teams:",
-    "delete_account_description": "You must either remove yourself, transfer ownership, or delete these teams before you can delete your account.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Nume cerere goală",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "Nu au fost găsite potriviri",
     "page_not_found": "Pagina nu a putut fi găsită",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Exportați ca JSON",
-    "create_secret_gist": "Creați Gist secret",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Conectați-vă cu GitHub pentru a crea un Gist secret",
     "title": "Export",
     "success": "Successfully exported",
     "gist_created": "Gist creat"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Instalează aplicația",
-    "login": "Autentificare",
     "save_workspace": "Salvați spațiul de lucru"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Ascunde sau expandează colecțiile",
@@ -499,8 +453,7 @@
     "confirm": "Confirmă",
     "customize_request": "Customize Request",
     "edit_request": "Solicită editare",
-    "import_export": "Import Export",
-    "share_request": "Share Request"
+    "import_export": "Import Export"
   },
   "mqtt": {
     "already_subscribed": "You are already subscribed to this topic.",
@@ -545,21 +498,6 @@
     "learn": "Citiți documentația",
     "script": "Script de cerere prealabilă",
     "snippets": "Fragmente"
-  },
-  "profile": {
-    "app_settings": "Setări aplicație",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Editorii pot adăuga, edita și șterge cereri.",
-    "email_verification_mail": "Un email de verificare a fost trimis la adresa dumneavoastră de email. Apăsați link-ul pentru verificarea adresei.",
-    "no_permission": "Nu aveți permisiuni pentru a efectua această acțiune.",
-    "owner": "Proprietar",
-    "owner_description": "Proprietarii pot adăuga, edita și șterge cereri, colecții si membrii ai echipelor.",
-    "roles": "Roluri",
-    "roles_description": "Rolurile sunt folosite pentru a controla accesul la colecția partajată.",
-    "updated": "Profil actualizată",
-    "viewer": "Vizualizator",
-    "viewer_description": "Vizualizatorii pot vizualiza și utiliza cereri."
   },
   "remove": {
     "star": "Eliminați steaua"
@@ -608,7 +546,6 @@
     "saved": "Cererea a fost salvată",
     "share": "Distribuie",
     "share_description": "Distribuie Auk către prietenii tăi",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Cerere",
     "type": "Tip de cerere",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Culoare de accent",
-    "account": "Cont",
-    "account_deleted": "Your account has been deleted",
-    "account_description": "Personalizați setările contului.",
     "account_email_description": "Adresa dvs. de e-mail principală.",
     "account_name_description": "Acesta este numele dvs. afișat.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Negru",
     "choose_language": "Alege limba",
     "dark_mode": "Întunecat",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Expandează navigarea",
     "experiments": "Experimente",
     "experiments_notice": "Aceasta este o colecție de experimente la care lucrăm, care s-ar putea dovedi a fi utile, distractive, ambele sau nici una. Nu sunt definitive și s-ar putea să nu fie stabile, așa că, dacă se întâmplă ceva prea ciudat, nu vă panicați. Doar oprește-l. Lăsând glumele deoparte,",
     "extension_ver_not_reported": "Nu a fost raportat",
-    "extension_version": "Versiune extensie",
-    "extensions": "Extensii",
-    "extensions_use_toggle": "Utilizați extensia browserului pentru a trimite cereri (dacă există)",
     "follow": "Urmărește-ne",
     "interceptor": "Interceptor",
     "interceptor_description": "Middleware între aplicație și API-uri.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Bara de navigație în partea stângă",
     "sync": "Sincronizare",
     "sync_collections": "Colecții",
-    "sync_description": "Aceste setări sunt sincronizate cu cloud.",
     "sync_environments": "Medii",
     "sync_history": "Istoric",
     "system_mode": "Sistem",
-    "telemetry": "Telemetrie",
-    "telemetry_helps_us": "Telemetria ne ajută să ne personalizăm operațiunile și să vă oferim cea mai bună experiență.",
     "theme": "Temă",
     "theme_description": "Personalizați tema aplicației.",
     "use_experimental_url_bar": "Utilizați bara URL experimentală cu evidențierea mediului",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Salvați în colecții",
       "send_request": "Trimite cerere",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Cerere",
       "copy_request_link": "Copiați legătura de solicitare"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Teste",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Tokenurile de acces personal nu pot accesa spațiul tău de lucru personal."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

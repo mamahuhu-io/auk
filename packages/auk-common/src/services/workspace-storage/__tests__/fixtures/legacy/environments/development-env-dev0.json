@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "env-dev00001",
+  "name": "Development",
+  "variables": [
+    { "key": "base_url", "value": "https://example.test", "secret": false },
+    { "key": "token", "value": "", "secret": true }
+  ],
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}

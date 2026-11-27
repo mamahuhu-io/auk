@@ -65,4 +65,42 @@ onAppLanguageChange((_locale: string, t) => {
   })
 })
 
-createAukApp("#app", platform)
+createAukApp("#app", platform).catch(() => {
+  console.error("LOCAL_APPLICATION_STARTUP_FAILED")
+})
+
+// Close and native application quit use the same persistence barrier.
+async function installWorkspaceCloseGuard() {
+  const [{ getCurrentWindow }, { listen }, { prepareWorkspaceClose }] =
+    await Promise.all([
+      import("@tauri-apps/api/window"),
+      import("@tauri-apps/api/event"),
+      import("@auk/common/services/workspace-storage/close-guard"),
+    ])
+  let closing = false
+  async function finish(quit: boolean) {
+    if (closing) return
+    closing = true
+    document.body.inert = true
+    try {
+      await prepareWorkspaceClose()
+      if (quit) await invoke("finish_guarded_quit")
+      else await getCurrentWindow().destroy()
+    } catch {
+      // The recovery panel remains available for retry/export; cancellation preserves the window.
+      window.dispatchEvent(new CustomEvent("auk:close-blocked"))
+    } finally {
+      closing = false
+      document.body.inert = false
+    }
+  }
+  await getCurrentWindow().onCloseRequested((event) => {
+    event.preventDefault()
+    void finish(false)
+  })
+  await listen("auk:quit-requested", () => {
+    void finish(true)
+  })
+  await invoke("register_workspace_close_guard")
+}
+void installWorkspaceCloseGuard()

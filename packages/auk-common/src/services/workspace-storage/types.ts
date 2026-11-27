@@ -1,3 +1,4 @@
+import { workspace } from "@auk/data"
 /**
  * Workspace Storage Types
  * Git-friendly file structure for local-first storage
@@ -22,7 +23,8 @@ export type GitConfig = z.infer<typeof GitConfigSchema>
 // Workspace configuration
 export const WorkspaceSchema = z.object({
   version: z.literal(1),
-  id: z.string(),
+  id: z.string(), // Existing registry ID remains the stable local instance identity.
+  instanceId: z.string().optional(),
   name: z.string().min(1),
   description: z.string().optional(),
   path: z.string(), // local filesystem path
@@ -85,26 +87,13 @@ export const RequestFileSchema = z.object({
 export type RequestFile = z.infer<typeof RequestFileSchema>
 
 // Environment file structure
-export const EnvironmentFileSchema = z.object({
-  version: z.literal(1),
-  id: z.string(),
-  name: z.string(),
-  variables: z.array(
-    z.object({
-      key: z.string(),
-      value: z.string(),
-      secret: z.boolean().default(false),
-    })
-  ),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-})
-
-export type EnvironmentFile = z.infer<typeof EnvironmentFileSchema>
+export const EnvironmentFileSchema = workspace.EnvironmentFileSchema
+export type EnvironmentFile = workspace.EnvironmentFile
 
 // File system operations interface
 export interface FileSystemOps {
   // File operations
+  isSymlink?(path: string): Promise<boolean>
   readFile(path: string): Promise<string>
   /**
    * Write file with lock protection (delegates to writeFileAtomic).
@@ -145,46 +134,4 @@ export interface WorkspaceStorageService {
   saveWorkspaceList(list: WorkspaceList): Promise<void>
   getCurrentWorkspace(): Promise<Workspace | null>
   setCurrentWorkspace(workspaceId: string): Promise<void>
-
-  // Collection operations
-  listCollections(workspacePath: string): Promise<CollectionMeta[]>
-  getCollection(
-    workspacePath: string,
-    collectionId: string
-  ): Promise<CollectionMeta | null>
-  saveCollection(
-    workspacePath: string,
-    collection: CollectionMeta
-  ): Promise<void>
-  deleteCollection(workspacePath: string, collectionId: string): Promise<void>
-
-  // Request operations
-  listRequests(
-    workspacePath: string,
-    collectionPath: string
-  ): Promise<RequestFile[]>
-  getRequest(
-    workspacePath: string,
-    collectionPath: string,
-    requestId: string
-  ): Promise<RequestFile | null>
-  saveRequest(
-    workspacePath: string,
-    collectionPath: string,
-    request: RequestFile
-  ): Promise<void>
-  deleteRequest(
-    workspacePath: string,
-    collectionPath: string,
-    requestId: string
-  ): Promise<void>
-
-  // Environment operations
-  listEnvironments(workspacePath: string): Promise<EnvironmentFile[]>
-  getEnvironment(
-    workspacePath: string,
-    envId: string
-  ): Promise<EnvironmentFile | null>
-  saveEnvironment(workspacePath: string, env: EnvironmentFile): Promise<void>
-  deleteEnvironment(workspacePath: string, envId: string): Promise<void>
 }

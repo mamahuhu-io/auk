@@ -70,9 +70,6 @@
     "cookies": "ملفات تعريف الارتباط",
     "copy": "نسخ",
     "copy_interface_type": "نسخ نوع الواجهة",
-    "copy_user_id": "نسخ رمز تعريف المستخدم",
-    "developer_option": "خيارات المطور",
-    "developer_option_description": "أدوات المطور التي تساعد في تطوير وصيانة هوبسكوتش.",
     "discord": "Discord",
     "documentation": "توثيق",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "انضم إلى مجتمع Discord الخاص بنا",
     "keyboard_shortcuts": "اختصارات لوحة المفاتيح",
     "name": "هوبسكوتش",
-    "new_version_found": "تم العثور على نسخة جديدة. قم بالتحديث الآن.",
-    "open_in_auk": "افتح في Auk",
     "options": "خيارات",
     "proxy_privacy_policy": "سياسة خصوصية الوكيل",
     "reload": "إعادة تحميل",
@@ -105,27 +100,6 @@
     "whats_new": "ما الجديد؟",
     "see_whats_new": "شاهد ما الجديد",
     "wiki": "ويكي"
-  },
-  "auth": {
-    "account_exists": "الحساب موجود ببيانات اعتماد مختلفة - تسجيل الدخول لربط كلا الحسابين",
-    "all_sign_in_options": "كل خيارات تسجيل الدخول",
-    "continue_with_auth_provider": "المواصلة من خلال {provider}",
-    "continue_with_email": "تواصل مع البريد الإلكتروني",
-    "continue_with_github": "المواصلة من خلال جيت هاب",
-    "continue_with_github_enterprise": "المواصلة من خلال جيت هاب Enterprise",
-    "continue_with_google": "المواصلة من خلال جوجل",
-    "continue_with_microsoft": "المواصلة من خلال مايكروسوفت",
-    "email": "بريد إلكتروني",
-    "logged_out": "تسجيل الخروج",
-    "login": "تسجيل الدخول",
-    "login_success": "تم تسجيل الدخول بنجاح",
-    "login_to_auk": "تسجيل الدخول إلى Auk",
-    "logout": "تسجيل خروج",
-    "re_enter_email": "أعد إدخال البريد الإلكتروني",
-    "send_magic_link": "أرسل رابطًا سحريًا",
-    "sync": "مزامنة",
-    "we_sent_magic_link": "أرسلنا لك رابط سحري!",
-    "we_sent_magic_link_description": "تحقق من بريدك الوارد - لقد أرسلنا بريدًا إلكترونيًا إلى {email}. يحتوي على رابط سحري سيسجل دخولك."
   },
   "authorization": {
     "generate_token": "توليد رمز الوصول",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "هل أنت متأكد أنك تريد إغلاق هذه التبويبة؟",
     "close_unsaved_tabs": "هل أنت متأكد أنك تريد إغلاق جميع علامات التبويب سيتم فقدان {count} من التبويبات غير المحفوظة.",
-    "logout": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
     "remove_collection": "هل أنت متأكد أنك تريد حذف هذه المجموعة نهائيًا؟",
     "remove_environment": "هل أنت متأكد أنك تريد حذف هذه البيئة بشكل دائم؟",
     "remove_folder": "هل أنت متأكد أنك تريد حذف هذا المجلد نهائيًا؟",
     "remove_history": "هل أنت متأكد أنك تريد حذف كل المحفوظات بشكل دائم؟",
     "remove_request": "هل أنت متأكد أنك تريد حذف هذا الطلب نهائيًا؟",
     "remove_shared_request": "هل أنت متأكد أنك تريد حذف هذا الطلب المشترك نهائيًا؟",
-    "remove_telemetry": "هل أنت متأكد أنك تريد الانسحاب من القياس عن بعد؟",
     "request_change": "هل أنت متأكد أنك تريد تجاهل الطلب الحالي؟ سيتم فقدان التغييرات غير المحفوظة.",
     "save_unsaved_tab": "هل تريد حفظ التغييرات التي أجريتها في هذه التبويبة؟",
-    "sync": "هل أنت متأكد أنك تريد مزامنة مساحة العمل هذه؟",
     "delete_access_token": "هل أنت متأكد أنك تريد حذف رمز الوصول {tokenLabel}؟"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "مجلد فارغ",
     "headers": "لا يحتوي هذا الطلب على أية Headers",
     "history": "التاريخ فارغ",
-    "invites": "قائمة الدعوات فارغة",
     "members": "الفريق فارغ",
     "parameters": "هذا الطلب لا يحتوي على أي معلمات",
-    "pending_invites": "لاتوجد اي دعوات معلقة لهذا الفريق",
-    "profile": "سجل الدخول لرؤية فريقك",
     "protocols": "البروتوكولات فارغة",
     "request_variables": "لا يحتوي هذا الطلب على أي متغيرات ",
     "schema": " اتصل ب GraphQL endpoint",
     "secret_environments": "الأسرار غير متزامنة مع هوبسكوتش",
     "shared_requests": "الطلبات المشتركة فارغة",
-    "shared_requests_logout": "سجل الدخول لعرض طلباتك المشتركة أو لإنشاء طلب جديد",
     "subscription": "الاشتراكات فارغة",
     "tests": "لا توجد tests لهذا الطلب",
     "access_tokens": "رموز الوصول فارغة",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "تحقق من كيفية إضافة مصدر",
     "curl_invalid_format": "صيغة cURL غير صحيحة",
     "danger_zone": "منطقة الخطر",
-    "delete_account": "حسابك حاليًا هو مالك في مساحات العمل التالية:",
-    "delete_account_description": "يجب عليك إما إزالة نفسك أو نقل الملكية أو حذف هذه مساحات العمل قبل أن تتمكن من حذف حسابك.",
     "empty_email_address": "لا يُمكن ترك حقل عنوان البريد الإلكتروني فارغًا.",
     "empty_profile_name": "لا يمكن أن يكون اسم الملف الشخصي فارغًا",
     "empty_req_name": "اسم الطلب فارغ",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "لا توجد بيئات للتصدير. يرجى إنشاء بيئة للبدء.",
     "no_results_found": "لم يتم العثور على نتائج",
     "page_not_found": "لا يمكن العثور على هذه الصفحة",
-    "please_install_extension": "يرجى تثبيت الإضافة وإضافة المصدر إلى الإضافة.",
     "proxy_error": "خطأ في الوكيل",
     "same_email_address": "عنوان البريد الإلكتروني المُحدّث هو نفسه عنوان البريد الإلكتروني الحالي.",
     "same_profile_name": "اسم الملف الشخصي المحدث هو نفسه اسم الملف الشخصي الحالي",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "تصدير كملف JSON",
-    "create_secret_gist": "إنشاء Gist سري",
-    "create_secret_gist_tooltip_text": "تصدير كـ Gist سري",
     "failed": "حدث خطأ أثناء التصدير",
-    "secret_gist_success": "تم التصدير بنجاح كـ Gist سري",
-    "require_github": "تسجيل الدخول باستخدام GitHub لإنشاء Gist سري",
     "title": "تصدير",
     "success": "تم التصدير بنجاح",
     "gist_created": "تم إنشاء Gist"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "تثبيت التطبيق",
-    "login": "تسجيل الدخول",
     "save_workspace": "حفظ مساحة العمل الخاصة بي"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "يرجى التحقق من اتصال الشبكة الخاص بك."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "الاضافة غير مثبتة",
-      "extension_unknown_origin": "تأكد من أنك أضفت أصل نقطة نهاية API إلى قائمة ملحق متصفح هوبسكوتش.",
-      "extention_enable_action": "تفعيل الاضافة",
-      "extention_not_enabled": "الاضافة غير مفعلة"
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "طي أو توسيع المجموعات",
@@ -499,8 +453,7 @@
     "confirm": "تأكيد",
     "customize_request": "تخصيص الطلب",
     "edit_request": "تحرير الطلب",
-    "import_export": "استيراد وتصدير",
-    "share_request": "مشاركة الطلب"
+    "import_export": "استيراد وتصدير"
   },
   "mqtt": {
     "already_subscribed": "أنت مشترك بالفعل في هذا الموضوع.",
@@ -545,21 +498,6 @@
     "learn": "اقرأ الوثائق",
     "script": "البرنامج النصي للطلب المسبق",
     "snippets": "المقتطفات"
-  },
-  "profile": {
-    "app_settings": "إعدادات التطبيق",
-    "default_auk_displayname": "مستخدم بلا اسم",
-    "editor": "محرر",
-    "editor_description": "المحررين يمكنهم اضافة و تعديل و حذف الطلبات.",
-    "email_verification_mail": "تم إرسال رابط التحقق إلى بريدك الإلكتروني. الرجاء الضغط على الرابط لتأكيد بريدك الإلكتروني.",
-    "no_permission": "ليس لديك الصلاحية للقيام بهذه العملية.",
-    "owner": "مالك",
-    "owner_description": "المالكين يمكنهم اضافة و تعديل و حذف الطلبات و المجموعات و اعضاء الفريق.",
-    "roles": "الأدوار",
-    "roles_description": "تُستخدم الأدوار للتحكم في الوصول إلى المجموعات المشتركة.",
-    "updated": "تم تحديث الملف الشخصي.",
-    "viewer": "مشاهد",
-    "viewer_description": "المشاهدون يمكنهم فقط رؤية و استعمال الطلبات."
   },
   "remove": {
     "star": "إزالة النجمة"
@@ -608,7 +546,6 @@
     "saved": "تم حفظ الطلب",
     "share": "مشاركة",
     "share_description": "شارك هوبسكوتش مع أصدقائك",
-    "share_request": "مشاركة الطلب",
     "stop": "إيقاف",
     "title": "طلب",
     "type": "نوع الطلب",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "لون التمييز",
-    "account": "حساب",
-    "account_deleted": "تم حذف الحساب",
-    "account_description": "تخصيص إعدادات حسابك.",
     "account_email_description": "عنوان بريدك الإلكتروني الأساسي.",
     "account_name_description": "هذا هو اسم العرض الخاص بك.",
     "additional": "المزيد من الإعدادات",
@@ -649,15 +583,10 @@
     "black_mode": "أسود",
     "choose_language": "اختر اللغة",
     "dark_mode": "داكن",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "توسيع التنقل",
     "experiments": "التجارب",
     "experiments_notice": "هذه مجموعة من التجارب التي نعمل عليها والتي قد تكون مفيدة ، أو ممتعة ، أو كليهما ، أو لا شيء. إنها ليست نهائية وقد لا تكون مستقرة ، لذلك إذا حدث شيء غريب للغاية ، فلا داعي للذعر. فقط قم بإيقاف تشغيل الشيء. النكات جانبا،",
     "extension_ver_not_reported": "لم يبلغ عنها",
-    "extension_version": "نسخة التمديد",
-    "extensions": "الاضافات",
-    "extensions_use_toggle": "استخدم اضافة المتصفح لإرسال الطلبات (إن وجدت)",
     "follow": "تابعنا",
     "interceptor": "المعترض",
     "interceptor_description": "البرامج الوسيطة بين التطبيق وواجهات برمجة التطبيقات.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "الشريط الجانبي على اليسار",
     "sync": "تزامن",
     "sync_collections": "المجموعات",
-    "sync_description": "تتم مزامنة هذه الإعدادات مع السحابة.",
     "sync_environments": "البيئات",
     "sync_history": "تاريخ",
     "system_mode": "وضع النظام",
-    "telemetry": "القياس عن بعد",
-    "telemetry_helps_us": "يساعدنا القياس عن بعد على تخصيص عملياتنا وتقديم أفضل تجربة لك.",
     "theme": "سمة",
     "theme_description": "تخصيص موضوع التطبيق الخاص بك.",
     "use_experimental_url_bar": "استخدم شريط URL التجريبي مع تمييز البيئة",
@@ -759,7 +685,6 @@
       "save_request": "حفظ الطلب",
       "save_to_collections": "حفظ في المجموعات",
       "send_request": "ارسل طلب",
-      "share_request": "مشاركة الطلب",
       "show_code": "توليد الكود",
       "title": "طلب",
       "copy_request_link": "نسخ رابط الطلب"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "حذف الفريق الحالي",
       "edit": "تحرير الفريق الحالي",
-      "invite": "دعوة أشخاص إلى الفريق",
       "new": "إنشاء فريق جديد",
       "switch_to_personal": "الانتقال إلى مساحة العمل الشخصية",
       "title": "الفرق"
@@ -873,8 +797,7 @@
       "try": "جرب",
       "import_collections": "استيراد المجموعات",
       "create_environment": "إنشاء بيئة",
-      "create_workspace": "إنشاء مساحة عمل",
-      "share_request": "مشاركة الطلب"
+      "create_workspace": "إنشاء مساحة عمل"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "الطلبات المشتركة",
     "codegen": "توليد الكود",
     "code_snippet": "مقتطف الكود",
-    "share_tab_request": "مشاركة طلب التبويب",
     "socketio": "مقبس",
     "sse": "SSE",
     "tests": "الاختبارات",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "لا يمكن للرموز الشخصية الوصول إلى مساحة العمل الشخصية."
   },
   "site_protection": {
-    "login_to_continue": "تسجيل الدخول للمتابعة",
-    "login_to_continue_description": "تحتاج إلى تسجيل الدخول للوصول إلى هذه النسخة من هوبسكوتش للمؤسسات.",
     "error_fetching_site_protection_status": "حدث خطأ أثناء جلب حالة حماية الموقع"
-  },
-  "access_tokens": {
-    "tab_title": "الرموز",
-    "section_title": "الرموز الشخصية",
-    "section_description": "تساعدك الرموز الشخصية على ربط CLI بحسابك في هوبسكوتش",
-    "last_used_on": "آخر استخدام في",
-    "expires_on": "تنتهي في",
-    "no_expiration": "بدون انتهاء",
-    "expired": "منتهية الصلاحية",
-    "copy_token_warning": "تأكد من نسخ الرمز الشخصي الآن. لن تتمكن من رؤيته مرة أخرى!",
-    "token_purpose": "ما الغرض من هذا الرمز؟",
-    "expiration_label": "تاريخ الانتهاء",
-    "scope_label": "نطاق",
-    "workspace_read_only_access": "وصول للقراءة فقط إلى بيانات مساحة العمل.",
-    "personal_workspace_access_limitation": "لا يمكن للرموز الشخصية الوصول إلى مساحة العمل الشخصية.",
-    "generate_token": "توليد رمز",
-    "invalid_label": "يرجى تقديم تسمية صالحة للرمز",
-    "no_expiration_verbose": "هذا الرمز لن ينتهي أبدًا!",
-    "token_expires_on": "سينتهي هذا الرمز في",
-    "generate_new_token": "توليد رمز جديد",
-    "generate_modal_title": "رمز وصول شخصي جديد",
-    "deletion_success": "تم حذف رمز الوصول {label}"
   },
   "collection_runner": {
     "collection_id": "رقم المجموعة",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "تضمين البيئة النشطة:",
     "cli": "CLI",
     "ui": "المشغل (قريبًا)",
-    "cli_command_generation_description_cloud": "انسخ الأمر أدناه وقم بتشغيله من CLI. يرجى تحديد رمز الوصول الشخصي.",
     "cli_command_generation_description_sh": "انسخ الأمر أدناه وقم بتشغيله من CLI. يرجى تحديد رمز الوصول الشخصي والتحقق من عنوان URL لخادم مثيل SH المُولّد.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "انسخ الأمر أدناه وقم بتشغيله من CLI. يرجى تحديد رمز الوصول الشخصي وعنوان URL لخادم مثيل SH.",
     "run_collection": "تشغيل المجموعة"

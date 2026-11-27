@@ -9,7 +9,7 @@
       <div class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/tests"
+          to="https://auk.mamahuhu.io/docs/requests/scripts/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -26,13 +26,6 @@
           :class="{ '!text-accent': WRAP_LINES }"
           :icon="IconWrapText"
           @click.prevent="toggleNestedSetting('WRAP_LINES', 'httpTest')"
-        />
-        <AukButtonSecondary
-          v-if="shouldEnableAIFeatures && currentRequest"
-          v-tippy="{ theme: 'tooltip' }"
-          :title="t('ai_experiments.modify_with_ai')"
-          :icon="IconSparkles"
-          @click="showModifyTestScriptModal"
         />
       </div>
     </div>
@@ -59,7 +52,7 @@
         </div>
         <AukSmartAnchor
           :label="`${t('test.learn')}`"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/tests"
+          to="https://auk.mamahuhu.io/docs/requests/scripts/"
           blank
         />
         <h4 class="pt-6 font-bold text-secondaryLight">
@@ -76,32 +69,22 @@
         </div>
       </div>
     </div>
-    <AiexperimentsModifyTestScriptModal
-      v-if="isModifyTestScriptModalOpen && currentRequest"
-      :current-script="testScript"
-      :request-info="currentRequest"
-      @close-modal="isModifyTestScriptModalOpen = false"
-      @update-script="(updatedScript) => (testScript = updatedScript)"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import AiexperimentsModifyTestScriptModal from "@components/aiexperiments/ModifyTestScriptModal.vue"
 import { useCodemirror } from "@composables/codemirror"
 import { useI18n } from "@composables/i18n"
 import { useVModel } from "@vueuse/core"
-import { useService } from "dioc/vue"
-import { computed, reactive, ref } from "vue"
-import { useAIExperiments } from "~/composables/ai-experiments"
+
+import { reactive, ref } from "vue"
 import { useNestedSetting, useSetting } from "~/composables/settings"
 import completer from "~/helpers/editor/completion/testScript"
 import linter from "~/helpers/editor/linting/testScript"
 import testSnippets from "~/helpers/testSnippets"
 import { toggleNestedSetting } from "~/store/settings"
-import { RESTTabService } from "~/services/tab/rest"
+
 import IconHelpCircle from "~icons/lucide/help-circle"
-import IconSparkles from "~icons/lucide/sparkles"
 import IconTrash2 from "~icons/lucide/trash-2"
 import IconWrapText from "~icons/lucide/wrap-text"
 
@@ -142,20 +125,6 @@ const useSnippet = (script: string) => {
 
 const clearContent = () => {
   testScript.value = ""
-}
-const tabService = useService(RESTTabService)
-
-const currentRequest = computed(() =>
-  tabService.currentActiveTab.value?.document.type === "request"
-    ? tabService.currentActiveTab.value?.document.request
-    : null
-)
-
-const { shouldEnableAIFeatures } = useAIExperiments()
-const isModifyTestScriptModalOpen = ref(false)
-
-const showModifyTestScriptModal = () => {
-  isModifyTestScriptModalOpen.value = true
 }
 </script>
 

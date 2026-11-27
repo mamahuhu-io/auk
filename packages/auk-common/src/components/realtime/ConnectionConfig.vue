@@ -17,8 +17,10 @@
         </AukSmartCheckbox>
       </div>
     </div>
-    <div class="flex h-full flex-1 border-dividerLight">
-      <div class="w-1/3 border-r border-dividerLight">
+    <div
+      class="flex flex-col lg:flex-row h-full min-w-0 flex-1 border-dividerLight"
+    >
+      <div class="w-full lg:w-1/3 min-w-0 border-r border-dividerLight">
         <div class="flex flex-1 border-b border-dividerLight">
           <SmartEnvInput
             v-model="config.username"
@@ -41,7 +43,7 @@
           />
         </div>
       </div>
-      <div class="w-2/3">
+      <div class="w-full lg:w-2/3 min-w-0">
         <div class="flex flex-1 border-b border-dividerLight">
           <SmartEnvInput
             v-model="config.lwTopic"

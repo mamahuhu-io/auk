@@ -68,8 +68,6 @@ export default <AukModule>{
     // module to expose a stream of router events that can be independently
     // subbed to
     router.afterEach((to) => {
-      platform.analytics?.logPageView(to.fullPath)
-
       _isLoadingInitialRoute.value = false
 
       AUK_MODULES.forEach((mod) => {

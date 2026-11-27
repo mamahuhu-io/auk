@@ -98,7 +98,7 @@ export class KernelInterceptorNativeStore extends Service {
       store
     )
     if (E.isLeft(saveResult)) {
-      console.error("[AgentStore] Failed to save store:", saveResult.left)
+      console.error("[NativeStore] Failed to save store:", saveResult.left)
     }
   }
 

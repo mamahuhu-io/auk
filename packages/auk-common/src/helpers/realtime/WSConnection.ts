@@ -1,5 +1,4 @@
 import { BehaviorSubject, Subject } from "rxjs"
-import { platform } from "~/platform"
 
 export type WSErrorMessage = SyntaxError | Event
 
@@ -70,11 +69,6 @@ export class WSConnection {
       // See https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket#exceptions
       this.handleError(error as SyntaxError)
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_REQUEST_RUN",
-      platform: "wss",
-    })
   }
 
   private handleError(error: WSErrorMessage) {

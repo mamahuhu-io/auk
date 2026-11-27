@@ -35,7 +35,7 @@
     </div>
     <AukButtonSecondary
       :label="`${t('app.documentation')}`"
-      to="https://auk.mamahuhu.dev/documentation/features/rest-api-testing#response"
+      to="https://auk.mamahuhu.io/docs/requests/http/#inspect-the-response"
       :icon="IconExternalLink"
       blank
       outline

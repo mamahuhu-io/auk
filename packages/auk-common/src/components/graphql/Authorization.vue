@@ -66,7 +66,7 @@
         </AukSmartCheckbox>
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/features/authorization"
+          to="https://auk.mamahuhu.io/docs/requests/authentication/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -87,7 +87,7 @@
       <AukButtonSecondary
         outline
         :label="t('app.documentation')"
-        to="https://auk.mamahuhu.dev/documentation/features/authorization"
+        to="https://auk.mamahuhu.io/docs/requests/authentication/"
         blank
         :icon="IconExternalLink"
         reverse
@@ -163,7 +163,7 @@
           class="link"
           :label="t('authorization.learn')"
           :icon="IconExternalLink"
-          to="https://auk.mamahuhu.dev/documentation/features/authorization"
+          to="https://auk.mamahuhu.io/docs/requests/authentication/"
           blank
           reverse
         />

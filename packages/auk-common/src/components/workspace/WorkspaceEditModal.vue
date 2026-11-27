@@ -42,7 +42,7 @@
 
         <!-- Git Configuration -->
         <div class="flex flex-col gap-3 p-3 rounded-lg bg-primaryLight">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <IconGitBranch class="w-4 h-4 text-secondaryLight" />
               <span class="text-sm font-medium text-secondary">
@@ -185,7 +185,9 @@
                     <AukSmartInput v-model="gitBranch" placeholder="main" />
                   </div>
 
-                  <div class="flex items-center justify-between">
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                  >
                     <span class="text-xs text-secondaryLight">
                       {{ t("workspace.sync_auto") }}
                     </span>
@@ -245,7 +247,7 @@
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <AukButtonSecondary
           :label="t('action.cancel')"
           @click="emit('close')"

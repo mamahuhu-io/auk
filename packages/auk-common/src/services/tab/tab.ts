@@ -1,3 +1,4 @@
+import { bindDocumentWorkspace } from "../workspace-usability"
 import { refWithControl } from "@vueuse/core"
 import { Service } from "dioc"
 import { v4 as uuidV4 } from "uuid"
@@ -77,6 +78,7 @@ export abstract class TabService<Doc>
   protected abstract loadPersistedState(): Promise<PersistableTabState<Doc> | null>
 
   public createNewTab(document: Doc, switchToIt = true): AukTab<Doc> {
+    bindDocumentWorkspace(document)
     const id = this.generateNewTabID()
 
     const tab: AukTab<Doc> = { id, document }

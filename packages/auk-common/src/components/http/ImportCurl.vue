@@ -84,7 +84,7 @@ import IconWrapText from "~icons/lucide/wrap-text"
 import IconClipboard from "~icons/lucide/clipboard"
 import IconCheck from "~icons/lucide/check"
 import IconTrash2 from "~icons/lucide/trash-2"
-import { platform } from "~/platform"
+
 import { RESTTabService } from "~/services/tab/rest"
 import { useService } from "dioc/vue"
 import { useNestedSetting } from "~/composables/settings"
@@ -142,10 +142,6 @@ const handleImport = () => {
   const text = curl.value
   try {
     const req = parseCurlToAukRESTReq(text)
-
-    platform.analytics?.logEvent({
-      type: "AUK_REST_IMPORT_CURL",
-    })
 
     if (tabs.currentActiveTab.value.document.type === "example-response") return
 

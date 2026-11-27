@@ -89,12 +89,14 @@ const getCurrentValue = (
   if (env && env.secret && showSecret) {
     return secretEnvironmentService.getSecretEnvironmentVariable(
       collectionID,
-      varIndex
+      varIndex,
+      env.id
     )?.value
   }
   return currentEnvironmentValueService.getEnvironmentVariable(
     collectionID,
-    varIndex
+    varIndex,
+    env.id
   )?.currentValue
 }
 
@@ -218,7 +220,7 @@ export function cascadeParentCollectionForProperties(
         parentName: parentFolder.name,
         inheritedVariables: populateValues(
           parentFolderVariables,
-          parentFolder.id ?? currentPath,
+          parentFolder._ref_id ?? parentFolder.id ?? currentPath,
           showSecret
         ),
       })
@@ -666,6 +668,15 @@ const restCollectionDispatchers = defineDispatchers({
         const newCollection = {
           ...collection,
           _ref_id: generateUniqueRefId("coll"),
+          variables: collection.variables.map((v) => ({
+            ...v,
+            id: crypto.randomUUID(),
+            secretRef: undefined,
+          })),
+          requests: collection.requests.map((r) => ({
+            ...r,
+            _ref_id: crypto.randomUUID(),
+          })),
         }
 
         newCollection.folders = newCollection.folders.map((folder) =>
@@ -725,7 +736,12 @@ const restCollectionDispatchers = defineDispatchers({
     }
 
     targetLocation.requests = targetLocation.requests.map((req, index) =>
-      index !== requestIndex ? req : requestNew
+      index !== requestIndex
+        ? req
+        : {
+            ...requestNew,
+            _ref_id: req._ref_id ?? requestNew._ref_id ?? crypto.randomUUID(),
+          }
     )
 
     return {
@@ -750,7 +766,7 @@ const restCollectionDispatchers = defineDispatchers({
       return {}
     }
 
-    targetLocation.requests.push(request)
+    targetLocation.requests.push({ ...request, _ref_id: crypto.randomUUID() })
 
     return {
       state: newState,
@@ -793,7 +809,7 @@ const restCollectionDispatchers = defineDispatchers({
       requestIndex: requestIndex,
     })
 
-    if (tab) {
+    if (tab?.value.document.type === "request") {
       tab.value.document.saveContext = undefined
       tab.value.document.isDirty = true
     }
@@ -852,7 +868,7 @@ const restCollectionDispatchers = defineDispatchers({
       requestIndex,
     })
 
-    if (possibleTab) {
+    if (possibleTab?.value.document.type === "request") {
       possibleTab.value.document.saveContext = {
         originLocation: "user-collection",
         folderPath: destinationPath,
@@ -925,31 +941,6 @@ const restCollectionDispatchers = defineDispatchers({
 
     return {
       state: newState,
-    }
-  },
-
-  // only used for collections.sync.ts to prevent double insertion of collections from storeSync and Subscriptions
-  removeDuplicateCollectionOrFolder(
-    { state },
-    {
-      id,
-      collectionPath,
-      type,
-    }: {
-      id: string
-      collectionPath: string
-      type: "collection" | "request"
-    }
-  ) {
-    const after = removeDuplicateCollectionsFromPath(
-      id,
-      collectionPath,
-      state,
-      type ?? "collection"
-    )
-
-    return {
-      state: after,
     }
   },
 })
@@ -1134,6 +1125,20 @@ const gqlCollectionDispatchers = defineDispatchers({
           : {}),
       }
 
+      const renew = (value: AukCollection) => {
+        value._ref_id = crypto.randomUUID()
+        value.variables = value.variables.map((v) => ({
+          ...v,
+          id: crypto.randomUUID(),
+          secretRef: undefined,
+        }))
+        value.requests.forEach((r) => {
+          r._ref_id = crypto.randomUUID()
+        })
+        value.folders.forEach(renew)
+      }
+      renew(duplicatedCollection)
+
       if (isRootCollection) {
         newState.push(duplicatedCollection)
       } else {
@@ -1173,7 +1178,12 @@ const gqlCollectionDispatchers = defineDispatchers({
     }
 
     targetLocation.requests = targetLocation.requests.map((req, index) =>
-      index !== requestIndex ? req : requestNew
+      index !== requestIndex
+        ? req
+        : {
+            ...requestNew,
+            _ref_id: req._ref_id ?? requestNew._ref_id ?? crypto.randomUUID(),
+          }
     )
 
     return {
@@ -1198,7 +1208,7 @@ const gqlCollectionDispatchers = defineDispatchers({
       return {}
     }
 
-    targetLocation.requests.push(request)
+    targetLocation.requests.push({ ...request, _ref_id: crypto.randomUUID() })
 
     return {
       state: newState,
@@ -1274,30 +1284,6 @@ const gqlCollectionDispatchers = defineDispatchers({
 
     return {
       state: newState,
-    }
-  },
-  // only used for collections.sync.ts to prevent double insertion of collections from storeSync and Subscriptions
-  removeDuplicateCollectionOrFolder(
-    { state },
-    {
-      id,
-      collectionPath,
-      type,
-    }: {
-      id: string
-      collectionPath: string
-      type: "collection" | "request"
-    }
-  ) {
-    const after = removeDuplicateCollectionsFromPath(
-      id,
-      collectionPath,
-      state,
-      type ?? "collection"
-    )
-
-    return {
-      state: after,
     }
   },
 })
@@ -1818,59 +1804,4 @@ export function moveGraphqlRequest(
       destinationPath,
     },
   })
-}
-
-function removeDuplicateCollectionsFromPath(
-  idToRemove: string,
-  collectionPath: string | null,
-  collections: AukCollection[],
-  type: "collection" | "request"
-): AukCollection[] {
-  const indexes = collectionPath?.split("/").map((x) => parseInt(x))
-  indexes && indexes.pop()
-  const parentPath = indexes?.join("/")
-
-  const parentCollection = parentPath
-    ? navigateToFolderWithIndexPath(
-        collections,
-        parentPath.split("/").map((x) => parseInt(x)) || []
-      )
-    : undefined
-
-  if (collectionPath && parentCollection) {
-    if (type === "collection") {
-      parentCollection.folders = removeDuplicatesFromAnArrayById(
-        idToRemove,
-        parentCollection.folders
-      )
-    } else {
-      parentCollection.requests = removeDuplicatesFromAnArrayById(
-        idToRemove,
-        parentCollection.requests
-      )
-    }
-  } else {
-    return removeDuplicatesFromAnArrayById(idToRemove, collections)
-  }
-
-  return collections
-
-  function removeDuplicatesFromAnArrayById<T extends { id?: string }>(
-    idToRemove: string,
-    arrayWithID: T[]
-  ) {
-    const duplicateEntries = arrayWithID.filter(
-      (entry) => entry.id === idToRemove
-    )
-
-    if (duplicateEntries.length === 2) {
-      const duplicateEntryIndex = arrayWithID.findIndex(
-        (entry) => entry.id === idToRemove
-      )
-
-      arrayWithID.splice(duplicateEntryIndex, 1)
-    }
-
-    return arrayWithID
-  }
 }

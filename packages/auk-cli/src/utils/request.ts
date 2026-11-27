@@ -16,11 +16,7 @@ import { URL } from "url";
 import { EffectiveAukRESTRequest, RequestConfig } from "../interfaces/request";
 import { RequestRunnerResponse } from "../interfaces/response";
 import { AukCLIError, error } from "../types/errors";
-import {
-  AukEnvs,
-  ProcessRequestParams,
-  RequestReport,
-} from "../types/request";
+import { AukEnvs, ProcessRequestParams, RequestReport } from "../types/request";
 import { RequestMetrics } from "../types/response";
 import { responseErrors } from "./constants";
 import {
@@ -60,8 +56,12 @@ const processVariables = (variable: Environment["variables"][number]) => {
 const processEnvs = (envs: Partial<AukEnvs>) => {
   // This can take the shape `{ global: undefined, selected: undefined }` when no environment is supplied
   const processedEnvs = {
-    global: envs.global?.map(processVariables) ?? [],
-    selected: envs.selected?.map(processVariables) ?? [],
+    resolved: envs.resolved,
+    global:
+      envs.global?.map((v) => (envs.resolved ? v : processVariables(v))) ?? [],
+    selected:
+      envs.selected?.map((v) => (envs.resolved ? v : processVariables(v))) ??
+      [],
   };
 
   return processedEnvs;

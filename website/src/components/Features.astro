@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { localized } from '../lib/routes.mjs';
+const { lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const href = (path) => localized(path, lang);
+const rows = en ? [
+ ['01', 'Requests, without the detour.', 'Choose HTTP methods, edit headers and bodies, inspect responses, then save useful work.', 'HTTP · GraphQL', '/docs/requests/http/'],
+ ['02', 'A workspace that stays familiar.', 'Organize collections and environments by project, in a local directory you choose.', 'Collections · Environments', '/docs/requests/collections/'],
+ ['03', 'Beyond one request at a time.', 'Explore WebSocket, SSE, Socket.IO and MQTT with dedicated protocol tools.', 'Realtime protocols', '/docs/requests/protocols/'],
+ ['04', 'A little preparation. A useful check.', 'Prepare request data with scripts and check responses with tests. Bring local collections into CI with the CLI.', 'Scripts · Tests · CLI', '/docs/requests/scripts/'],
+ ['05', 'Connected, when you choose.', 'Use your own Git repository for synchronization and history, with conflict handling when changes overlap.', 'Optional Git', '/docs/workspace/git/'],
+] : [
+ ['01', '从请求，到清晰的响应。', '选择 HTTP 方法、编辑请求头与请求体，检查响应，再把有用的调试保存下来。', 'HTTP · GraphQL', '/docs/requests/http/'],
+ ['02', '熟悉的项目，有序的空间。', '用集合与环境组织请求，按项目划分工作区，把数据保存在自己选择的本地目录。', '集合 · 环境 · 工作区', '/docs/requests/collections/'],
+ ['03', '不止于一次请求与响应。', '在专门的协议入口中调试 WebSocket、SSE、Socket.IO 与 MQTT，检查连接与消息。', '实时协议', '/docs/requests/protocols/'],
+ ['04', '提前准备，认真检查。', '用脚本准备请求数据，在响应后执行测试；再用 CLI 把本地集合带入持续集成。', '脚本 · 测试 · CLI', '/docs/requests/scripts/'],
+ ['05', '需要连接时，再连接。', '使用自己的 Git 仓库同步与记录版本。多人修改重叠时，通过冲突处理检查差异。', '可选 Git 支持', '/docs/workspace/git/'],
+];
+---
+<Layout title={en ? 'Thoughtful tools for everyday APIs' : '恰到好处的 API 工具'} active="features"><main id="main"><section class="page-heading wrap"><div class="eyebrow">BUILT FOR THE WAY YOU WORK.</div><h1>{en ? 'Useful tools.' : '工具恰好，'}<br /><em>{en ? 'A little more focus.' : '专注刚好。'}</em></h1><p>{en ? 'A connected workflow for requests, files and the work that comes next.' : '从请求调试到文件管理，让每一步工作自然衔接。'}</p></section><section class="feature-list wrap">{rows.map(([n, title, description, tag, url]) => <article class="feature-row"><span class="row-number">{n}</span><div><div class="eyebrow">{tag}</div><h2>{title}</h2><p>{description}</p><a class="text-link" href={href(url)}>{en ? 'Read the guide' : '阅读使用指南'} <span>→</span></a></div><div class="feature-symbol" aria-hidden="true">{['{ }', '▱', '⇄', '>_', '⑂'][Number(n)-1]}</div></article>)}</section><section class="closing wrap"><h2>{en ? 'Start with one request.' : '先从一个请求开始。'}</h2><a class="button primary" href={href('/docs/start/overview/')}>{en ? 'Get started' : '开始阅读'} <span>→</span></a></section></main></Layout>

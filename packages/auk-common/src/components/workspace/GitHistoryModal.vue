@@ -9,7 +9,7 @@
       <div class="flex flex-col gap-4">
         <!-- Stats Summary -->
         <div
-          class="grid grid-cols-3 gap-3 p-3 rounded-lg bg-primaryLight text-sm"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-lg bg-primaryLight text-sm"
         >
           <div class="flex flex-col items-center">
             <span class="text-lg font-semibold text-green-500">
@@ -81,6 +81,16 @@
                     {{ t(`workspace.git_result_${entry.result}`) }}
                   </span>
                 </div>
+                <p
+                  v-if="entry.dataApplied"
+                  class="text-xs text-secondaryLight break-all"
+                >
+                  {{ t("workspace.sync_applied_commit") }}:
+                  {{ entry.appliedCommit || "—" }}
+                  <span v-if="entry.pendingPush">
+                    · {{ t("workspace.sync_pending_push") }}</span
+                  >
+                </p>
                 <div
                   class="flex items-center gap-3 mt-1 text-xs text-secondaryLight"
                 >

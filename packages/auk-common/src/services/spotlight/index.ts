@@ -1,9 +1,6 @@
 import { Service } from "dioc"
 import { Component, effectScope, reactive, ref, watch, type Ref } from "vue"
 
-import { platform } from "~/platform"
-import { AukSpotlightSessionEventData } from "~/platform/analytics"
-
 /**
  * Defines how to render the entry text in a Spotlight Search Result
  */
@@ -117,8 +114,6 @@ export type SpotlightSearchState = {
 
 export class SpotlightService extends Service {
   public static readonly ID = "SPOTLIGHT_SERVICE"
-
-  private analyticsData: AukSpotlightSessionEventData = {}
   private searchers: Map<string, SpotlightSearcher> = new Map()
 
   /**
@@ -144,8 +139,6 @@ export class SpotlightService extends Service {
   public createSearchSession(
     query: Ref<string>
   ): [Ref<SpotlightSearchState>, () => void] {
-    const startTime = Date.now()
-
     const searchSessions = Array.from(this.searchers.values()).map(
       (x) => [x, ...x.createSearchSession(query)] as const
     )
@@ -190,16 +183,6 @@ export class SpotlightService extends Service {
       }
 
       watch(
-        query,
-        (newQuery) => {
-          this.setAnalyticsData({
-            inputLength: newQuery.length,
-          })
-        },
-        { immediate: true }
-      )
-
-      watch(
         loadingSearchers,
         (set) => {
           resultObj.value.loading = set.size > 0
@@ -214,18 +197,6 @@ export class SpotlightService extends Service {
       for (const onEnd of onSessionEndList) {
         onEnd()
       }
-
-      // Sets the session duration in the state for analytics event logging
-      const sessionDuration = `${((Date.now() - startTime) / 1000).toFixed(2)}s`
-      this.setAnalyticsData({ sessionDuration })
-
-      platform.analytics?.logEvent({
-        type: "AUK_SPOTLIGHT_SESSION",
-        ...this.analyticsData,
-      })
-
-      // Reset the state
-      this.setAnalyticsData({}, false)
     }
 
     return [resultObj, onSearchEnd]
@@ -241,28 +212,5 @@ export class SpotlightService extends Service {
     result: SpotlightSearcherResult
   ) {
     this.searchers.get(searcherID)?.onResultSelect(result)
-
-    // Sets the action indicating `success` and selected result score in the state for analytics event logging
-    this.setAnalyticsData({
-      action: "success",
-      rank: result.score.toFixed(2),
-      searcherID,
-    })
-  }
-
-  /**
-   * Gets the analytics data for the current search session
-   */
-  public getAnalyticsData(): AukSpotlightSessionEventData {
-    return this.analyticsData
-  }
-
-  /**
-   * Sets Analytics data for the current search session
-   * @param data The data to set
-   * @param merge Whether to merge the data with the existing data or replace it
-   */
-  public setAnalyticsData(data: AukSpotlightSessionEventData, merge = true) {
-    this.analyticsData = merge ? { ...this.analyticsData, ...data } : data
   }
 }

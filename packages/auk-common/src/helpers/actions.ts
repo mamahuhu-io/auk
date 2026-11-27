@@ -49,7 +49,6 @@ export type AukAction =
   | "contextmenu.open" // Send/Cancel a Auk Request
   | "request.send-cancel" // Send/Cancel a Auk Request
   | "request.reset" // Clear request data
-  | "request.share-request" // Share Request
   | "request-response.save" // Save Request or Response
   | "request.save-as" // Save As
   | "request.rename" // Rename request on REST or GraphQL
@@ -111,10 +110,8 @@ export type AukAction =
   | "editor.comment-toggle" // Toggle comment in editor
   | "rest.request.open" // Open REST request
   | "request.open-tab" // Open REST request
-  | "share.request" // Share REST request
   | "tab.duplicate-tab" // Duplicate REST request
   | "gql.request.open" // Open GraphQL request
-  | "agent.open-registration-modal" // Open Auk Agent registration modal
   | "app.quit" // Quit app
 
 /**
@@ -160,9 +157,6 @@ type AukActionArgsMap = {
     | undefined
   "request.open-tab": {
     tab: RESTOptionTabs | GQLOptionTabs
-  }
-  "share.request": {
-    request: AukRESTRequest
   }
   "tab.duplicate-tab": {
     tabID?: string

@@ -78,7 +78,7 @@
                   <AukButtonSecondary
                     v-tippy="{ theme: 'tooltip' }"
                     class="!py-0 pl-2"
-                    to="https://auk.mamahuhu.dev/documentation/features/inspections"
+                    to="https://auk.mamahuhu.io/docs/requests/response-tools/#inspections-and-context-actions"
                     blank
                     :title="t('app.wiki')"
                     :icon="IconHelpCircle"
@@ -213,8 +213,8 @@ const currentEnv = ref<CurrentEnv>(null)
 
 const runnerLink = computed(() => {
   return activeTab.value === "gui"
-    ? "https://auk.mamahuhu.dev/documentation/features/runner#runner"
-    : "https://auk.mamahuhu.dev/documentation/clients/cli/overview#running-collections-present-on-the-api-client"
+    ? "https://auk.mamahuhu.io/docs/requests/runner/"
+    : "https://auk.mamahuhu.io/docs/reference/cli/#read-a-v2-workspace-directly"
 })
 
 function setCurrentEnv(payload: CurrentEnv) {

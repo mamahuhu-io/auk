@@ -183,10 +183,11 @@ export class ScriptingInterceptorInspectorService
           icon: markRaw(IconAlertTriangle),
           text: {
             type: "text",
-            text: this.t(
-              "inspections.scripting_interceptor.unsupported_interceptor",
-              { scriptType, apiUsed, interceptor: currentInterceptorId }
-            ),
+            text: this.t("inspections.scripting_interceptor.native_required", {
+              scriptType,
+              apiUsed,
+              interceptor: currentInterceptorId,
+            }),
           },
           severity: 2,
           isApplicable: true,
@@ -223,7 +224,7 @@ export class ScriptingInterceptorInspectorService
             text: {
               type: "text",
               text: this.t(
-                "inspections.scripting_interceptor.same_origin_csrf_warning",
+                "inspections.scripting_interceptor.same_origin_cookie_warning",
                 {
                   scriptType: sameOriginScriptType,
                   apiUsed: sameOriginApiUsed,

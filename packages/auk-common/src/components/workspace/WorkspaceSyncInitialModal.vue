@@ -28,7 +28,7 @@
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <AukButtonSecondary
           :label="t('action.cancel')"
           @click="emit('confirm-cancel')"
@@ -39,9 +39,8 @@
           @click="openDiffPreview"
         />
         <AukButtonSecondary
-          :label="t('workspace.sync_center_initial_use_local')"
-          :icon="IconHardDrive"
-          @click="confirmAction = 'local'"
+          :label="t('workspace.sync_clone_new')"
+          @click="showClone = true"
         />
         <AukButtonPrimary
           :label="t('workspace.sync_center_initial_use_cloud')"
@@ -132,7 +131,7 @@
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <AukButtonSecondary
           :label="t('action.close')"
           @click="showDiffPreview = false"
@@ -140,6 +139,13 @@
       </div>
     </template>
   </AukSmartModal>
+
+  <WorkspaceCreateModal
+    v-if="showClone"
+    :clone-remote="currentWorkspace?.git?.remote"
+    @close="showClone = false"
+    @created="handleCloneCreated"
+  />
 
   <AukSmartConfirmModal
     :show="confirmAction !== null"
@@ -163,7 +169,7 @@ import { getGitService } from "~/services/git/tauri-git"
 import type { GitDiff } from "~/services/git/types"
 import IconAlertTriangle from "~icons/lucide/alert-triangle"
 import IconCloud from "~icons/lucide/cloud"
-import IconHardDrive from "~icons/lucide/hard-drive"
+import WorkspaceCreateModal from "./WorkspaceCreateModal.vue"
 import IconLoader from "~icons/lucide/loader"
 import IconFileDiff from "~icons/lucide/file-diff"
 import IconFile from "~icons/lucide/file"
@@ -185,6 +191,7 @@ const t = useI18n()
 const { currentWorkspace } = useWorkspaceStore()
 const gitService = getGitService()
 
+const showClone = ref(false)
 const showDiffPreview = ref(false)
 const isLoadingDiff = ref(false)
 const diffError = ref<string | null>(null)
@@ -231,6 +238,11 @@ async function openDiffPreview() {
   } finally {
     isLoadingDiff.value = false
   }
+}
+
+function handleCloneCreated() {
+  showClone.value = false
+  emit("close")
 }
 
 function handleConfirm() {

@@ -9,7 +9,7 @@
       <div class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/pre-request-scripts"
+          to="https://auk.mamahuhu.io/docs/requests/scripts/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -26,13 +26,6 @@
           :class="{ '!text-accent': WRAP_LINES }"
           :icon="IconWrapText"
           @click.prevent="toggleNestedSetting('WRAP_LINES', 'httpPreRequest')"
-        />
-        <AukButtonSecondary
-          v-if="shouldEnableAIFeatures && currentRequest"
-          v-tippy="{ theme: 'tooltip' }"
-          :title="t('ai_experiments.modify_with_ai')"
-          :icon="IconSparkles"
-          @click="showModifyPreRequestModal"
         />
       </div>
     </div>
@@ -59,7 +52,7 @@
         </div>
         <AukSmartAnchor
           :label="`${t('preRequest.learn')}`"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/pre-request-scripts"
+          to="https://auk.mamahuhu.io/docs/requests/scripts/"
           blank
         />
         <h4 class="pt-6 font-bold text-secondaryLight">
@@ -76,33 +69,22 @@
         </div>
       </div>
     </div>
-    <AiexperimentsModifyPreRequestModal
-      v-if="isModifyPreRequestModalOpen && currentRequest"
-      :current-script="preRequestScript"
-      :request-info="currentRequest"
-      @close-modal="isModifyPreRequestModalOpen = false"
-      @update-script="(updatedScript) => (preRequestScript = updatedScript)"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import AiexperimentsModifyPreRequestModal from "@components/aiexperiments/ModifyPreRequestModal.vue"
 import { useCodemirror } from "@composables/codemirror"
 import { useI18n } from "@composables/i18n"
 import snippets from "@helpers/preRequestScriptSnippets"
 import { useVModel } from "@vueuse/core"
-import { useService } from "dioc/vue"
-import { computed, reactive, ref } from "vue"
 
-import { useAIExperiments } from "~/composables/ai-experiments"
+import { reactive, ref } from "vue"
 import { useNestedSetting, useSetting } from "~/composables/settings"
 import completer from "~/helpers/editor/completion/preRequest"
 import linter from "~/helpers/editor/linting/preRequest"
 import { toggleNestedSetting } from "~/store/settings"
-import { RESTTabService } from "~/services/tab/rest"
+
 import IconHelpCircle from "~icons/lucide/help-circle"
-import IconSparkles from "~icons/lucide/sparkles"
 import IconTrash2 from "~icons/lucide/trash-2"
 import IconWrapText from "~icons/lucide/wrap-text"
 
@@ -147,20 +129,6 @@ const useSnippet = (script: string) => {
 
 const clearContent = () => {
   preRequestScript.value = ""
-}
-const tabService = useService(RESTTabService)
-
-const currentRequest = computed(() =>
-  tabService.currentActiveTab.value?.document.type === "request"
-    ? tabService.currentActiveTab.value?.document.request
-    : null
-)
-
-const { shouldEnableAIFeatures } = useAIExperiments()
-const isModifyPreRequestModalOpen = ref(false)
-
-const showModifyPreRequestModal = () => {
-  isModifyPreRequestModalOpen.value = true
 }
 </script>
 

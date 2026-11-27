@@ -1,61 +1,22 @@
 import { ServiceClassInstance } from "dioc"
-import { Ref } from "vue"
 import { AukModule } from "~/modules"
-import { AnalyticsPlatformDef } from "./analytics"
-import { AuthPlatformDef } from "./auth"
-import { ExperimentsPlatformDef } from "./experiments"
 import { InfraPlatformDef } from "./infra"
 import { InspectorsPlatformDef } from "./inspectors"
 import { KernelInterceptorsPlatformDef } from "./kernel-interceptors"
 import { LimitsPlatformDef } from "./limits"
 import { SpotlightPlatformDef } from "./spotlight"
 import { UIPlatformDef } from "./ui"
-import { BackendPlatformDef } from "./backend"
-import { OrganizationPlatformDef } from "./organization"
 import { KernelIO } from "./kernel-io"
-import { AdditionalLinksPlatformDef } from "./additionalLinks"
-
-type SyncCollectionsDef = {
-  initCollectionsSync: () => void
-}
-
-type SyncEnvironmentsDef = {
-  initEnvironmentsSync: () => void
-}
-
-type SyncSettingsDef = {
-  initSettingsSync: () => void
-}
-
-type SyncHistoryDef = {
-  initHistorySync: () => void
-  requestHistoryStore?: {
-    isHistoryStoreEnabled: Ref<boolean>
-    isFetchingHistoryStoreStatus: Ref<boolean>
-    hasErrorFetchingHistoryStoreStatus: Ref<boolean>
-  }
-}
 
 export type PlatformDef = {
   ui?: UIPlatformDef
   addedAukModules?: AukModule[]
   addedServices?: Array<ServiceClassInstance<unknown>>
-  auth: AuthPlatformDef
-  analytics?: AnalyticsPlatformDef
   kernelIO: KernelIO
-  sync: {
-    environments: SyncEnvironmentsDef
-    collections: SyncCollectionsDef
-    settings: SyncSettingsDef
-    history: SyncHistoryDef
-  }
   kernelInterceptors: KernelInterceptorsPlatformDef
   additionalInspectors?: InspectorsPlatformDef
   spotlight?: SpotlightPlatformDef
   platformFeatureFlags: {
-    exportAsGIST: boolean
-    hasTelemetry: boolean
-
     /**
      *  Whether the platform supports cookies (affects whether the cookies footer item is shown)
      *  If a value is not given, then the value is assumed to be false
@@ -71,14 +32,9 @@ export type PlatformDef = {
     promptAsUsingCookies?: boolean
 
     /**
-     * Whether to show the A/B testing workspace switcher click login flow or not
-     */
-    workspaceSwitcherLogin?: Ref<boolean>
-
-    /**
      * Whether the platform uses cookie-based authentication.
      * This affects CSRF security warnings for same-origin fetch calls in scripts.
-     * Self-hosted web instances use cookies, while cloud/desktop use bearer tokens.
+     * This diagnostic capability describes the host container, not API request auth.
      *
      * If not provided, defaults to false (no cookie-based auth).
      */
@@ -86,10 +42,6 @@ export type PlatformDef = {
   }
   limits?: LimitsPlatformDef
   infra?: InfraPlatformDef
-  experiments?: ExperimentsPlatformDef
-  backend: BackendPlatformDef
-  organization?: OrganizationPlatformDef
-  additionalLinks?: AdditionalLinksPlatformDef
 }
 
 export let platform: PlatformDef

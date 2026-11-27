@@ -213,4 +213,58 @@ describe("workspace store (P0)", () => {
 
     expect(storage.deleteWorkspace).not.toHaveBeenCalled()
   })
+  it("initializes once when storage services start concurrently", async () => {
+    const { workspaceModule, storage } = await setupStoreTest()
+    await Promise.all([
+      workspaceModule.initializeWorkspaceStore(),
+      workspaceModule.initializeWorkspaceStore(),
+    ])
+    expect(storage.createWorkspace).toHaveBeenCalledOnce()
+  })
+
+  it("failed candidate loading keeps the previous workspace selected", async () => {
+    const second = { ...baseWorkspace, id: "ws-2", path: "/tmp/ws-2" }
+    const { workspaceModule, storage } = await setupStoreTest({
+      workspaceList: {
+        version: 1,
+        currentWorkspaceId: baseWorkspace.id,
+        workspaces: [baseWorkspace, second],
+      },
+    })
+    await workspaceModule.initializeWorkspaceStore()
+    const { workspaceRuntime } =
+      await import("~/services/workspace-storage/runtime")
+    const unregister = workspaceRuntime.register("broken", {
+      flush: async () => {},
+      prepare: async () => {
+        throw new Error("invalid JSON")
+      },
+    })
+    await expect(workspaceModule.switchWorkspace(second.id)).rejects.toThrow(
+      "invalid JSON"
+    )
+    expect(workspaceModule.useWorkspaceStore().currentWorkspaceId.value).toBe(
+      baseWorkspace.id
+    )
+    expect(storage.setCurrentWorkspace).not.toHaveBeenCalled()
+    unregister()
+  })
+
+  it("does not mutate visible registry state if persistence fails", async () => {
+    const { workspaceModule, storage } = await setupStoreTest({
+      workspaceList: {
+        version: 1,
+        currentWorkspaceId: baseWorkspace.id,
+        workspaces: [baseWorkspace],
+      },
+    })
+    await workspaceModule.initializeWorkspaceStore()
+    storage.saveWorkspaceList.mockRejectedValue(new Error("disk full"))
+    await expect(
+      workspaceModule.updateWorkspace(baseWorkspace.id, { name: "new" })
+    ).rejects.toThrow("disk full")
+    expect(
+      workspaceModule.useWorkspaceStore().currentWorkspace.value?.name
+    ).toBe(baseWorkspace.name)
+  })
 })

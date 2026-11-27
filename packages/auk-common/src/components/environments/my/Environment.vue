@@ -147,7 +147,6 @@ import * as E from "fp-ts/Either"
 
 import { exportAsJSON } from "~/helpers/import-export/export/environment"
 import { deleteEnvironment, duplicateEnvironment } from "~/store/environments"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 import { SecretEnvironmentService } from "~/services/secret-environment.service"
 import IconCopy from "~icons/lucide/copy"
 import IconEdit from "~icons/lucide/edit"
@@ -159,8 +158,6 @@ const t = useI18n()
 const toast = useToast()
 
 const emitEditEnvironment = async (): Promise<boolean> => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return false
   emit("edit-environment")
   return true
 }
@@ -219,8 +216,6 @@ const exportAsJsonEl = ref<typeof AukSmartItem>()
 const deleteAction = ref<typeof AukSmartItem>()
 
 const removeEnvironment = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (props.environmentIndex === null) return
   if (!isGlobalEnvironment.value) {
     deleteEnvironment(props.environmentIndex as number, props.environment.id)
@@ -231,8 +226,6 @@ const removeEnvironment = async () => {
 }
 
 const duplicateEnvironments = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (props.environmentIndex === null) {
     return
   }

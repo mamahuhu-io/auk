@@ -3,9 +3,9 @@
     {{ `${t("settings.official_proxy_hosting")} ${t("settings.read_the")}` }}
     <AukSmartAnchor
       class="link"
-      to="https://auk.mamahuhu.dev/support/privacy"
+      to="https://auk.mamahuhu.io/docs/reference/about/#workspace-data"
       blank
-      :label="t('app.proxy_privacy_policy')"
+      :label="t('app.data_and_privacy')"
     />.
   </div>
   <div class="flex items-center space-x-2 py-4">
@@ -31,16 +31,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from "vue"
+import { ref, onMounted, computed } from "vue"
 import { refAutoReset } from "@vueuse/core"
 
 import { useService } from "dioc/vue"
 
 import { useI18n } from "~/composables/i18n"
 import { useToast } from "~/composables/toast"
-import { useReadonlyStream } from "~/composables/stream"
-import { getDefaultProxyUrl } from "~/helpers/proxyUrl"
-import { platform } from "~/platform"
 
 import { KernelInterceptorProxyStore } from "~/platform/std/kernel-interceptors/proxy/store"
 import { ProxyKernelInterceptorService } from "~/platform/std/kernel-interceptors/proxy/index"
@@ -59,24 +56,10 @@ const proxyInterceptorService = useService(ProxyKernelInterceptorService)
 
 const proxyUrl = ref("")
 
-const currentUser = useReadonlyStream(
-  platform.auth.getCurrentUserStream(),
-  platform.auth.getCurrentUser()
-)
-
 async function updateProxyUrl() {
   await store.updateSettings({ proxyUrl: proxyUrl.value })
   toast.success(t("state.saved"))
 }
-
-watch(
-  () => currentUser.value,
-  async () => {
-    if (!currentUser.value) {
-      proxyUrl.value = await getDefaultProxyUrl()
-    }
-  }
-)
 
 const enabled = computed(
   () => interceptorService.getCurrentId() === proxyInterceptorService.id

@@ -20,17 +20,26 @@ export function useGitBranch() {
   const { currentWorkspace } = useWorkspaceStore()
   const gitService = getGitService()
 
-  // State
-  const branches = ref<GitBranch[]>([])
-  const isLoading = ref(false)
-  const isOperating = ref(false)
-  const error = ref<string | null>(null)
-  const lastOperationResult = ref<BranchOperationResult | MergeResult | null>(
-    null
+  const makeState = () => ({
+    branches: ref<GitBranch[]>([]),
+    isLoading: ref(false),
+    isOperating: ref(false),
+    error: ref<string | null>(null),
+    lastOperationResult: ref<BranchOperationResult | MergeResult | null>(null),
+  })
+  const states = new Map<string, ReturnType<typeof makeState>>()
+  const stateFor = (id = currentWorkspace.value?.id ?? "") => {
+    if (!states.has(id)) states.set(id, makeState())
+    return states.get(id)!
+  }
+  const branches = computed(() => stateFor().branches.value)
+  const isLoading = computed(() => stateFor().isLoading.value)
+  const isOperating = computed(() => stateFor().isOperating.value)
+  const error = computed(() => stateFor().error.value)
+  const lastOperationResult = computed(
+    () => stateFor().lastOperationResult.value
   )
 
-  // Computed
-  const workspacePath = computed(() => currentWorkspace.value?.path)
   const isGitEnabled = computed(
     () => currentWorkspace.value?.git?.enabled ?? false
   )
@@ -61,7 +70,13 @@ export function useGitBranch() {
    * Load all branches
    */
   async function loadBranches(): Promise<void> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { branches, isLoading, error } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       branches.value = []
       return
     }
@@ -70,7 +85,8 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      branches.value = await gitService.listBranches(workspacePath.value)
+      const result = await gitService.listBranches(path)
+      if (currentWorkspace.value?.id === workspace?.id) branches.value = result
     } catch (e) {
       error.value = e instanceof Error ? e.message : "Failed to load branches"
       console.error("[useGitBranch] Failed to load branches:", e)
@@ -83,7 +99,13 @@ export function useGitBranch() {
    * Checkout a branch
    */
   async function checkout(branch: string): Promise<BranchOperationResult> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error, lastOperationResult } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return {
         success: false,
         error: "Git not enabled",
@@ -95,17 +117,17 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      const result = await gitService.checkoutBranch(
-        workspacePath.value,
-        branch
+      const result = await gitSyncManager.runWorkspaceOperation(
+        (operationPath) => gitService.checkoutBranch(operationPath, branch)
       )
-      lastOperationResult.value = result
+      if (currentWorkspace.value?.id === workspace?.id)
+        lastOperationResult.value = result
 
       if (result.success) {
         // Refresh branches after checkout
-        await loadBranches()
+        if (currentWorkspace.value?.id === workspace?.id) await loadBranches()
         // Refresh git status
-        await gitSyncManager.refreshStatus()
+        await gitSyncManager.refreshStatus(workspace)
       } else {
         error.value = result.error || "Checkout failed"
       }
@@ -125,12 +147,17 @@ export function useGitBranch() {
   }
 
   async function getWorkingStatus(): Promise<GitStatus | null> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+
+    if (!path || !isGitEnabled.value) {
       return null
     }
 
     try {
-      return await gitService.status(workspacePath.value)
+      return await gitService.status(path)
     } catch (e) {
       console.error("[useGitBranch] Failed to load status:", e)
       return null
@@ -140,7 +167,13 @@ export function useGitBranch() {
   async function stashChanges(
     message?: string
   ): Promise<{ success: boolean; error?: string }> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return { success: false, error: "Git not enabled" }
     }
 
@@ -148,11 +181,13 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      await gitService.stashChanges(
-        workspacePath.value,
-        message ?? "Auto-stash before branch switch"
+      await gitSyncManager.runWorkspaceOperation((operationPath) =>
+        gitService.stashChanges(
+          operationPath,
+          message ?? "Auto-stash before branch switch"
+        )
       )
-      await gitSyncManager.refreshStatus()
+      await gitSyncManager.refreshStatus(workspace)
       return { success: true }
     } catch (e) {
       const errorMsg =
@@ -168,7 +203,13 @@ export function useGitBranch() {
     success: boolean
     error?: string
   }> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return { success: false, error: "Git not enabled" }
     }
 
@@ -176,8 +217,10 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      await gitService.discardChanges(workspacePath.value)
-      await gitSyncManager.refreshStatus()
+      await gitSyncManager.runWorkspaceOperation((operationPath) =>
+        gitService.discardChanges(operationPath)
+      )
+      await gitSyncManager.refreshStatus(workspace)
       return { success: true }
     } catch (e) {
       const errorMsg =
@@ -196,7 +239,13 @@ export function useGitBranch() {
     name: string,
     startPoint?: string
   ): Promise<BranchOperationResult> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error, lastOperationResult } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return {
         success: false,
         error: "Git not enabled",
@@ -208,18 +257,18 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      const result = await gitService.createBranch(
-        workspacePath.value,
-        name,
-        startPoint
+      const result = await gitSyncManager.runWorkspaceOperation(
+        (operationPath) =>
+          gitService.createBranch(operationPath, name, startPoint)
       )
-      lastOperationResult.value = result
+      if (currentWorkspace.value?.id === workspace?.id)
+        lastOperationResult.value = result
 
       if (result.success) {
         // Refresh branches after creation
-        await loadBranches()
+        if (currentWorkspace.value?.id === workspace?.id) await loadBranches()
         // Refresh git status
-        await gitSyncManager.refreshStatus()
+        await gitSyncManager.refreshStatus(workspace)
       } else {
         error.value = result.error || "Failed to create branch"
       }
@@ -246,7 +295,13 @@ export function useGitBranch() {
     name: string,
     force: boolean = false
   ): Promise<BranchOperationResult> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error, lastOperationResult } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return {
         success: false,
         error: "Git not enabled",
@@ -258,16 +313,15 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      const result = await gitService.deleteBranch(
-        workspacePath.value,
-        name,
-        force
+      const result = await gitSyncManager.runWorkspaceOperation(
+        (operationPath) => gitService.deleteBranch(operationPath, name, force)
       )
-      lastOperationResult.value = result
+      if (currentWorkspace.value?.id === workspace?.id)
+        lastOperationResult.value = result
 
       if (result.success) {
         // Refresh branches after deletion
-        await loadBranches()
+        if (currentWorkspace.value?.id === workspace?.id) await loadBranches()
       } else {
         error.value = result.error || "Failed to delete branch"
       }
@@ -291,7 +345,13 @@ export function useGitBranch() {
    * Merge a branch into current branch
    */
   async function mergeBranch(branch: string): Promise<MergeResult> {
-    if (!workspacePath.value || !isGitEnabled.value) {
+    const workspace = currentWorkspace.value
+      ? { ...currentWorkspace.value }
+      : null
+    const path = workspace?.path
+    const { isOperating, error, lastOperationResult } = stateFor(workspace?.id)
+
+    if (!path || !isGitEnabled.value) {
       return {
         success: false,
         merged: false,
@@ -304,14 +364,17 @@ export function useGitBranch() {
     error.value = null
 
     try {
-      const result = await gitService.mergeBranch(workspacePath.value, branch)
-      lastOperationResult.value = result
+      const result = await gitSyncManager.runWorkspaceOperation(
+        (operationPath) => gitService.mergeBranch(operationPath, branch)
+      )
+      if (currentWorkspace.value?.id === workspace?.id)
+        lastOperationResult.value = result
 
       if (result.success) {
         // Refresh branches after merge
-        await loadBranches()
+        if (currentWorkspace.value?.id === workspace?.id) await loadBranches()
         // Refresh git status
-        await gitSyncManager.refreshStatus()
+        await gitSyncManager.refreshStatus(workspace)
       } else {
         error.value = result.error || "Merge failed"
       }

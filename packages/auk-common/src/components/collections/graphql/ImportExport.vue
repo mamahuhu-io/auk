@@ -9,9 +9,15 @@
 </template>
 
 <script setup lang="ts">
+import IconUser from "~icons/lucide/user"
+import { graphqlCollections$ } from "~/store/collections"
+
+import {
+  currentWorkspaceIdentity,
+  reportImport,
+} from "~/services/workspace-usability"
 import { AukCollection } from "@auk/data"
 import * as E from "fp-ts/Either"
-import { ref } from "vue"
 
 import { useI18n } from "~/composables/i18n"
 import { useToast } from "~/composables/toast"
@@ -20,32 +26,20 @@ import { FileSource } from "~/helpers/import-export/import/import-sources/FileSo
 import { GistSource } from "~/helpers/import-export/import/import-sources/GistSource"
 
 import IconFolderPlus from "~icons/lucide/folder-plus"
-import IconUser from "~icons/lucide/user"
 import { initializeDownloadFile } from "~/helpers/import-export/export"
 import { useReadonlyStream } from "~/composables/stream"
 
-import { platform } from "~/platform"
-import {
-  appendGraphqlCollections,
-  graphqlCollections$,
-} from "~/store/collections"
+import { appendGraphqlCollections } from "~/store/collections"
 import { aukGqlCollectionsImporter } from "~/helpers/import-export/import/aukGql"
 import { gqlCollectionsExporter } from "~/helpers/import-export/export/gqlCollections"
-import { gistExporter } from "~/helpers/import-export/export/gist"
-import { computed } from "vue"
+
 import { aukGQLImporter } from "~/helpers/import-export/import/auk"
 
+const importTarget = currentWorkspaceIdentity()
 const t = useI18n()
 const toast = useToast()
 
-const currentUser = useReadonlyStream(
-  platform.auth.getCurrentUserStream(),
-  platform.auth.getCurrentUser()
-)
-
 const gqlCollections = useReadonlyStream(graphqlCollections$, [])
-
-const isGqlCollectionGistExportInProgress = ref(false)
 
 const GqlCollectionsAukImporter: ImporterOrExporter = {
   metadata: {
@@ -71,14 +65,7 @@ const GqlCollectionsAukImporter: ImporterOrExporter = {
       )()
 
       if (E.isRight(validatedCollection)) {
-        await handleImportToStore(validatedCollection.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_COLLECTION",
-          platform: "gql",
-          workspaceType: "personal",
-          importer: "json",
-        })
+        if (!(await handleImportToStore(validatedCollection.right))) return
       }
 
       emit("hide-modal")
@@ -110,14 +97,7 @@ const GqlCollectionsGistImporter: ImporterOrExporter = {
         return
       }
 
-      await handleImportToStore(res.right)
-
-      platform.analytics?.logEvent({
-        type: "AUK_IMPORT_COLLECTION",
-        platform: "gql",
-        workspaceType: "personal",
-        importer: "gist",
-      })
+      if (!(await handleImportToStore(res.right))) return
 
       emit("hide-modal")
     },
@@ -149,91 +129,26 @@ const GqlCollectionsAukExporter: ImporterOrExporter = {
     }
 
     toast.success(t("state.download_started"))
-
-    platform.analytics?.logEvent({
-      type: "AUK_EXPORT_COLLECTION",
-      platform: "gql",
-      exporter: "json",
-    })
-  },
-}
-
-const GqlCollectionsGistExporter: ImporterOrExporter = {
-  metadata: {
-    id: "export.as_gist",
-    name: "export.create_secret_gist",
-    title:
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      currentUser?.value?.provider === "github.com"
-        ? "export.create_secret_gist_tooltip_text"
-        : "export.require_github",
-    icon: IconUser,
-    disabled: !currentUser.value
-      ? true
-      : currentUser.value?.provider !== "github.com",
-    applicableTo: ["personal-workspace"],
-    isLoading: isGqlCollectionGistExportInProgress,
-  },
-  action: async () => {
-    if (!gqlCollections.value.length) {
-      return toast.error(t("error.no_collections_to_export"))
-    }
-
-    if (!currentUser.value) {
-      toast.error(t("error.no_permission"))
-      return
-    }
-
-    isGqlCollectionGistExportInProgress.value = true
-
-    const accessToken = currentUser.value?.accessToken
-
-    if (accessToken) {
-      const res = await gistExporter(
-        JSON.stringify(gqlCollections.value),
-        accessToken
-      )
-
-      if (E.isLeft(res)) {
-        toast.error(t("export.failed"))
-        return
-      }
-
-      toast.success(t("export.secret_gist_success"))
-
-      platform.analytics?.logEvent({
-        type: "AUK_EXPORT_COLLECTION",
-        platform: "gql",
-        exporter: "gist",
-      })
-
-      platform.kernelIO.openExternalLink({ url: res.right })
-    }
-
-    isGqlCollectionGistExportInProgress.value = false
   },
 }
 
 const importerModules = [GqlCollectionsAukImporter, GqlCollectionsGistImporter]
 
-const exporterModules = computed(() => {
-  const modules = [GqlCollectionsAukExporter]
-
-  if (platform.platformFeatureFlags.exportAsGIST) {
-    modules.push(GqlCollectionsGistExporter)
-  }
-
-  return modules
-})
+const exporterModules = [GqlCollectionsAukExporter]
 
 const showImportFailedError = () => {
   toast.error(t("import.failed"))
 }
 
-const handleImportToStore = (gqlCollections: AukCollection[]) => {
+const handleImportToStore = async (gqlCollections: AukCollection[]) => {
+  if (!importTarget || importTarget !== currentWorkspaceIdentity()) {
+    toast.error(t("usability.import_workspace_changed"))
+    return false
+  }
   appendGraphqlCollections(gqlCollections)
+  await reportImport(gqlCollections)
   toast.success(t("state.file_imported"))
+  return true
 }
 
 const emit = defineEmits<{

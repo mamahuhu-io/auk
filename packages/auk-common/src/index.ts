@@ -19,54 +19,57 @@ import "unfonts.css"
 import App from "./App.vue"
 import { getService } from "./modules/dioc"
 import { InitializationService } from "./services/initialization.service"
+import { showLocalStartupFailure } from "./helpers/local-startup"
+import { initializeAppModules } from "./helpers/app-modules"
 
 export async function createAukApp(
   el: string | Element,
   platformDef: PlatformDef
 ) {
-  await initKernel(getKernelMode())
-  setPlatformDef(platformDef)
-
-  const app = createApp(App)
-
-  // Initialize core services before app mounting
-  const initService = getService(InitializationService)
-
-  await initService.initPre()
-
+  let app: ReturnType<typeof createApp> | undefined
+  let mounted = false
   try {
-    await initService.initAuthAndSync()
-  } catch {
-    console.error(
-      "Failed connecting to the backend, make sure the service is running and accessible on the network"
-    )
+    await initKernel(getKernelMode())
+    setPlatformDef(platformDef)
+    const localApp = createApp(App)
+    app = localApp
+    const initService = getService(InitializationService)
+    await initService.initPre()
+
+    self.MonacoEnvironment = {
+      getWorker(_, label) {
+        if (label === "typescript") {
+          return new tsWorker()
+        }
+
+        return new editorWorker()
+      },
+    }
+
+    loader.config({ monaco })
+
+    await initializeAppModules(localApp, [
+      ...AUK_MODULES,
+      ...(platformDef.addedAukModules ?? []),
+    ])
+
+    localApp.mount(el)
+    mounted = true
+
+    await initService.initPost()
+  } catch (error) {
+    if (mounted) app?.unmount()
+    const target = typeof el === "string" ? document.querySelector(el) : el
+    if (target) showLocalStartupFailure(target)
+    throw error
   }
-
-  self.MonacoEnvironment = {
-    getWorker(_, label) {
-      if (label === "typescript") {
-        return new tsWorker()
-      }
-
-      return new editorWorker()
-    },
-  }
-
-  loader.config({ monaco })
-
-  AUK_MODULES.forEach((mod) => mod.onVueAppInit?.(app))
-  platformDef.addedAukModules?.forEach((mod) => mod.onVueAppInit?.(app))
-
-  app.mount(el)
-
-  await initService.initPost()
 
   console.info(
     "%cWE ♥️ OPEN SOURCE",
     "margin:8px 0;font-family:sans-serif;font-weight:600;font-size:60px;color:violet;"
   )
   console.info(
-    "%cContribute: https://auk.mamahuhu.io/github",
+    "%cContribute: https://github.com/mamahuhu-io/auk",
     "margin:8px 0;font-family:sans-serif;font-weight:500;font-size:24px;color:violet;"
   )
 }

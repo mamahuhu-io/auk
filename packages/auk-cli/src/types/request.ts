@@ -20,6 +20,7 @@ export type AukEnvPair = Environment["variables"][number];
 export const AukEnvKeyPairObject = z.record(z.string(), z.string());
 
 export type AukEnvs = {
+  resolved?: boolean;
   global: AukEnvPair[];
   selected: AukEnvPair[];
 };

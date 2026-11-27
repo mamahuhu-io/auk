@@ -9,6 +9,13 @@
 </template>
 
 <script setup lang="ts">
+import { restCollections$ } from "~/store/collections"
+
+import IconUser from "~icons/lucide/user"
+import {
+  currentWorkspaceIdentity,
+  reportImport,
+} from "~/services/workspace-usability"
 import { AukCollection } from "@auk/data"
 import * as E from "fp-ts/Either"
 import { PropType, Ref, computed, ref } from "vue"
@@ -31,7 +38,7 @@ import { defineStep } from "~/composables/step-components"
 import AllCollectionImport from "~/components/importExport/ImportExportSteps/AllCollectionImport.vue"
 import { useI18n } from "~/composables/i18n"
 import { useToast } from "~/composables/toast"
-import { appendRESTCollections, restCollections$ } from "~/store/collections"
+import { appendRESTCollections } from "~/store/collections"
 
 import IconInsomnia from "~icons/auk/insomnia"
 import IconPostman from "~icons/auk/postman"
@@ -41,12 +48,8 @@ import IconGithub from "~icons/lucide/github"
 import IconLink from "~icons/lucide/link"
 
 import { useReadonlyStream } from "~/composables/stream"
-import IconUser from "~icons/lucide/user"
-
-import { platform } from "~/platform"
 
 import { initializeDownloadFile } from "~/helpers/import-export/export"
-import { gistExporter } from "~/helpers/import-export/export/gist"
 import { myCollectionsExporter } from "~/helpers/import-export/export/myCollections"
 
 import { ImporterOrExporter } from "~/components/importExport/types"
@@ -60,6 +63,7 @@ const isAllCollectionImporterInProgress = ref(false)
 const isHarImporterInProgress = ref(false)
 const isGistImporterInProgress = ref(false)
 
+const importTarget = currentWorkspaceIdentity()
 const t = useI18n()
 const toast = useToast()
 
@@ -75,11 +79,6 @@ defineProps({
   },
 })
 
-const currentUser = useReadonlyStream(
-  platform.auth.getCurrentUserStream(),
-  platform.auth.getCurrentUser()
-)
-
 const myCollections = useReadonlyStream(restCollections$, [])
 
 const showImportFailedError = () => {
@@ -87,13 +86,26 @@ const showImportFailedError = () => {
 }
 
 const handleImportToStore = async (collections: AukCollection[]) => {
-  const importResult = await importToPersonalWorkspace(collections)
-
-  if (E.isRight(importResult)) {
-    toast.success(t("state.file_imported"))
-  } else {
-    toast.error(t("import.failed"))
+  if (!importTarget || importTarget !== currentWorkspaceIdentity()) {
+    toast.error(t("usability.import_workspace_changed"))
+    isInsomniaImporterInProgress.value = false
+    isOpenAPIImporterInProgress.value = false
+    isRESTImporterInProgress.value = false
+    isAllCollectionImporterInProgress.value = false
+    isHarImporterInProgress.value = false
+    isGistImporterInProgress.value = false
+    isAukMyCollectionExporterInProgress.value = false
+    isPostmanImporterInProgress.value = false
+    return false
   }
+  const importResult = importToPersonalWorkspace(collections)
+  if (E.isRight(importResult)) {
+    await reportImport(collections)
+    toast.success(t("state.file_imported"))
+    return true
+  }
+  toast.error(t("import.failed"))
+  return false
 }
 
 /**
@@ -114,7 +126,6 @@ const emit = defineEmits<{
 }>()
 
 const isAukMyCollectionExporterInProgress = ref(false)
-const isAukGistCollectionExporterInProgress = ref(false)
 const isPostmanImporterInProgress = ref(false)
 
 const currentImportSummary: Ref<{
@@ -218,16 +229,9 @@ const AukRESTImporter: ImporterOrExporter = {
       const res = await aukRESTImporter(content)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
+        if (!(await handleImportToStore(res.right))) return
 
         setCurrentImportSummary(res.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_COLLECTION",
-          importer: "import.from_json",
-          platform: "rest",
-          workspaceType: "personal",
-        })
       } else {
         showImportFailedError()
 
@@ -251,14 +255,6 @@ const AukAllCollectionImporter: ImporterOrExporter = {
     applicableTo: ["personal-workspace"],
     format: "auk",
   },
-  onSelect() {
-    if (!currentUser.value) {
-      toast.error(t("error.no_permission"))
-      return true
-    }
-
-    return false
-  },
   importSummary: currentImportSummary,
   component: defineStep("all_collection_import", AllCollectionImport, () => ({
     loading: isAllCollectionImporterInProgress.value,
@@ -266,15 +262,8 @@ const AukAllCollectionImporter: ImporterOrExporter = {
       isAllCollectionImporterInProgress.value = true
 
       try {
-        await handleImportToStore([content])
+        if (!(await handleImportToStore([content]))) return
         setCurrentImportSummary([content])
-
-        // our analytics consider this as an export event, so keeping compatibility with that
-        platform.analytics?.logEvent({
-          type: "AUK_EXPORT_COLLECTION",
-          exporter: "import_to_personal",
-          platform: "rest",
-        })
       } catch (_e) {
         showImportFailedError()
         unsetCurrentImportSummary()
@@ -311,16 +300,9 @@ const AukOpenAPIImporter: ImporterOrExporter = {
           const res = await aukOpenAPIImporter(content)()
 
           if (E.isRight(res)) {
-            await handleImportToStore(res.right)
+            if (!(await handleImportToStore(res.right))) return
 
             setCurrentImportSummary(res.right)
-
-            platform.analytics?.logEvent({
-              platform: "rest",
-              type: "AUK_IMPORT_COLLECTION",
-              importer: "import.from_openapi",
-              workspaceType: "personal",
-            })
           } else {
             showImportFailedError()
 
@@ -345,16 +327,9 @@ const AukOpenAPIImporter: ImporterOrExporter = {
           const res = await aukOpenAPIImporter([content])()
 
           if (E.isRight(res)) {
-            await handleImportToStore(res.right)
+            if (!(await handleImportToStore(res.right))) return
 
             setCurrentImportSummary(res.right)
-
-            platform.analytics?.logEvent({
-              platform: "rest",
-              type: "AUK_IMPORT_COLLECTION",
-              importer: "import.from_openapi",
-              workspaceType: "personal",
-            })
           } else {
             showImportFailedError()
 
@@ -395,16 +370,9 @@ const AukPostmanImporter: ImporterOrExporter = {
       const res = await aukPostmanImporter(content, importScripts ?? false)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
+        if (!(await handleImportToStore(res.right))) return
 
         setCurrentImportSummary(res.right, importScripts, originalCounts)
-
-        platform.analytics?.logEvent({
-          platform: "rest",
-          type: "AUK_IMPORT_COLLECTION",
-          importer: "import.from_postman",
-          workspaceType: "personal",
-        })
       } else {
         showImportFailedError()
 
@@ -438,16 +406,9 @@ const AukInsomniaImporter: ImporterOrExporter = {
       const res = await aukInsomniaImporter(content)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
+        if (!(await handleImportToStore(res.right))) return
 
         setCurrentImportSummary(res.right)
-
-        platform.analytics?.logEvent({
-          platform: "rest",
-          type: "AUK_IMPORT_COLLECTION",
-          importer: "import.from_insomnia",
-          workspaceType: "personal",
-        })
       } else {
         showImportFailedError()
 
@@ -485,16 +446,9 @@ const AukGistImporter: ImporterOrExporter = {
       const res = await aukRESTImporter(content.right)()
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
+        if (!(await handleImportToStore(res.right))) return
 
         setCurrentImportSummary(res.right)
-
-        platform.analytics?.logEvent({
-          platform: "rest",
-          type: "AUK_IMPORT_COLLECTION",
-          importer: "import.from_gist",
-          workspaceType: "personal",
-        })
       } else {
         showImportFailedError()
 
@@ -533,71 +487,11 @@ const AukMyCollectionsExporter: ImporterOrExporter = {
 
     if (E.isRight(message)) {
       toast.success(t("state.download_started"))
-
-      platform.analytics?.logEvent({
-        type: "AUK_EXPORT_COLLECTION",
-        exporter: "json",
-        platform: "rest",
-      })
     } else {
       toast.error(t(message.left))
     }
 
     isAukMyCollectionExporterInProgress.value = false
-  },
-}
-
-const AukGistCollectionsExporter: ImporterOrExporter = {
-  metadata: {
-    id: "create_secret_gist",
-    name: "export.create_secret_gist",
-    icon: IconGithub,
-    disabled: !currentUser.value
-      ? true
-      : currentUser.value?.provider !== "github.com",
-    title:
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      currentUser?.value?.provider === "github.com"
-        ? "export.create_secret_gist_tooltip_text"
-        : "export.require_github",
-    applicableTo: ["personal-workspace"],
-    isLoading: isAukGistCollectionExporterInProgress,
-  },
-  action: async () => {
-    isAukGistCollectionExporterInProgress.value = true
-
-    const collectionJSON = await getCollectionJSON()
-    const accessToken = currentUser.value?.accessToken
-
-    if (!accessToken) {
-      toast.error(t("error.something_went_wrong"))
-      isAukGistCollectionExporterInProgress.value = false
-      return
-    }
-
-    if (E.isRight(collectionJSON)) {
-      const res = await gistExporter(collectionJSON.right, accessToken)
-
-      if (E.isLeft(res)) {
-        toast.error(t("export.failed"))
-        return
-      }
-
-      toast.success(t("export.secret_gist_success"))
-
-      platform.analytics?.logEvent({
-        type: "AUK_EXPORT_COLLECTION",
-        exporter: "gist",
-        platform: "rest",
-      })
-
-      platform.kernelIO.openExternalLink({ url: res.right })
-    } else {
-      toast.error(collectionJSON.left)
-    }
-
-    isAukGistCollectionExporterInProgress.value = false
   },
 }
 
@@ -622,16 +516,9 @@ const HARImporter: ImporterOrExporter = {
       const res = await harImporter(content)
 
       if (E.isRight(res)) {
-        await handleImportToStore(res.right)
+        if (!(await handleImportToStore(res.right))) return
 
         setCurrentImportSummary(res.right)
-
-        platform.analytics?.logEvent({
-          type: "AUK_IMPORT_COLLECTION",
-          importer: "import.from_har",
-          platform: "rest",
-          workspaceType: "personal",
-        })
       } else {
         showImportFailedError()
 
@@ -664,19 +551,5 @@ const importerModules = computed(() => {
   })
 })
 
-const exporterModules = computed(() => {
-  const enabledExporters = [AukMyCollectionsExporter]
-
-  if (platform.platformFeatureFlags.exportAsGIST) {
-    enabledExporters.push(AukGistCollectionsExporter)
-  }
-
-  return enabledExporters.filter((exporter) => {
-    return exporter.metadata.applicableTo.includes("personal-workspace")
-  })
-})
-
-const getCollectionJSON = () => {
-  return E.right(JSON.stringify(myCollections.value, null, 2))
-}
+const exporterModules = [AukMyCollectionsExporter]
 </script>

@@ -91,7 +91,7 @@ const hasSameNameInspectionResult: ComputedRef<InspectorResult[]> = computed(
         },
         doc: {
           text: t("action.learn_more"),
-          link: "https://auk.mamahuhu.dev/documentation/getting-started/rest/response-handling#save-a-response-as-an-example",
+          link: "https://auk.mamahuhu.io/docs/requests/response-tools/#save-a-response-as-an-example",
         },
         locations: {
           type: "url",

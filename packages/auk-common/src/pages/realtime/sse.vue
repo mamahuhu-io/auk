@@ -1,18 +1,19 @@
 <template>
-  <AppPaneLayout layout-id="sse">
+  <AppPaneLayout layout-id="sse" :style="stickyOffsets">
     <template #primary>
       <div
-        class="sticky top-0 z-10 flex flex-shrink-0 space-x-2 overflow-x-auto bg-primary p-4"
+        ref="toolbar"
+        class="sticky top-0 z-10 flex min-w-0 shrink-0 flex-wrap gap-2 bg-primary p-4"
       >
-        <div class="inline-flex flex-1 space-x-2">
-          <div class="flex flex-1">
+        <div class="flex min-w-0 flex-1 flex-wrap gap-2">
+          <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap">
             <input
               id="server"
               v-model="server"
               type="url"
               autocomplete="off"
               :class="{ error: !isUrlValid }"
-              class="flex w-full flex-1 rounded-l border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
+              class="flex min-w-0 flex-[1_1_8rem] rounded-l border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
               :placeholder="t('sse.url')"
               :disabled="
                 connectionState === 'STARTED' || connectionState === 'STARTING'
@@ -28,7 +29,7 @@
             <input
               id="event-type"
               v-model="eventType"
-              class="flex w-full flex-1 rounded-r border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
+              class="flex min-w-0 flex-[1_1_8rem] rounded-r border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
               spellcheck="false"
               :disabled="
                 connectionState === 'STARTED' || connectionState === 'STARTING'
@@ -40,7 +41,7 @@
             id="start"
             :disabled="!isUrlValid"
             name="start"
-            class="w-32"
+            class="w-32 shrink-0"
             :label="
               connectionState === 'STARTING'
                 ? t('action.starting')
@@ -65,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+import { useRequestStickyOffsets } from "~/composables/useRequestStickyOffsets"
+const { toolbar, stickyOffsets } = useRequestStickyOffsets()
 import { ref, watch, onUnmounted, onMounted } from "vue"
 import "splitpanes/dist/splitpanes.css"
 import { debounce } from "lodash-es"

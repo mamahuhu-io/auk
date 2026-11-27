@@ -1,5 +1,5 @@
 <template>
-  <div class="flex">
+  <div class="flex flex-wrap">
     <!-- text-green-500 -->
     <!-- text-teal-500 -->
     <!-- text-blue-500 -->

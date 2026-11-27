@@ -1,5 +1,6 @@
 import { Service } from "dioc"
 import { computed, ref } from "vue"
+import desktopPackage from "../../../package.json"
 import { getI18n } from "@auk/common/modules/i18n"
 import { useToast } from "@auk/common/composables/toast"
 import {
@@ -51,7 +52,7 @@ export class DesktopUpdaterService extends Service {
   readonly isInstalling = ref(false)
   readonly restartRequired = ref(false)
   readonly updateAvailable = ref(false)
-  readonly currentVersion = ref("")
+  readonly currentVersion = ref(desktopPackage.version)
   readonly latestVersion = ref<string | null>(null)
   readonly releaseNotes = ref<string | null>(null)
   readonly errorMessage = ref<string | null>(null)

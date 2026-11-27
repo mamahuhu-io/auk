@@ -5,13 +5,6 @@
 
 import { ref } from "vue"
 
-import { def as authDef } from "./auth"
-import { def as collectionsDef } from "./collections"
-import { def as settingsDef } from "./settings"
-import { def as historyDef } from "./history"
-import { def as environmentsDef } from "./environments"
-import { def as backendDef } from "./backend"
-import { def as infraDef } from "./infra"
 import DesktopUpdaterSettingsSection from "./updater/SettingsSection.vue"
 import { DesktopUpdaterService } from "./updater/service"
 
@@ -53,19 +46,10 @@ export const platform: PlatformDef = {
     DesktopUpdaterService,
   ],
   platformFeatureFlags: {
-    exportAsGIST: false,
-    hasTelemetry: false,
     cookiesEnabled: true,
     promptAsUsingCookies: false,
   },
-  auth: authDef,
   kernelIO,
-  sync: {
-    environments: environmentsDef,
-    collections: collectionsDef,
-    settings: settingsDef,
-    history: historyDef,
-  },
   kernelInterceptors: {
     default: "native",
     interceptors: [
@@ -79,8 +63,6 @@ export const platform: PlatformDef = {
       },
     ],
   },
-  backend: backendDef,
-  infra: infraDef,
   limits: {
     collectionImportSizeLimit: 50,
   },

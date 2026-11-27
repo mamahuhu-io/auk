@@ -1,0 +1,17 @@
+{
+  "auth": {
+    "authActive": false,
+    "authType": "inherit"
+  },
+  "description": null,
+  "folderOrder": [],
+  "headers": [],
+  "id": "collection-users",
+  "name": "Users",
+  "requestOrder": [
+    "request-get-user",
+    "request-list-users"
+  ],
+  "variables": [],
+  "version": 2
+}

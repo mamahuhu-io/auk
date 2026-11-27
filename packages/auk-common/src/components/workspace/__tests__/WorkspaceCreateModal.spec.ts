@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ref } from "vue"
 import { shallowMount } from "@vue/test-utils"
 
-async function setup() {
+async function setup(initialSource?: "blank" | "existing" | "git") {
+  const readWorkspace = vi.fn(async () => ({}))
+  vi.doMock("~/services/workspace-storage/repository", () => ({
+    getWorkspaceRepository: () => ({ read: readWorkspace }),
+  }))
   const createWorkspace = vi.fn(async () => {})
   const workspaces = ref([
     { id: "ws-1", name: "Existing", path: "/tmp/existing", version: 1 },
@@ -50,6 +54,7 @@ async function setup() {
   const component = (await import("../WorkspaceCreateModal.vue")).default
 
   const wrapper = shallowMount(component, {
+    props: { initialSource },
     global: {
       stubs: {
         AukSmartModal: {
@@ -62,7 +67,7 @@ async function setup() {
     },
   })
 
-  return { wrapper, createWorkspace, toast, gitService }
+  return { wrapper, createWorkspace, toast, gitService, readWorkspace }
 }
 
 describe("WorkspaceCreateModal", () => {
@@ -164,6 +169,27 @@ describe("WorkspaceCreateModal", () => {
     expect(wrapper.emitted("created")?.[0]).toEqual([{ openSyncCenter: true }])
   })
 
+  it("keeps a malformed clone unregistered and reports the failing file", async () => {
+    const { wrapper, createWorkspace, gitService, readWorkspace } =
+      await setup()
+    readWorkspace.mockRejectedValueOnce(
+      new Error("WORKSPACE_INVALID_FILE: auk-workspace.json")
+    )
+    Object.assign(wrapper.vm, {
+      currentStep: 3,
+      workspaceName: "Invalid",
+      workspacePath: "/tmp/invalid",
+      selectedSource: "git",
+      gitProjectMode: "clone",
+      gitCloneRemote: "git@example.test:repo.git",
+    })
+    await (wrapper.vm as any).handleNext()
+    expect(gitService.clone).toHaveBeenCalledOnce()
+    expect(createWorkspace).not.toHaveBeenCalled()
+    expect((wrapper.vm as any).errorMessage).toContain("auk-workspace.json")
+    expect((wrapper.vm as any).isCreating).toBe(false)
+  })
+
   it("tests clone remote connectivity", async () => {
     const { wrapper, gitService } = await setup()
 
@@ -177,4 +203,11 @@ describe("WorkspaceCreateModal", () => {
     )
     expect((wrapper.vm as any).testCloneRemoteResult).toEqual({ success: true })
   })
+})
+
+it("opens the clone task with Git clone selected", async () => {
+  const { wrapper } = await setup("git")
+  expect((wrapper.vm as any).selectedSource).toBe("git")
+  expect((wrapper.vm as any).gitProjectMode).toBe("clone")
+  wrapper.unmount()
 })

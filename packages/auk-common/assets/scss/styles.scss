@@ -190,8 +190,7 @@ button {
 }
 
 .input[type="file"],
-.input[type="radio"],
-#installPWA {
+.input[type="radio"] {
   @apply hidden;
 }
 

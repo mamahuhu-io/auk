@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Kopiuj",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Copy User Auth Token",
-    "developer_option": "Developer options",
-    "developer_option_description": "Developer tools which helps in development and maintenance of Auk.",
     "discord": "Discord",
     "documentation": "Dokumentacja",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Dołącz do naszej społeczności Discord",
     "keyboard_shortcuts": "Skróty klawiszowe",
     "name": "Auk",
-    "new_version_found": "Znaleziono nową wersję. Odśwież, aby zaktualizować.",
-    "open_in_auk": "Open in Auk",
     "options": "Options",
     "proxy_privacy_policy": "Polityka prywatności proxy",
     "reload": "Przeładuj",
@@ -105,27 +100,6 @@
     "whats_new": "Co nowego?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Konto istnieje z różnymi danymi uwierzytelniającymi - Zaloguj się, aby połączyć oba konta",
-    "all_sign_in_options": "Wszystkie opcje logowania",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Kontynuuj z e-mailem",
-    "continue_with_github": "Kontynuuj z GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Kontynuuj z Google",
-    "continue_with_microsoft": "Continue with Microsoft",
-    "email": "E-mail",
-    "logged_out": "Wylogowano",
-    "login": "Zaloguj sie",
-    "login_success": "Zalogowano się pomyślnie",
-    "login_to_auk": "Zaloguj się do Auk",
-    "logout": "Wyloguj",
-    "re_enter_email": "Wprowadź email ponownie",
-    "send_magic_link": "Wyślij magiczny link",
-    "sync": "Synchronizuj",
-    "we_sent_magic_link": "Wysłaliśmy Ci magiczny link!",
-    "we_sent_magic_link_description": "Sprawdź swoją skrzynkę odbiorczą – wysłaliśmy e-mail na adres {email}. Zawiera magiczny link, który Cię zaloguje."
   },
   "authorization": {
     "generate_token": "Wygeneruj token",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Czy na pewno chcesz się wylogować?",
     "remove_collection": "Czy na pewno chcesz trwale usunąć tę kolekcję?",
     "remove_environment": "Czy na pewno chcesz trwale usunąć to środowisko?",
     "remove_folder": "Czy na pewno chcesz trwale usunąć ten folder?",
     "remove_history": "Czy na pewno chcesz trwale usunąć całą historię?",
     "remove_request": "Czy na pewno chcesz trwale usunąć te żądanie?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Czy na pewno chcesz zrezygnować z telemetrii?",
     "request_change": "Are you sure you want to discard current request, unsaved changes will be lost.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Czy na pewno chcesz zsynchronizować ten obszar roboczy?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Folder jest pusty",
     "headers": "To żądanie nie ma żadnych nagłówków",
     "history": "Historia jest pusta",
-    "invites": "Invite list is empty",
     "members": "Zespół jest pusty",
     "parameters": "To żądanie nie ma żadnych parametrów",
-    "pending_invites": "There are no pending invites for this team",
-    "profile": "Login to view your profile",
     "protocols": "Protokoły są puste",
     "request_variables": "This request does not have any request variables",
     "schema": "Połącz się z punktem końcowym GraphQL",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Subscriptions are empty",
     "tests": "Nie ma testów dla tego żądania",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURL nie jest poprawnie sformatowany",
     "danger_zone": "Danger zone",
-    "delete_account": "Your account is currently an owner in these teams:",
-    "delete_account_description": "You must either remove yourself, transfer ownership, or delete these teams before you can delete your account.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Pusta nazwa żądania",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "No matches found",
     "page_not_found": "This page could not be found",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Eksportuj jako JSON",
-    "create_secret_gist": "Utwórz tajny Gist",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Zaloguj się za pomocą GitHub, aby utworzyć tajny Gist",
     "title": "Export",
     "success": "Successfully exported",
     "gist_created": "Utworzono Gist"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Zainstaluj aplikację",
-    "login": "Zaloguj sie",
     "save_workspace": "Zapisz mój obszar roboczy"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Collapse or Expand Collections",
@@ -499,8 +453,7 @@
     "confirm": "Potwierdź",
     "customize_request": "Customize Request",
     "edit_request": "Edytuj żądanie",
-    "import_export": "Import Eksport",
-    "share_request": "Share Request"
+    "import_export": "Import Eksport"
   },
   "mqtt": {
     "already_subscribed": "You are already subscribed to this topic.",
@@ -545,21 +498,6 @@
     "learn": "Przeczytaj dokumentację",
     "script": "Skrypt żądania wstępnego",
     "snippets": "Snippety"
-  },
-  "profile": {
-    "app_settings": "App Settings",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Editors can add, edit, and delete requests.",
-    "email_verification_mail": "A verification email has been sent to your email address. Please click on the link to verify your email address.",
-    "no_permission": "You do not have permission to perform this action.",
-    "owner": "Owner",
-    "owner_description": "Owners can add, edit, and delete requests, collections and team members.",
-    "roles": "Roles",
-    "roles_description": "Roles are used to control access to the shared collections.",
-    "updated": "Profile updated",
-    "viewer": "Viewer",
-    "viewer_description": "Viewers can only view and use requests."
   },
   "remove": {
     "star": "Usuń gwiazdkę"
@@ -608,7 +546,6 @@
     "saved": "Żądanie zostało zapisane",
     "share": "Udostępnij",
     "share_description": "Share Auk with your friends",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Żądanie",
     "type": "Typ żądania",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Kolor akcentu",
-    "account": "Konto",
-    "account_deleted": "Your account has been deleted",
-    "account_description": "Dostosuj ustawienia swojego konta.",
     "account_email_description": "Twój podstawowy adres e-mail.",
     "account_name_description": "To jest Twoja nazwa wyświetlana.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Czarny",
     "choose_language": "Wybierz język",
     "dark_mode": "Ciemny",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Expand navigation",
     "experiments": "Eksperymenty",
     "experiments_notice": "To jest zbiór eksperymentów, nad którymi pracujemy, które mogą okazać się przydatne, zabawne, obie te rzeczy albo żadne. Nie są ostateczne i mogą nie być stabilne, więc jeśli wydarzy się coś zbyt dziwnego, nie panikuj. Po prostu wyłącz to cholerstwo. Żarty na bok,",
     "extension_ver_not_reported": "Nie zgłoszony",
-    "extension_version": "Wersja rozszerzenia",
-    "extensions": "Rozszerzenia",
-    "extensions_use_toggle": "Użyj rozszerzenia przeglądarki do wysyłania żądań (jeśli istnieje)",
     "follow": "Follow Us",
     "interceptor": "Interceptor",
     "interceptor_description": "Oprogramowanie pośredniczące między aplikacją a interfejsami API.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Sidebar on left",
     "sync": "Synchronizuj",
     "sync_collections": "Kolekcje",
-    "sync_description": "Te ustawienia są synchronizowane z chmurą.",
     "sync_environments": "Środowiska",
     "sync_history": "Historia",
     "system_mode": "System",
-    "telemetry": "Telemetria",
-    "telemetry_helps_us": "Telemetria pomaga nam spersonalizować nasze działania i zapewnić Ci jak najlepsze wrażenia.",
     "theme": "Motyw",
     "theme_description": "Dostosuj motyw aplikacji.",
     "use_experimental_url_bar": "Użyj eksperymentalnego paska adresu URL z podświetlaniem środowiska",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Zapisz w kolekcjach",
       "send_request": "Wyślij żądanie",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Żądania",
       "copy_request_link": "Kopiuj łącze żądania"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Testy",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Osobiste tokeny dostępu nie mogą uzyskać dostępu do twojej osobistej przestrzeni roboczej."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

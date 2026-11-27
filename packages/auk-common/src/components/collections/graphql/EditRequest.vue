@@ -15,23 +15,6 @@
           input-styles="floating-input"
           @submit="saveRequest"
         />
-        <AukButtonSecondary
-          v-if="canDoRequestNameGeneration"
-          v-tippy="{ theme: 'tooltip' }"
-          :icon="IconSparkle"
-          :disabled="isGenerateRequestNamePending"
-          class="rounded-md"
-          :class="{
-            'animate-pulse': isGenerateRequestNamePending,
-          }"
-          :title="t('ai_experiments.generate_request_name')"
-          @click="
-            async () => {
-              await generateRequestName(props.requestContext)
-              submittedFeedback = false
-            }
-          "
-        />
       </div>
     </template>
     <template #footer>
@@ -49,45 +32,6 @@
             @click="hideModal"
           />
         </div>
-
-        <div
-          v-if="lastTraceID && !submittedFeedback"
-          class="flex items-center gap-2"
-        >
-          <p>{{ t("ai_experiments.feedback_cta_request_name") }}</p>
-          <template v-if="!isSubmitFeedbackPending">
-            <AukButtonSecondary
-              :icon="IconThumbsUp"
-              outline
-              @click="
-                async () => {
-                  if (lastTraceID) {
-                    await submitFeedback('positive', lastTraceID)
-                    submittedFeedback = true
-                  }
-                }
-              "
-            />
-            <AukButtonSecondary
-              :icon="IconThumbsDown"
-              outline
-              @click="
-                async () => {
-                  if (lastTraceID) {
-                    await submitFeedback('negative', lastTraceID)
-                    submittedFeedback = true
-                  }
-                }
-              "
-            />
-          </template>
-          <template v-else>
-            <AukSmartSpinner />
-          </template>
-        </div>
-        <div v-if="submittedFeedback">
-          <p>{{ t("ai_experiments.feedback_thank_you") }}</p>
-        </div>
       </div>
     </template>
   </AukSmartModal>
@@ -99,16 +43,8 @@ import { useToast } from "@composables/toast"
 import { AukGQLRequest } from "@auk/data"
 import { nextTick, ref, watch } from "vue"
 import { useService } from "dioc/vue"
-import {
-  useRequestNameGeneration,
-  useSubmitFeedback,
-} from "~/composables/ai-experiments"
 import { editGraphqlRequest } from "~/store/collections"
 import { GQLTabService } from "~/services/tab/graphql"
-import IconSparkle from "~icons/lucide/sparkles"
-import IconThumbsUp from "~icons/lucide/thumbs-up"
-import IconThumbsDown from "~icons/lucide/thumbs-down"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
 const toast = useToast()
@@ -136,34 +72,11 @@ watch(
   }
 )
 
-const {
-  canDoRequestNameGeneration,
-  generateRequestName,
-  isGenerateRequestNamePending,
-  lastTraceID,
-} = useRequestNameGeneration(editingName)
-
-watch(
-  () => props.show,
-  (newVal) => {
-    if (!newVal) {
-      submittedFeedback.value = false
-      lastTraceID.value = null
-    }
-  }
-)
-
-const submittedFeedback = ref(false)
-const { submitFeedback, isSubmitFeedbackPending } = useSubmitFeedback()
-
 const saveRequest = async () => {
   if (!editingName.value) {
     toast.error(`${t("collection.invalid_name")}`)
     return
   }
-
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
 
   const requestUpdated = {
     ...(props.request as any),

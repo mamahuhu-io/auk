@@ -55,7 +55,7 @@ if (!process.execArgv.includes("--no-node-snapshot")) {
   const result = spawnSync(process.argv0, argCopy, { stdio: "inherit" });
 
   // Exit with the same status code as the spawned process
-  process.exit(result.status ?? 0);
+  process.exit(result.status ?? 1);
 } else {
-  cli(process.argv);
+  await cli(process.argv);
 }

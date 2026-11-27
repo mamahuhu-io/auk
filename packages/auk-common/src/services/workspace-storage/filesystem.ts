@@ -14,6 +14,11 @@ const LOG_PREFIX = "FS"
  * Tauri Desktop File System Implementation
  */
 class TauriFileSystemOps implements FileSystemOps {
+  async isSymlink(path: string): Promise<boolean> {
+    if (!(await fsAPI.exists(path))) return false
+    return (await fsAPI.lstat(path)).isSymlink
+  }
+
   async readFile(path: string): Promise<string> {
     logger.debug(LOG_PREFIX, "readFile:", path)
     try {
@@ -216,8 +221,8 @@ class TauriFileSystemOps implements FileSystemOps {
       if (!fileExists) return false
       const info = await fsAPI.stat(path)
       return info.isFile
-    } catch {
-      return false
+    } catch (error) {
+      throw error
     }
   }
 
@@ -234,7 +239,7 @@ class TauriFileSystemOps implements FileSystemOps {
       return entries.map((e) => e.name)
     } catch (error) {
       logger.error(LOG_PREFIX, "readDir error:", path, error)
-      return []
+      throw error
     }
   }
 
@@ -280,7 +285,7 @@ class TauriFileSystemOps implements FileSystemOps {
       return info.isDirectory
     } catch (error) {
       logger.error(LOG_PREFIX, "dirExists error:", path, error)
-      return false
+      throw error
     }
   }
 

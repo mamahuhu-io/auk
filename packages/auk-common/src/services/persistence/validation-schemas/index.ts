@@ -32,7 +32,6 @@ const BgColorSchema = z.enum(["system", "light", "dark", "black"])
 const EncodeMode = z.enum(["enable", "disable", "auto"])
 
 const SettingsDefSchema = z.object({
-  CURRENT_INTERCEPTOR_ID: z.string(),
   CURRENT_KERNEL_INTERCEPTOR_ID: z.string(),
   URL_EXCLUDES: z.object({
     auth: z.boolean(),
@@ -44,7 +43,6 @@ const SettingsDefSchema = z.object({
   THEME_COLOR: ThemeColorSchema,
   BG_COLOR: BgColorSchema,
   ENCODE_MODE: EncodeMode.catch("enable"),
-  TELEMETRY_ENABLED: z.boolean(),
   EXPAND_NAVIGATION: z.boolean(),
   SIDEBAR: z.boolean(),
   SIDEBAR_ON_LEFT: z.boolean(),
@@ -73,12 +71,6 @@ const SettingsDefSchema = z.object({
   ),
 
   HAS_OPENED_SPOTLIGHT: z.optional(z.boolean()),
-  ENABLE_AI_EXPERIMENTS: z.optional(z.boolean()),
-  AI_REQUEST_NAMING_STYLE: z
-    .string()
-    .optional()
-    .catch("DESCRIPTIVE_WITH_SPACES"),
-  CUSTOM_NAMING_STYLE: z.string().optional().catch(""),
 
   EXPERIMENTAL_SCRIPTING_SANDBOX: z.optional(z.boolean()),
   ENABLE_EXPERIMENTAL_MOCK_SERVERS: z.optional(z.boolean()),
@@ -115,10 +107,8 @@ export const LOCAL_STATE_SCHEMA = z
   })
   .strict()
 
-export const SETTINGS_SCHEMA = SettingsDefSchema.extend({
-  EXTENSIONS_ENABLED: z.optional(z.boolean()),
-  PROXY_ENABLED: z.optional(z.boolean()),
-})
+// Unknown retired settings are stripped without validating obsolete shapes.
+export const SETTINGS_SCHEMA = SettingsDefSchema
 
 export const REST_HISTORY_ENTRY_SCHEMA = z
   .object({
@@ -266,6 +256,7 @@ const AukGQLSaveContextSchema = z.nullable(
       .object({
         originLocation: z.literal("user-collection"),
         folderPath: z.string(),
+        workspaceInstanceId: z.optional(z.string()),
         requestIndex: z.number(),
       })
       .strict(),
@@ -372,6 +363,7 @@ export const SECRET_ENVIRONMENT_VARIABLE_SCHEMA = z.union([
           value: z.string(),
           initialValue: z.string().optional().catch(""),
           varIndex: z.number(),
+          variableId: z.string().optional(),
         })
         .strict()
     )
@@ -389,6 +381,7 @@ export const CURRENT_ENVIRONMENT_VALUE_SCHEMA = z.union([
           key: z.string(),
           currentValue: z.string(),
           varIndex: z.number(),
+          variableId: z.string().optional(),
           isSecret: z.boolean().catch(false),
         })
         .strict()
@@ -515,6 +508,7 @@ const AukRESTSaveContextSchema = z.nullable(
       .object({
         originLocation: z.literal("user-collection"),
         folderPath: z.string(),
+        workspaceInstanceId: z.optional(z.string()),
         requestIndex: z.optional(z.number()),
         exampleID: z.optional(z.string()),
         requestRefID: z.optional(z.string()),

@@ -154,7 +154,6 @@ const handleImport = () => {
 }
 
 const onFileChange = async () => {
-  // Reset the state on entering the handler to avoid any stale state
   if (showFileSizeLimitExceededWarning.value) {
     showFileSizeLimitExceededWarning.value = false
   }

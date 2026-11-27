@@ -9,7 +9,7 @@
       <div class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/uploading-data"
+          to="https://auk.mamahuhu.io/docs/requests/http/#parameters-headers-and-bodies"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -43,13 +43,7 @@
           :icon="prettifyIcon"
           @click="prettifyRequestBody"
         />
-        <AukButtonSecondary
-          v-if="shouldEnableAIFeatures"
-          v-tippy="{ theme: 'tooltip' }"
-          :title="t('ai_experiments.modify_with_ai')"
-          :icon="IconSparkles"
-          @click="showModifyBodyModal"
-        />
+
         <label for="payload">
           <AukButtonSecondary
             v-tippy="{ theme: 'tooltip' }"
@@ -70,13 +64,6 @@
     <div class="h-full relative flex flex-col flex-1">
       <div ref="rawBodyParameters" class="absolute inset-0"></div>
     </div>
-
-    <AiexperimentsModifyBodyModal
-      v-if="isModifyBodyModalOpen"
-      :current-body="codemirrorValue ?? ''"
-      @close-modal="isModifyBodyModalOpen = false"
-      @update-body="(updatedBody) => (codemirrorValue = updatedBody)"
-    ></AiexperimentsModifyBodyModal>
   </div>
 </template>
 
@@ -88,7 +75,6 @@ import IconFilePlus from "~icons/lucide/file-plus"
 import IconWand2 from "~icons/lucide/wand-2"
 import IconCheck from "~icons/lucide/check"
 import IconInfo from "~icons/lucide/info"
-import IconSparkles from "~icons/lucide/sparkles"
 import { computed, reactive, Ref, ref, watch } from "vue"
 import * as TO from "fp-ts/TaskOption"
 import { pipe } from "fp-ts/function"
@@ -105,7 +91,6 @@ import { readFileAsText } from "~/helpers/functional/files"
 import xmlFormat from "xml-formatter"
 import { useNestedSetting } from "~/composables/settings"
 import { toggleNestedSetting } from "~/store/settings"
-import { useAIExperiments } from "~/composables/ai-experiments"
 import { prettifyJSONC } from "~/helpers/editor/linting/jsoncPretty"
 
 type PossibleContentTypes = Exclude<
@@ -221,14 +206,6 @@ const prettifyRequestBody = () => {
     toast.error(`${t("error.json_prettify_invalid_body")}`)
   }
 }
-
-const isModifyBodyModalOpen = ref(false)
-
-const showModifyBodyModal = () => {
-  isModifyBodyModalOpen.value = true
-}
-
-const { shouldEnableAIFeatures } = useAIExperiments()
 
 const prettifyXML = (xml: string) => {
   return xmlFormat(xml, {

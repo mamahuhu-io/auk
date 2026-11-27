@@ -32,23 +32,33 @@
         >
         <Transition name="bounce" appear>
           <div
-            class="inline-block w-full overflow-hidden text-left align-bottom shadow-lg transform border-dividerDark bg-primary transition-all sm:rounded-xl sm:border sm:align-middle"
-            :class="[{ 'mt-16 md:mb-8': placement === 'top' }, styles]"
+            class="inline-flex w-full min-w-0 flex-col overflow-hidden text-left align-bottom shadow-lg transform border-dividerDark bg-primary transition-[transform,opacity] sm:rounded-xl sm:border sm:align-middle"
+            :class="[
+              {
+                'mt-16 mb-8 max-h-[calc(100dvh-6rem)]': placement === 'top',
+                'max-h-[calc(100dvh-2rem)]': placement !== 'top',
+              },
+              styles,
+            ]"
           >
             <div
               v-if="title"
-              class="flex items-center justify-between border-b border-dividerLight"
+              class="flex shrink-0 items-center justify-between border-b border-dividerLight"
               :class="{ 'p-4': !fullWidth }"
             >
-              <div class="flex items-center justify-start flex-1">
+              <div
+                class="flex min-w-0 flex-1 flex-wrap items-center justify-start"
+              >
                 <slot name="actions"></slot>
               </div>
-              <div class="flex items-center justify-center">
-                <h3 class="heading">
+              <div
+                class="flex min-w-0 flex-[2] items-center justify-center text-center break-words"
+              >
+                <h3 class="heading min-w-0 break-words">
                   {{ title }}
                 </h3>
               </div>
-              <div class="flex items-center justify-end flex-1">
+              <div class="flex flex-1 items-center justify-end shrink-0">
                 <AukButtonSecondary
                   v-if="dimissible"
                   v-tippy="{ theme: 'tooltip', delay: [500, 20] }"
@@ -59,14 +69,14 @@
               </div>
             </div>
             <div
-              class="flex max-h-[60vh] flex-col overflow-y-auto"
+              class="auk-smart-modal-body flex min-h-0 max-h-[60vh] flex-col overflow-y-auto"
               :class="{ 'p-4': !fullWidth && !fullWidthBody }"
             >
               <slot name="body"></slot>
             </div>
             <div
               v-if="hasFooterSlot"
-              class="flex items-center justify-between flex-1 border-t border-dividerLight bg-primaryContrast"
+              class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-dividerLight bg-primaryContrast"
               :class="{ 'p-4': !fullWidth }"
             >
               <slot name="footer"></slot>
@@ -135,7 +145,7 @@ withDefaults(
     closeText: null,
     role: "dialog",
     ariaModal: true,
-  },
+  }
 )
 
 const emit = defineEmits<{

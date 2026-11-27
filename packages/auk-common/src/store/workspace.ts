@@ -15,7 +15,12 @@ import {
   getAppDataDirectory,
   isDesktopPlatform,
   joinPath,
+  invokeDesktopCommand,
 } from "~/platform/capabilities"
+
+import { workspaceRuntime } from "~/services/workspace-storage/runtime"
+import { AsyncLockImpl } from "~/services/workspace-storage/async-lock"
+const registryLock = new AsyncLockImpl()
 
 // ==================== State ====================
 
@@ -46,7 +51,7 @@ const hasWorkspaces = computed(() => workspaces.value.length > 0)
  * Initialize the workspace store
  * Creates a default workspace if none exists
  */
-async function initializeWorkspaceStore(): Promise<void> {
+async function initializeWorkspaceStoreInternal(): Promise<void> {
   if (isInitialized.value) return
 
   isLoading.value = true
@@ -91,10 +96,18 @@ async function initializeWorkspaceStore(): Promise<void> {
   }
 }
 
+let initialization: Promise<void> | undefined
+function initializeWorkspaceStore(): Promise<void> {
+  if (isInitialized.value) return Promise.resolve()
+  return (initialization ??= initializeWorkspaceStoreInternal().finally(() => {
+    initialization = undefined
+  }))
+}
+
 /**
  * Create a new workspace
  */
-async function createWorkspace(
+async function createWorkspaceInternal(
   name: string,
   path: string,
   options?: {
@@ -103,7 +116,7 @@ async function createWorkspace(
   }
 ): Promise<Workspace> {
   // Check for existing workspace with same name and path
-  const normalizedPath = normalizePath(path)
+  const normalizedPath = await normalizePath(path)
   const existingWorkspace = workspaces.value.find(
     (w) => w.name === name && w.path === path
   )
@@ -112,9 +125,10 @@ async function createWorkspace(
     return existingWorkspace
   }
 
-  const pathTaken = workspaces.value.some(
-    (w) => normalizePath(w.path) === normalizedPath
+  const existingPaths = await Promise.all(
+    workspaces.value.map((w) => normalizePath(w.path))
   )
+  const pathTaken = existingPaths.includes(normalizedPath)
   if (pathTaken) {
     throw new Error("WORKSPACE_PATH_IN_USE")
   }
@@ -128,7 +142,7 @@ async function createWorkspace(
   workspaces.value = list.workspaces
 
   // Switch to the new workspace
-  await switchWorkspace(workspace.id)
+  await switchWorkspaceInternal(workspace.id)
 
   return workspace
 }
@@ -136,16 +150,22 @@ async function createWorkspace(
 /**
  * Switch to a different workspace
  */
-async function switchWorkspace(workspaceId: string): Promise<void> {
+async function switchWorkspaceInternal(workspaceId: string): Promise<void> {
   const workspace = workspaces.value.find((w) => w.id === workspaceId)
   if (!workspace) {
     throw new Error(`Workspace not found: ${workspaceId}`)
   }
 
+  if (currentWorkspaceId.value === workspaceId) return
   const storage = getWorkspaceStorageService()
-  await storage.setCurrentWorkspace(workspaceId)
-
-  currentWorkspaceId.value = workspaceId
+  await workspaceRuntime.switch(
+    currentWorkspace.value?.path,
+    workspace.path,
+    async () => {
+      await storage.setCurrentWorkspace(workspaceId)
+      currentWorkspaceId.value = workspaceId
+    }
+  )
 
   workspaceList$.next({
     version: 1,
@@ -157,7 +177,7 @@ async function switchWorkspace(workspaceId: string): Promise<void> {
 /**
  * Update a workspace
  */
-async function updateWorkspace(
+async function updateWorkspaceInternal(
   workspaceId: string,
   updates: Partial<Omit<Workspace, "id" | "version" | "createdAt">>
 ): Promise<void> {
@@ -166,6 +186,11 @@ async function updateWorkspace(
     throw new Error(`Workspace not found: ${workspaceId}`)
   }
 
+  if (updates.path && updates.path !== workspaces.value[index].path) {
+    throw new Error(
+      "WORKSPACE_PATH_IMMUTABLE: register a new workspace instead"
+    )
+  }
   const updatedWorkspace: Workspace = {
     ...workspaces.value[index],
     ...updates,
@@ -174,7 +199,6 @@ async function updateWorkspace(
 
   const newWorkspaces = [...workspaces.value]
   newWorkspaces[index] = updatedWorkspace
-  workspaces.value = newWorkspaces
 
   // Save to storage
   const storage = getWorkspaceStorageService()
@@ -184,6 +208,7 @@ async function updateWorkspace(
     workspaces: newWorkspaces,
   })
 
+  workspaces.value = newWorkspaces
   workspaceList$.next({
     version: 1,
     currentWorkspaceId: currentWorkspaceId.value,
@@ -194,13 +219,23 @@ async function updateWorkspace(
 /**
  * Delete a workspace
  */
-async function deleteWorkspace(workspaceId: string): Promise<void> {
+async function deleteWorkspaceInternal(workspaceId: string): Promise<void> {
   if (workspaces.value.length <= 1) {
     throw new Error("Cannot delete the last workspace")
   }
 
   const storage = getWorkspaceStorageService()
-  await storage.deleteWorkspace(workspaceId)
+  const target = workspaces.value.find((w) => w.id === workspaceId)
+  if (!target) throw new Error(`Workspace not found: ${workspaceId}`)
+  if (currentWorkspaceId.value === workspaceId) {
+    await switchWorkspaceInternal(
+      workspaces.value.find((w) => w.id !== workspaceId)!.id
+    )
+  }
+  await workspaceRuntime.run(target.path, async () => {
+    await workspaceRuntime.flush(target.path)
+    await storage.deleteWorkspace(workspaceId)
+  })
 
   // Update local state
   workspaces.value = workspaces.value.filter((w) => w.id !== workspaceId)
@@ -253,9 +288,28 @@ export function useWorkspaceStore() {
   }
 }
 
-function normalizePath(value: string) {
-  return value.trim().replace(/[\\/]+$/, "")
+async function normalizePath(value: string): Promise<string> {
+  if (isDesktopPlatform())
+    return invokeDesktopCommand<string>("canonical_workspace_path", {
+      path: value,
+    })
+  const parts: string[] = []
+  for (const part of value.trim().replace(/\\/g, "/").split("/")) {
+    if (!part || part === ".") continue
+    if (part === "..") parts.pop()
+    else parts.push(part)
+  }
+  return `${value.startsWith("/") ? "/" : ""}${parts.join("/")}`
 }
+
+const createWorkspace: typeof createWorkspaceInternal = (...args) =>
+  registryLock.withLock("registry", () => createWorkspaceInternal(...args))
+const switchWorkspace = (id: string) =>
+  registryLock.withLock("registry", () => switchWorkspaceInternal(id))
+const updateWorkspace: typeof updateWorkspaceInternal = (...args) =>
+  registryLock.withLock("registry", () => updateWorkspaceInternal(...args))
+const deleteWorkspace = (id: string) =>
+  registryLock.withLock("registry", () => deleteWorkspaceInternal(id))
 
 // Direct exports for non-Vue usage
 export {

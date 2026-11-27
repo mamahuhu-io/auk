@@ -5,6 +5,8 @@ import { AukCollection } from ".."
 import { v9_baseCollectionSchema } from "./9"
 
 export const CollectionVariable = z.object({
+  id: z.string().optional(),
+  secretRef: z.string().optional(),
   key: z.string(),
   initialValue: z.string(),
   currentValue: z.string(),

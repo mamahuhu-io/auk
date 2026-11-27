@@ -32,7 +32,6 @@
           class="flex flex-col focus:outline-none"
           tabindex="0"
           @keyup.r="renameAction?.$el.click()"
-          @keyup.s="shareRequestAction?.$el.click()"
           @keyup.d="duplicateAction?.$el.click()"
           @keyup.w="closeAction?.$el.click()"
           @keyup.x="closeOthersAction?.$el.click()"
@@ -64,19 +63,7 @@
               }
             "
           />
-          <AukSmartItem
-            v-if="!isResponseExample"
-            ref="shareRequestAction"
-            :icon="IconShare2"
-            :label="t('tab.share_tab_request')"
-            :shortcut="['S']"
-            @click="
-              () => {
-                emit('share-tab-request')
-                hide()
-              }
-            "
-          />
+
           <AukSmartItem
             v-if="isRemovable"
             ref="closeAction"
@@ -118,7 +105,6 @@ import IconXCircle from "~icons/lucide/x-circle"
 import IconXSquare from "~icons/lucide/x-square"
 import IconFileEdit from "~icons/lucide/file-edit"
 import IconCopy from "~icons/lucide/copy"
-import IconShare2 from "~icons/lucide/share-2"
 import { AukTab } from "~/services/tab"
 import {
   AukRequestDocument,
@@ -221,7 +207,6 @@ const emit = defineEmits<{
   (event: "close-tab"): void
   (event: "close-other-tabs"): void
   (event: "duplicate-tab"): void
-  (event: "share-tab-request"): void
 }>()
 
 const tippyActions = ref<TippyComponent | null>(null)
@@ -231,5 +216,4 @@ const renameAction = ref<HTMLButtonElement | null>(null)
 const closeAction = ref<HTMLButtonElement | null>(null)
 const closeOthersAction = ref<HTMLButtonElement | null>(null)
 const duplicateAction = ref<HTMLButtonElement | null>(null)
-const shareRequestAction = ref<HTMLButtonElement | null>(null)
 </script>

@@ -15,11 +15,15 @@
       />
     </template>
     <template #body>
+      <p v-if="destination" class="px-4 text-xs">
+        {{ t("usability.workspace_context", { name: destination }) }}
+      </p>
       <component :is="currentStep.component" v-bind="currentStep.props()" />
     </template>
   </AukSmartModal>
 </template>
 <script setup lang="ts">
+import { useWorkspaceStore } from "~/store/workspace"
 import IconArrowLeft from "~icons/lucide/arrow-left"
 
 import { useI18n } from "~/composables/i18n"
@@ -34,6 +38,7 @@ import ImportSummary from "~/components/importExport/ImportExportSteps/ImportSum
 
 const t = useI18n()
 
+const destination = useWorkspaceStore().currentWorkspace.value?.name
 const props = defineProps({
   importerModules: {
     // type: Array as PropType<ReturnType<typeof defineImporter>[]>,

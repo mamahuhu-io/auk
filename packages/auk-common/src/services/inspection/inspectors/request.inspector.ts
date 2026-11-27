@@ -69,7 +69,7 @@ export class RequestInspectorService extends Service implements Inspector {
         locations: { type: "url" },
         doc: {
           text: this.t("action.learn_more"),
-          link: "https://auk.mamahuhu.dev/documentation/features/inspections",
+          link: "https://auk.mamahuhu.io/docs/requests/authentication/",
         },
       }),
     },
@@ -85,7 +85,7 @@ export class RequestInspectorService extends Service implements Inspector {
         locations: { type: "url" },
         doc: {
           text: this.t("action.learn_more"),
-          link: "https://auk.mamahuhu.dev/documentation/features/inspections",
+          link: "https://auk.mamahuhu.io/docs/requests/authentication/",
         },
       }),
     },
@@ -110,7 +110,7 @@ export class RequestInspectorService extends Service implements Inspector {
         },
         doc: {
           text: this.t("action.learn_more"),
-          link: "https://auk.mamahuhu.dev/documentation/features/inspections",
+          link: "https://auk.mamahuhu.io/docs/requests/network/",
         },
       }),
     },
@@ -127,7 +127,7 @@ export class RequestInspectorService extends Service implements Inspector {
         locations: { type: "body-content-type-header" },
         doc: {
           text: this.t("action.learn_more"),
-          link: "https://auk.mamahuhu.dev/documentation/features/inspections",
+          link: "https://auk.mamahuhu.io/docs/requests/http/#parameters-headers-and-bodies",
         },
       }),
     },

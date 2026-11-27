@@ -1,21 +1,10 @@
 <template>
   <div
-    class="sticky top-0 z-10 flex flex-shrink-0 items-center justify-center overflow-auto overflow-x-auto whitespace-nowrap bg-primary p-4"
+    class="sticky top-0 z-10 flex flex-shrink-0 items-center justify-center min-w-0 overflow-auto whitespace-normal bg-primary p-4"
   >
-    <AppShortcutsPrompt v-if="response == null && !isEmbed" class="flex-1" />
+    <AppShortcutsPrompt v-if="response == null" class="flex-1" />
 
-    <div v-if="response == null && isEmbed">
-      <AukButtonSecondary
-        :label="`${t('app.documentation')}`"
-        to="https://auk.mamahuhu.dev/documentation/features/graphql-api-testing"
-        :icon="IconExternalLink"
-        blank
-        outline
-        reverse
-      />
-    </div>
-
-    <div v-else-if="response" class="flex flex-1 flex-col">
+    <div v-if="response" class="flex min-w-0 flex-1 flex-col">
       <div v-if="isLoading" class="flex flex-col items-center justify-center">
         <AukSmartSpinner class="my-4" />
         <span class="text-secondaryLight">{{ t("state.loading") }}</span>
@@ -41,7 +30,7 @@
       >
         <div
           :class="statusCategory.className"
-          class="inline-flex flex-1 space-x-4"
+          class="inline-flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1"
         >
           <span v-if="successResponse.document?.statusCode">
             <span class="text-secondary"> {{ t("response.status") }}: </span>
@@ -98,7 +87,6 @@ import { getStatusCodeReasonPhrase } from "~/helpers/utils/statusCodes"
 import { useService } from "dioc/vue"
 import { InspectionService } from "~/services/inspection"
 import { GQLTabService } from "~/services/tab/graphql"
-import IconExternalLink from "~icons/lucide/external-link"
 
 const t = useI18n()
 const colorMode = useColorMode()
@@ -106,7 +94,6 @@ const tabs = useService(GQLTabService)
 
 const props = defineProps<{
   response: GQLResponseEvent[] | null | undefined
-  isEmbed?: boolean
 }>()
 
 const isLoading = computed(() => {

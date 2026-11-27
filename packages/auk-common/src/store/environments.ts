@@ -1,3 +1,4 @@
+import { registerEnvironmentLookup } from "~/services/workspace-storage/variable-identity"
 import {
   Environment,
   GlobalEnvironment,
@@ -125,6 +126,11 @@ const dispatchers = defineDispatchers({
         ...environments,
         {
           ...cloneDeep(newEnvironment),
+          variables: newEnvironment.variables.map((v) => ({
+            ...v,
+            id: crypto.randomUUID(),
+            secretRef: undefined,
+          })),
           id: uniqueID(),
           name: `${newEnvironment.name} - Duplicate`,
         },
@@ -214,7 +220,13 @@ const dispatchers = defineDispatchers({
               ...env,
               variables: [
                 ...env.variables,
-                { key, initialValue, currentValue, secret },
+                {
+                  id: crypto.randomUUID(),
+                  key,
+                  initialValue,
+                  currentValue,
+                  secret,
+                },
               ],
             }
           : env
@@ -351,20 +363,6 @@ const dispatchers = defineDispatchers({
       globalEnvID: id,
     }
   },
-  // only used for environments.sync.ts to prevent double insertion of environments from storeSync and Subscriptions
-  removeDuplicateEntry({ environments }, { id }: { id: string }) {
-    const entries = environments.filter((e) => e.id === id)
-
-    const newEnvironments = [...environments]
-
-    if (entries.length === 2) {
-      const indexToRemove = environments.findIndex((e) => e.id === id)
-      newEnvironments.splice(indexToRemove, 1)
-    }
-    return {
-      environments: newEnvironments,
-    }
-  },
 })
 
 export const environmentsStore = new DispatchingStore(
@@ -401,7 +399,7 @@ export const currentEnvironment$: Observable<Environment | undefined> =
       } else if (selectedEnvironmentIndex.type === "WORKSPACE_ENV") {
         return environments[selectedEnvironmentIndex.index]
       }
-      return selectedEnvironmentIndex.environment
+      return undefined
     }),
     distinctUntilChanged()
   )
@@ -708,7 +706,7 @@ export function getCurrentEnvironment(): Environment {
       environmentsStore.value.selectedEnvironmentIndex.index
     ]
   }
-  return environmentsStore.value.selectedEnvironmentIndex.environment
+  return { v: 2, id: "", name: "No environment", variables: [] }
 }
 
 export function getSelectedEnvironmentIndex() {
@@ -922,15 +920,6 @@ export function setGlobalEnvID(id: string) {
   })
 }
 
-export function removeDuplicateEntry(id: string) {
-  environmentsStore.dispatch({
-    dispatcher: "removeDuplicateEntry",
-    payload: {
-      id,
-    },
-  })
-}
-
 type SelectedEnv =
   | { type: "NO_ENV_SELECTED" }
   | { type: "WORKSPACE_ENV"; index: number }
@@ -944,3 +933,5 @@ export function getEnvironment(selectedEnv: SelectedEnv) {
     variables: [],
   }
 }
+
+registerEnvironmentLookup(() => environmentsStore.value.environments)

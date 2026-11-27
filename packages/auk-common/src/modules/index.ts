@@ -15,7 +15,7 @@ export type AukModule = {
    * it (installing components, directives and plugins). Also useful for
    * early generic initializations. This function should be called first
    */
-  onVueAppInit?: (app: App) => void
+  onVueAppInit?: (app: App) => void | Promise<void>
 
   /**
    * Called when the router is done initializing.

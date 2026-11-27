@@ -1,4 +1,4 @@
-import { defineConfig, Plugin } from "vite"
+import { defineConfig } from "vite"
 import Vue from "@vitejs/plugin-vue"
 import VueI18n from "@intlify/unplugin-vue-i18n/vite"
 import Components from "unplugin-vue-components/vite"
@@ -16,32 +16,6 @@ import { createRequire } from "node:module"
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST
 const require = createRequire(import.meta.url)
-
-/**
- * Mock PWA plugin for desktop - PWA is not needed in Tauri
- */
-function mockPWA(): Plugin {
-  const virtualModuleId = "virtual:pwa-register"
-  const resolvedVirtualModuleId = "\0" + virtualModuleId
-
-  return {
-    name: "mock-pwa",
-    resolveId(id) {
-      if (id === virtualModuleId) {
-        return resolvedVirtualModuleId
-      }
-    },
-    load(id) {
-      if (id === resolvedVirtualModuleId) {
-        return `
-          export function registerSW(options = {}) {
-            return (reloadPage) => Promise.resolve();
-          }
-        `
-      }
-    },
-  }
-}
 
 export default defineConfig(async () => ({
   // TODO: Migrate @auk/data to full ESM
@@ -114,7 +88,7 @@ export default defineConfig(async () => ({
     dedupe: ["vue"],
   },
   plugins: [
-    mockPWA(),
+
     Inspect(),
     Vue(),
     Pages({

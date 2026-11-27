@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Search from './Search.astro';
+import { navigation, forLanguage } from '../lib/documents.mjs';
+import { localized } from '../lib/routes.mjs';
+const { doc } = Astro.props;
+const { lang, page, title, description, slug } = doc;
+const en = lang === 'en';
+const href = (path) => localized(path, lang);
+const Content = page.Content;
+const headings = page.getHeadings().filter(heading => heading.depth === 2 || heading.depth === 3);
+const alternate = localized('/docs/' + slug, en ? 'zh' : 'en');
+const ordered = forLanguage(lang);
+const position = ordered.findIndex(item => item.slug === slug);
+const previous = ordered[position - 1];
+const next = ordered[position + 1];
+---
+<Layout title={title} description={description} active="docs" alternate={alternate}><main id="main" class="docs-shell wrap"><aside class="docs-sidebar"><Search en={en} /><details class="docs-nav" open><summary>{en ? 'Guide navigation' : '文档导航'}</summary><nav aria-label={en ? 'Documentation navigation' : '文档目录'}>{navigation(lang).map(group => <section><h2>{group.title}</h2>{group.docs.map(item => <a href={item.href} aria-current={item.slug === slug ? 'page' : undefined}>{item.title}</a>)}</section>)}</nav></details></aside><article class="document"><div class="breadcrumb"><a href={href('/docs/')}>{en ? 'Documentation' : '使用文档'}</a><span>/</span><span>{title}</span></div><div class="document-heading"><div class="eyebrow">{en ? 'AUK / FIELD GUIDE' : 'AUK / 使用指南'}</div><h1>{title}</h1><p>{description}</p></div><div class="prose"><Content /></div>{<nav class="article-pagination" aria-label={en ? 'Adjacent guides' : '相邻指南'}>{previous ? <a href={previous.href}><small>← {en ? 'Previous' : '上一篇'}</small><strong>{previous.title}</strong></a> : <span></span>}{next && <a href={next.href}><small>{en ? 'Next' : '下一篇'} →</small><strong>{next.title}</strong></a>}</nav>}</article><aside class="article-toc"><div>{en ? 'On this page' : '本页内容'}</div><nav aria-label={en ? 'On this page' : '文章目录'}>{headings.map(heading => <a href={`#${heading.slug}`} class:list={{ subheading: heading.depth === 3 }}>{heading.text}</a>)}</nav></aside></main></Layout>
+
+<script>
+  const mobile = matchMedia('(max-width: 760px)');
+  const navigation = document.querySelector<HTMLDetailsElement>('.docs-nav');
+  if (navigation) navigation.open = !mobile.matches;
+  mobile.addEventListener('change', event => { if (navigation) navigation.open = !event.matches; });
+</script>

@@ -12,7 +12,6 @@
     "clear_cache": "Cache leeren",
     "clear_history": "Alle Verlaufsdaten löschen",
     "close": "Schließen",
-    "confirm": "Bestätigen",
     "connect": "Verbinden",
     "connecting": "Verbinde",
     "copy": "Kopieren",
@@ -43,7 +42,6 @@
     "paste": "Einfügen",
     "prettify": "Verschönern",
     "properties": "Eigenschaften",
-    "register": "Registrieren",
     "remove": "Entfernen",
     "remove_instance": "Instanz entfernen",
     "rename": "Umbenennen",
@@ -67,7 +65,6 @@
     "turn_off": "Ausschalten",
     "turn_on": "Einschalten",
     "undo": "Rückgängig machen",
-    "verify": "Überprüfen",
     "yes": "Ja",
     "enable": "Aktivieren",
     "disable": "Deaktivieren",
@@ -80,9 +77,6 @@
     "WORKSPACE_CREATE": "Arbeitsbereich {title} erstellt",
     "WORKSPACE_RENAME": "Arbeitsbereich von {old_name} zu {new_name} umbenannt",
     "WORKSPACE_USER_ADD": "{user} wurde zum Arbeitsbereich als {role} hinzugefügt",
-    "WORKSPACE_USER_INVITE": "{user} wurde von {inviteeEmail} als {role} eingeladen",
-    "WORKSPACE_USER_INVITE_REVOKE": "Einladung von {inviteeEmail} als {inviteeRole} wurde zurückgezogen",
-    "WORKSPACE_USER_INVITE_ACCEPT": "{inviteeEmail} hat die Einladung als {inviteeRole} angenommen",
     "WORKSPACE_USER_REMOVE": "{user} wurde vom Arbeitsbereich entfernt",
     "WORKSPACE_USER_ROLE_UPDATE": "{user}s Rolle wurde von {old_role} zu {new_role} aktualisiert",
     "COLLECTION_CREATE": "Sammlung {title} erstellt",
@@ -99,43 +93,14 @@
     "star": "Stern hinzufügen"
   },
   "agent": {
-    "registration_instruction": "Bitte registrieren Sie Auk Agent mit Ihrem Webclient, um fortzufahren.",
-    "enter_otp_instruction": "Bitte geben Sie den Verifizierungscode ein, der vom Auk Agent generiert wurde, und schließen Sie die Registrierung ab.",
-    "otp_label": "Verifizierungscode",
-    "processing": "Verarbeite die Anfrage...",
-    "not_running": "Der Auk Agent läuft nicht. Bitte starten Sie den Agenten und klicken Sie auf 'Wiederholen'.",
-    "not_running_title": "Agent nicht erkannt",
-    "registration_title": "Agent registrierung",
-    "verify_ssl_certs": "SSL-Zertifikate überprüfen",
-    "client_certs": "Client-Zertifikate",
-    "use_http_proxy": "HTTP-Proxy verwenden",
-    "proxy_capabilities": "Auk Agent unterstützt HTTP/HTTPS/SOCKS-Proxys sowie NTLM und Basic Auth für Proxys. Geben Sie den Benutzernamen und das Passwort für die Proxy-Authentifizierung in der URL an.",
-    "add_cert_file": "Zertifikatdatei hinzufügen",
-    "add_client_cert": "Client-Zertifikat hinzufügen",
-    "add_key_file": "Schlüssel Datei hinzufügen",
-    "domain": "Domain",
-    "cert": "Zertifikat",
-    "key": "Schlüssel",
-    "pfx_or_pkcs": "PFX/PKCS12",
-    "pfx_or_pkcs_file": "PFX/PKCS12-Datei",
-    "add_pfx_or_pkcs_file": "PFX/PKCS12-Datei hinzufügen"
+    "key": "Schlüssel"
   },
   "app": {
-    "additional_links": {
-      "macOS": "macOS",
-      "windows": "Windows",
-      "linux": "Linux",
-      "web_app": "Web App",
-      "cli": "CLI"
-    },
     "chat_with_us": "Chatte mit uns",
     "contact_us": "Kontaktiere uns",
     "cookies": "Cookies",
     "copy": "Kopieren",
     "copy_interface_type": "Schnittstellentyp kopieren",
-    "copy_user_id": "Kopiere Nutzer-Authentisierungstoken",
-    "developer_option": "Entwickleroptionen",
-    "developer_option_description": "Entwicklungswerkzeuge, die helfen Auk weiter zu entwickeln und zu warten.",
     "discord": "Discord",
     "documentation": "Dokumentation",
     "github": "GitHub",
@@ -147,8 +112,6 @@
     "join_discord_community": "Tritt unserer Discord-Community bei",
     "keyboard_shortcuts": "Tastaturkürzel",
     "name": "Auk",
-    "new_version_found": "Neue Version gefunden. Zum Aktualisieren Seite neu laden.",
-    "open_in_auk": "Open in Auk",
     "options": "Options",
     "proxy_privacy_policy": "Proxy-Datenschutzrichtlinie",
     "reload": "Neu laden",
@@ -175,28 +138,6 @@
     "open_navigation": "Navigation öffnen",
     "read_documentation": "Dokumentation öffnen",
     "default": "standard: {value}"
-  },
-  "auth": {
-    "account_deactivated": "Dein Konto wurde deaktiviert. Bitte kontaktiere einen Admin, um es wieder zu aktivieren.",
-    "account_exists": "Konto existiert mit unterschiedlichen Zugangsdaten - Melde Dich an, um beide Konten zu verknüpfen",
-    "all_sign_in_options": "Alle Anmeldeoptionen",
-    "continue_with_auth_provider": "Fortfahren mit {provider}",
-    "continue_with_email": "Mit E-Mail anmelden",
-    "continue_with_github": "Mit GitHub anmelden",
-    "continue_with_github_enterprise": "Fortfahren mit GitHub Enterprise",
-    "continue_with_google": "Mit Google anmelden",
-    "continue_with_microsoft": "Mit Microsoft anmelden",
-    "email": "E-Mail-Adresse",
-    "logged_out": "Abgemeldet",
-    "login": "Anmelden",
-    "login_success": "Erfolgreich eingeloggt",
-    "login_to_auk": "Anmelden bei Auk",
-    "logout": "Ausloggen",
-    "re_enter_email": "E-Mail erneut eingeben",
-    "send_magic_link": "Magischen Link schicken",
-    "sync": "Synchronisieren",
-    "we_sent_magic_link": "Wir haben dir einen magischen Link geschickt!",
-    "we_sent_magic_link_description": "Überprüfe Deinen Posteingang - wir haben eine E-Mail an {email} gesendet. Es enthält einen magischen Link, der Dich einloggt."
   },
   "authorization": {
     "generate_token": "Token generieren",
@@ -287,7 +228,6 @@
   "confirm": {
     "close_unsaved_tab": "Bist du sicher, dass du dieses Tab schließen möchtest?",
     "close_unsaved_tabs": "Bist du sicher, dass du alle Tabs schließen möchtest? {count} nicht gespeicherte Tabs gehen verloren.",
-    "logout": "Möchtest Du Dich wirklich abmelden?",
     "remove_collection": "Möchtest Du diese Sammlung wirklich endgültig löschen?",
     "remove_environment": "Möchtest Du diese Umgebung wirklich dauerhaft löschen?",
     "remove_folder": "Möchtest Du diesen Ordner wirklich dauerhaft löschen?",
@@ -295,10 +235,8 @@
     "remove_request": "Möchtest Du diese Anfrage wirklich dauerhaft löschen?",
     "remove_response": "Möchtest Du diese Antwort wirklich dauerhaft löschen?",
     "remove_shared_request": "Möchtest Du diese geteilte Anfrage wirklich dauerhaft löschen?",
-    "remove_telemetry": "Möchtest Du die Telemetrie wirklich deaktivieren?",
     "request_change": "Möchtest Du diese Anfrage verwerfen? Ungespeicherte Änderungen gehen verloren.",
     "save_unsaved_tab": "Möchtest du die Änderungen aus diesem Tab speichern?",
-    "sync": "Möchtest Du diesen Arbeitsbereich wirklich synchronisieren?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -349,17 +287,13 @@
     "folder": "Der Ordner ist leer",
     "headers": "Diese Anfrage hat keinen Header",
     "history": "Verlauf ist leer",
-    "invites": "Einladungsliste ist leer",
     "members": "Team ist leer",
     "parameters": "Diese Anfrage hat keine Parameter",
-    "pending_invites": "Es gibt keine ausstehenden Einladungen für dieses Team",
-    "profile": "Einloggen um das Profil anzusehen",
     "protocols": "Protokolle sind leer",
     "request_variables": "Diese Anfrage hat keine Anfragevariablen",
     "schema": "Verbinden mit einem GraphQL-Endpunkt",
     "secret_environments": "Geheimnisse werden nicht mit dem Auk Server synchronisiert",
     "shared_requests": "Keine geteilten Abfragen",
-    "shared_requests_logout": "Melde dich an, um geteilte Anfragen zu sehen oder eine neue zu erstellen",
     "subscription": "Keine Abonnements",
     "tests": "Es gibt keine Tests für diese Anfrage",
     "access_tokens": "Zugriffs-Token sind leer",
@@ -411,8 +345,6 @@
     "check_how_to_add_origin": "Erfahre, wie du eine Quelle hinzufügen kannst",
     "curl_invalid_format": "cURL ist nicht richtig formatiert",
     "danger_zone": "Gefahrenbereich",
-    "delete_account": "Dein Konto ist derzeit Besitzer dieser Teams:",
-    "delete_account_description": "Du musst dich entweder selbst entfernen, den Besitz übertragen oder diese Teams löschen, bevor du dein Konto löschen kannst.",
     "empty_email_address": "E-Mail-Adresse darf nicht leer sein.",
     "empty_profile_name": "Profilname darf nicht leer sein",
     "empty_req_name": "Leerer Anfragename",
@@ -432,7 +364,6 @@
     "no_environments_to_export": "Keine Umgebungen zum Exportieren. Bitte erstelle eine Umgebung, um loszulegen.",
     "no_results_found": "Keine Ergebnisse gefunden",
     "page_not_found": "Diese Seite konnte nicht gefunden werden",
-    "please_install_extension": "Bitte installiere die Browser-Erweiterung, um Quellen hinzuzufügen.",
     "proxy_error": "Proxy fehler",
     "same_email_address": "Die aktualisierte E-Mail-Adresse muss mit der aktuellen E-Mail-Adresse übereinstimmen.",
     "same_profile_name": "Der aktualisierte Profilname ist identisch mit dem aktuellen Profilnamen",
@@ -446,11 +377,7 @@
   },
   "export": {
     "as_json": "Als JSON exportieren",
-    "create_secret_gist": "Geheimes Gist erstellen",
-    "create_secret_gist_tooltip_text": "Als geheimes Gist exportieren",
     "failed": "Beim Exportieren ist etwas schiefgegangen",
-    "secret_gist_success": "Erfolgreich als geheimes Gist exportiert",
-    "require_github": "Melden Sie sich mit GitHub an, um ein geheimes Gist zu erstellen",
     "title": "Exportieren",
     "success": "Erfolgreich exportiert"
   },
@@ -494,7 +421,6 @@
   },
   "header": {
     "install_pwa": "App installieren",
-    "login": "Anmeldung",
     "save_workspace": "Arbeitsbereich speichern"
   },
   "helpers": {
@@ -577,12 +503,7 @@
       "network_error": "Bitte überprüfe deine Netzwerkverbindung."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Erweiterung nicht installiert.",
-      "extension_unknown_origin": "Stelle sicher, dass du die Quelle für den API-Endpunkt zur Liste in der Auk Browsererweiterungen hinzugefügt hast.",
-      "extention_enable_action": "Browsererweiterung aktivieren",
-      "extention_not_enabled": "Browsererweiterungen nicht aktiviert."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Sammlungen ein- oder ausklappen",
@@ -599,8 +520,7 @@
     "edit_request": "Anfrage bearbeiten",
     "edit_response": "Antwort bearbeiten",
     "import_export": "Importieren / Exportieren",
-    "response_name": "Antwort Name",
-    "share_request": "Anfrage teilen"
+    "response_name": "Antwort Name"
   },
   "mqtt": {
     "already_subscribed": "Du hast dieses Topic bereits abonniert.",
@@ -645,21 +565,6 @@
     "learn": "Mehr erfahren",
     "script": "Pre-Request-Skript",
     "snippets": "Ausschnitte"
-  },
-  "profile": {
-    "app_settings": "App-Einstellungen",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Editoren können neue Anfragen hinzufügen, bearbeiten und löschen.",
-    "email_verification_mail": "Eine Bestätigungsmail wurde an Deine primäre E-Mail-Adresse versendet. Bitte klicke auf den darin stehenden Link um Deine E-Mail-Adresse zu bestätigen.",
-    "no_permission": "Du hast nicht die erforderlichen Berechtigungen für diese Aktion.",
-    "owner": "Eigentümer",
-    "owner_description": "Eigentümer können Abfragen, Sammlungen und Teammitglieder hinzufügen, bearbeiten und löschen.",
-    "roles": "Rollen",
-    "roles_description": "Rollen werden verwendet um Zugriff auf geteilte Sammlungen zu kontrollieren.",
-    "updated": "Profil aktualisiert",
-    "viewer": "Gast",
-    "viewer_description": "Gäste können Anfragen sehen und ausführen."
   },
   "remove": {
     "star": "Stern entfernen"
@@ -710,7 +615,6 @@
     "saved": "Anfrage gespeichert",
     "share": "Teilen",
     "share_description": "Teile Auk mit Deinen Freunden",
-    "share_request": "Anfrage teilen",
     "stop": "Stop",
     "title": "Anfrage",
     "type": "Anfragetyp",
@@ -749,9 +653,6 @@
   },
   "settings": {
     "accent_color": "Akzentfarbe",
-    "account": "Konto",
-    "account_deleted": "Dein Konto wurde gelöscht",
-    "account_description": "Passe Deine Kontoeinstellungen an.",
     "account_email_description": "Deine primäre E-Mail-Adresse.",
     "account_name_description": "Dies ist Dein Anzeigename.",
     "additional": "Weitere Einstellungen",
@@ -759,15 +660,10 @@
     "black_mode": "Schwarz",
     "choose_language": "Sprache wählen",
     "dark_mode": "Dunkel",
-    "delete_account": "Konto löschen",
-    "delete_account_description": "Wenn du dein Konto löschst, werden alle Daten dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
     "expand_navigation": "Menüpunkte vergrößern",
     "experiments": "Experimente",
     "experiments_notice": "Dies ist eine Sammlung von Experimenten, an denen wir aktuell arbeiten und die sich als nützlich erweisen könnten, Spaß machen, beides oder keines von beiden. Sie sind nicht endgültig und möglicherweise nicht stabil. Wenn also etwas übermäßig Seltsames passiert, gerate nicht in Panik. Schalte das verdammte Ding einfach aus. Scherz beiseite,",
     "extension_ver_not_reported": "Nicht gemeldet",
-    "extension_version": "Erweiterungsversion",
-    "extensions": "Erweiterungen",
-    "extensions_use_toggle": "Verwende die Browsererweiterung, um Anfragen zu senden (falls vorhanden)",
     "follow": "Folge uns",
     "interceptor": "Interceptor",
     "interceptor_description": "Middleware zwischen Anwendung und APIs.",
@@ -786,15 +682,11 @@
     "short_codes": "Kurzcodes",
     "short_codes_description": "Kurzcodes, die von dir erstellt wurden",
     "sidebar_on_left": "Seitenleiste links",
-    "ai_experiments": "KI-Experimente",
     "sync": "Synchronisieren",
     "sync_collections": "Sammlungen",
-    "sync_description": "Diese Einstellungen werden mit der Cloud synchronisiert.",
     "sync_environments": "Umgebungen",
     "sync_history": "Verlauf",
     "system_mode": "System",
-    "telemetry": "Telemetrie",
-    "telemetry_helps_us": "Telemetrie hilft uns, unseren Betrieb zu personalisieren und Ihnen das beste Erlebnis zu bieten.",
     "theme": "Thema",
     "theme_description": "Passe Dein Anwendungsdesign an.",
     "use_experimental_url_bar": "Experimentelle URL-Leiste mit Hervorhebung der Umgebung verwenden",
@@ -870,7 +762,6 @@
       "save_request": "Save Request",
       "save_to_collections": "In Sammlungen speichern",
       "send_request": "Anfrage senden",
-      "share_request": "Anfrage teilen",
       "show_code": "Code-Schnipsel generieren",
       "title": "Anfrage"
     },
@@ -974,7 +865,6 @@
     "workspace": {
       "delete": "Aktuelles Team löschen",
       "edit": "Aktuelles Team bearbeiten",
-      "invite": "Leute zum Team einladen",
       "new": "Neues Team erstellen",
       "switch_to_personal": "Zum eigenen Arbeitsbereich wechseln",
       "title": "Teams"
@@ -983,8 +873,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -1067,7 +956,6 @@
     "shared_requests": "Geteilte Anfragen",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Tests",
@@ -1198,31 +1086,7 @@
     "personal_workspace_access_limitation": "Persönliche Zugangstoken können nicht auf deinen persönlichen Arbeitsbereich zugreifen."
   },
   "site_protection": {
-    "login_to_continue": "Einloggen, um fortzufahren",
-    "login_to_continue_description": "Du musst eingeloggt sein, um auf diese Auk Enterprise-Instanz zuzugreifen.",
     "error_fetching_site_protection_status": "Beim Abrufen des Status der Seiten­schutz­maßnahmen ist ein Fehler aufgetreten."
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Persönliche Zugangstoken",
-    "section_description": "Persönliche Zugangstoken helfen dir derzeit, das CLI mit deinem Auk-Konto zu verbinden",
-    "last_used_on": "Zuletzt verwendet am",
-    "expires_on": "Läuft ab am",
-    "no_expiration": "Kein Ablaufdatum",
-    "expired": "Abgelaufen",
-    "copy_token_warning": "Stelle sicher, dass du dein persönliches Zugangs-Token jetzt kopierst. Du wirst es nicht mehr sehen können!",
-    "token_purpose": "Wofür ist dieses Token?",
-    "expiration_label": "Ablaufdatum",
-    "scope_label": "Geltungsbereich",
-    "workspace_read_only_access": "Lesezugriff auf Arbeitsbereichsdaten.",
-    "personal_workspace_access_limitation": "Persönliche Zugangstoken können nicht auf deinen persönlichen Arbeitsbereich zugreifen.",
-    "generate_token": "Token generieren",
-    "invalid_label": "Bitte gib eine Bezeichnung für das Token an",
-    "no_expiration_verbose": "Dieses Token wird nie ablaufen!",
-    "token_expires_on": "Dieses Token verfällt am",
-    "generate_new_token": "Neues Token generieren",
-    "generate_modal_title": "Neues persönliches Zugangstoken",
-    "deletion_success": "Das persönliche Zugriffstoken {label} wurde gelöscht"
   },
   "collection_runner": {
     "collection_id": "Sammlungs-ID",
@@ -1232,24 +1096,9 @@
     "include_active_environment": "Aktive Umgebung einbeziehen:",
     "cli": "CLI",
     "ui": "Runner (kommt bald)",
-    "cli_command_generation_description_cloud": "Kopiere den folgenden Befehl und führe ihn im CLI aus. Bitte gib ein persönliches Zugriffstoken an.",
     "cli_command_generation_description_sh": "Kopiere den folgenden Befehl und führe ihn im CLI aus. Bitte gib ein persönliches Zugriffstoken an und überprüfe die generierte SH-Instanz-Server-URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Kopiere den folgenden Befehl und führe ihn im CLI aus. Bitte gib ein persönliches Zugriffstoken und die SH-Instanz-Server-URL an.",
     "run_collection": "Sammlung ausführen"
-  },
-  "ai_experiments": {
-    "generate_request_name": "Anfragenname mit KI generieren",
-    "generate_or_modify_request_body": "Anfragebody generieren oder ändern",
-    "modify_with_ai": "Mit KI ändern",
-    "generate": "Generieren",
-    "generate_or_modify_request_body_input_placeholder": "Geben Sie Ihren Prompt ein, um den Anfragebody zu ändern",
-    "accept_change": "Änderung akzeptieren",
-    "feedback_success": "Feedback erfolgreich eingereicht",
-    "feedback_failure": "Feedback konnte nicht eingereicht werden",
-    "feedback_thank_you": "Vielen Dank für Ihr Feedback!",
-    "feedback_cta_text_long": "Bewerten Sie die Generierung, hilft uns, uns zu verbessern",
-    "feedback_cta_request_name": "Hat Ihnen der generierte Name gefallen?",
-    "modify_request_body_error": "Fehler beim Ändern des Anfragebodys"
   },
   "onboarding": {
     "welcome": "Willkommen",

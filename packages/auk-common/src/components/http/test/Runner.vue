@@ -113,19 +113,17 @@
 </template>
 
 <script setup lang="ts">
+import { getService } from "~/modules/dioc"
+import { WorkspaceExecutionService } from "~/services/workspace-execution.service"
 import { useI18n } from "@composables/i18n"
 import { AukCollection } from "@auk/data"
-import { SmartTreeAdapter } from "@auk/ui"
 import { useVModel } from "@vueuse/core"
 import { useService } from "dioc/vue"
 import { computed, nextTick, onMounted, ref } from "vue"
 import { useColorMode } from "~/composables/theming"
 import { useToast } from "~/composables/toast"
 import { AukTestRunnerDocument } from "~/helpers/rest/document"
-import {
-  CollectionNode,
-  TestRunnerCollectionsAdapter,
-} from "~/helpers/runner/adapter"
+import { TestRunnerCollectionsAdapter } from "~/helpers/runner/adapter"
 import {
   getRESTCollectionByRefId,
   getRESTCollectionInheritedProps,
@@ -224,17 +222,22 @@ const runTests = async () => {
     collectionType
   )
 
-  const { auth, headers, variables } = collectionInheritedProps ?? {
+  const { auth, headers } = collectionInheritedProps ?? {
     auth: { authActive: true, authType: "none" },
     headers: [],
     variables: [],
   }
 
-  const resolvedCollection: AukCollection = {
-    ...collection.value,
-    auth,
-    headers,
-    variables,
+  let resolvedCollection: AukCollection
+  try {
+    const resolved = getService(
+      WorkspaceExecutionService
+    ).resolveCollectionSelection(collections, collectionID)
+    if (!resolved) throw new Error("WORKSPACE_COLLECTION_NOT_FOUND")
+    resolvedCollection = { ...resolved, auth, headers }
+  } catch (error) {
+    toast.error(String(error))
+    return
   }
 
   testRunnerStopRef.value = false // when testRunnerStopRef is false, the test runner will start running
@@ -317,8 +320,10 @@ const result = computed(() => {
 
 const showTestsType = ref<"all" | "passed" | "failed">("all")
 
-const collectionAdapter: SmartTreeAdapter<CollectionNode> =
-  new TestRunnerCollectionsAdapter(result, showTestsType)
+const collectionAdapter = new TestRunnerCollectionsAdapter(
+  result,
+  showTestsType
+)
 
 /**
  * refetches the collection tree from the backend

@@ -1,3 +1,5 @@
+import { currentVariable } from "./workspace-storage/variable-identity"
+import { localEnvironmentKey } from "./workspace-storage/local-environment-key"
 import { Service } from "dioc"
 import { reactive, computed, watch, nextTick } from "vue"
 
@@ -11,6 +13,7 @@ export type SecretVariable = {
   key: string
   value: string
   varIndex: number
+  variableId?: string
   initialValue?: string
 }
 
@@ -41,7 +44,19 @@ export class SecretEnvironmentService extends Service {
    * @param secretVars List of secret variables
    */
   public addSecretEnvironment(id: string, secretVars: SecretVariable[]) {
-    this.secretEnvironments.set(id, secretVars)
+    secretVars = secretVars.map((value) => {
+      const variable = currentVariable(id, value.varIndex)
+      return {
+        ...value,
+        variableId:
+          value.variableId ??
+          (variable?.key === value.key ? variable.id : undefined),
+      }
+    })
+    this.secretEnvironments.set(
+      localEnvironmentKey(this.secretEnvironments, id),
+      secretVars
+    )
   }
 
   /**
@@ -49,7 +64,9 @@ export class SecretEnvironmentService extends Service {
    * @param id ID of the environment
    */
   public getSecretEnvironment(id: string) {
-    return this.secretEnvironments.get(id)
+    return this.secretEnvironments.get(
+      localEnvironmentKey(this.secretEnvironments, id)
+    )
   }
 
   /**
@@ -57,9 +74,21 @@ export class SecretEnvironmentService extends Service {
    * @param id ID of the environment
    * @param varIndex Index of the variable in the environment
    */
-  public getSecretEnvironmentVariable(id: string, varIndex: number) {
+  public getSecretEnvironmentVariable(
+    id: string,
+    varIndex: number,
+    variableId?: string
+  ) {
     const secretVars = this.getSecretEnvironment(id)
-    return secretVars?.find((secretVar) => secretVar.varIndex === varIndex)
+    const variable = variableId
+      ? { id: variableId, key: "" }
+      : currentVariable(id, varIndex)
+    return secretVars?.find((value) =>
+      variable?.id
+        ? value.variableId === variable.id
+        : value.varIndex === varIndex &&
+          (!variable || value.key === variable.key)
+    )
   }
 
   /**
@@ -87,7 +116,7 @@ export class SecretEnvironmentService extends Service {
       this.secretEnvironments.clear()
 
       Object.entries(secretEnvironments).forEach(([id, secretVars]) => {
-        this.addSecretEnvironment(id, secretVars)
+        this.secretEnvironments.set(id, secretVars)
       })
     }
   }
@@ -97,7 +126,9 @@ export class SecretEnvironmentService extends Service {
    * @param id ID of the environment
    */
   public deleteSecretEnvironment(id: string) {
-    this.secretEnvironments.delete(id)
+    this.secretEnvironments.delete(
+      localEnvironmentKey(this.secretEnvironments, id)
+    )
   }
 
   /**
@@ -110,7 +141,10 @@ export class SecretEnvironmentService extends Service {
     const newSecretVars = secretVars?.filter(
       (secretVar) => secretVar.varIndex !== varIndex
     )
-    this.secretEnvironments.set(id, newSecretVars || [])
+    this.secretEnvironments.set(
+      localEnvironmentKey(this.secretEnvironments, id),
+      newSecretVars || []
+    )
   }
 
   /**
@@ -121,8 +155,13 @@ export class SecretEnvironmentService extends Service {
    */
   public updateSecretEnvironmentID(oldID: string, newID: string) {
     const secretVars = this.getSecretEnvironment(oldID)
-    this.secretEnvironments.set(newID, secretVars || [])
-    this.secretEnvironments.delete(oldID)
+    this.secretEnvironments.set(
+      localEnvironmentKey(this.secretEnvironments, newID),
+      secretVars || []
+    )
+    this.secretEnvironments.delete(
+      localEnvironmentKey(this.secretEnvironments, oldID)
+    )
   }
 
   /**
@@ -133,9 +172,11 @@ export class SecretEnvironmentService extends Service {
    */
   public hasSecretValue(id: string, key: string) {
     return (
-      this.secretEnvironments.has(id) &&
+      this.secretEnvironments.has(
+        localEnvironmentKey(this.secretEnvironments, id)
+      ) &&
       this.secretEnvironments
-        .get(id)!
+        .get(localEnvironmentKey(this.secretEnvironments, id))!
         .some((secretVar) => secretVar.key === key && secretVar.value !== "")
     )
   }
@@ -148,9 +189,11 @@ export class SecretEnvironmentService extends Service {
    */
   public hasSecretInitialValue(id: string, key: string) {
     return (
-      this.secretEnvironments.has(id) &&
+      this.secretEnvironments.has(
+        localEnvironmentKey(this.secretEnvironments, id)
+      ) &&
       this.secretEnvironments
-        .get(id)!
+        .get(localEnvironmentKey(this.secretEnvironments, id))!
         .some((secretVar) => secretVar.key === key && secretVar.initialValue)
     )
   }
@@ -179,7 +222,9 @@ export class SecretEnvironmentService extends Service {
             const filteredVars = secretVars.filter((v) => v.key !== "")
 
             if (filteredVars.length === 0) {
-              this.secretEnvironments.delete(id)
+              this.secretEnvironments.delete(
+                localEnvironmentKey(this.secretEnvironments, id)
+              )
             }
           })
         })

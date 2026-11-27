@@ -1,14 +1,16 @@
 <template>
   <button
-    class="relative flex flex-1 cursor-text items-center justify-between self-stretch rounded bg-primaryDark px-2 text-secondaryLight transition hover:border-dividerDark hover:bg-primaryLight hover:text-secondary focus-visible:border-dividerDark focus-visible:bg-primaryLight focus-visible:text-secondary overflow-hidden"
+    :aria-label="t('app.search')"
+    :title="t('app.search')"
+    class="relative flex min-w-0 w-full max-w-sm flex-1 cursor-text items-center justify-between self-stretch rounded bg-primaryDark px-2 text-secondaryLight transition hover:border-dividerDark hover:bg-primaryLight hover:text-secondary focus-visible:border-dividerDark focus-visible:bg-primaryLight focus-visible:text-secondary overflow-hidden"
     @click="invokeAction('modals.search.toggle', undefined, 'mouseclick')"
   >
-    <span class="inline-flex flex-1 items-center">
-      <icon-lucide-search class="svg-icons mr-2" />
+    <span class="inline-flex min-w-0 flex-1 items-center">
+      <icon-lucide-search class="svg-icons shrink-0 lg:mr-2" />
 
-      {{ t("app.search") }}
+      <span class="hidden truncate lg:inline">{{ t("app.search") }}</span>
     </span>
-    <span class="flex space-x-1">
+    <span class="hidden shrink-0 space-x-1 xl:flex">
       <kbd class="shortcut-key">{{ getPlatformSpecialKey() }}</kbd>
       <kbd class="shortcut-key">K</kbd>
     </span>

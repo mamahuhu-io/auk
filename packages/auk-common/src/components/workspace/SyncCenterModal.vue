@@ -10,7 +10,7 @@
       <div class="flex flex-col gap-4">
         <!-- Status Card -->
         <div
-          class="flex items-center justify-between gap-3 p-4 rounded-lg border"
+          class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-lg border"
           :class="statusCardClass"
         >
           <div class="flex items-center gap-3 min-w-0">
@@ -45,8 +45,42 @@
           {{ t("workspace.sync_center_authoritative_hint") }}
         </p>
 
+        <p
+          v-if="lastSyncResult?.dataApplied"
+          class="text-xs text-secondaryLight break-all"
+        >
+          {{ t("workspace.sync_applied_commit") }}:
+          {{ lastSyncResult.appliedCommit || "—" }}
+          <span v-if="lastSyncResult.pendingPush">
+            · {{ t("workspace.sync_pending_push") }}</span
+          >
+        </p>
+        <AukButtonSecondary
+          :label="t('workspace.sync_fetch_only')"
+          :disabled="isSyncing || !isGitEnabled"
+          @click="gitSyncManager.fetch()"
+        />
+
+        <div
+          v-if="error"
+          role="alert"
+          class="p-3 rounded-lg bg-red-500/10 text-red-400 text-xs break-words"
+        >
+          <p>{{ t(`workspace.reliability_error_${errorInfo.category}`) }}</p>
+          <p>{{ t("workspace.reliability_error_hint") }}</p>
+          <details>
+            <summary>{{ t("workspace.reliability_details") }}</summary>
+            <code>{{ safeErrorCode(error) }}</code>
+          </details>
+          <AukButtonSecondary
+            :label="t(`workspace.reliability_action_${errorInfo.action}`)"
+            :disabled="isSyncing"
+            @click="recoverError"
+          />
+        </div>
+
         <!-- Summary -->
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="flex flex-col p-3 rounded-lg bg-primaryLight">
             <span class="text-xs text-secondaryLight">
               {{ t("workspace.sync_center_last_sync") }}
@@ -75,7 +109,7 @@
 
         <!-- Changes Summary -->
         <div
-          class="flex items-center justify-between gap-3 p-3 rounded-lg bg-primaryLight"
+          class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-primaryLight"
         >
           <div class="flex flex-col gap-1">
             <span class="text-xs text-secondaryLight">
@@ -178,6 +212,12 @@
 </template>
 
 <script setup lang="ts">
+import {
+  syncPhase,
+  describeWorkspaceError,
+  safeErrorCode,
+} from "~/services/workspace-storage/reliability"
+
 import { computed, ref, onMounted, onUnmounted, watch } from "vue"
 import { useI18n } from "~/composables/i18n"
 import { useGitStatus } from "~/composables/useGitStatus"
@@ -286,16 +326,47 @@ watch(
   }
 )
 
-const statusType = computed(() => {
-  if (!isGitEnabled.value) return "disabled"
-  if (error.value === "INITIAL_SYNC_REQUIRED") return "setup"
-  if (hasConflicts.value) return "conflicts"
-  if (isSyncing.value) return "syncing"
-  if (lastSyncResult.value && !lastSyncResult.value.success) return "failed"
-  if (error.value) return "failed"
-  if (lastSyncTime.value) return "synced"
-  return "ready"
-})
+const errorInfo = computed(() => describeWorkspaceError(error.value))
+async function recoverError() {
+  switch (errorInfo.value.action) {
+    case "local":
+      window.dispatchEvent(new CustomEvent("auk:local-recovery"))
+      emit("close")
+      break
+    case "auth":
+      if (currentWorkspace.value?.git?.authMethod === "oauth")
+        emit("open-oauth")
+      else emit("open-settings")
+      break
+    case "conflicts":
+      emit("open-conflicts")
+      break
+    case "setup":
+      if (error.value === "INITIAL_SYNC_REQUIRED")
+        emit("primary-action", "setup")
+      else emit("open-settings")
+      break
+    case "reload":
+      await gitSyncManager.reloadWorkspaceData()
+      break
+    default:
+      emit("primary-action", statusType.value)
+  }
+}
+const statusType = computed(() =>
+  syncPhase({
+    enabled: isGitEnabled.value,
+    error: error.value,
+    conflicts: hasConflicts.value,
+    busy: isSyncing.value,
+    pendingPush: lastSyncResult.value?.pendingPush,
+    changes:
+      changesCount.value > 0 ||
+      !!gitSyncManager.gitStatus?.value?.behind ||
+      !!gitSyncManager.gitStatus?.value?.ahead,
+    checked: !!lastSyncTime.value,
+  })
+)
 
 const lastSyncTimeFormatted = computed(() => {
   const time = lastSyncTime.value
@@ -312,6 +383,10 @@ const lastSyncTimeFormatted = computed(() => {
 
 const statusTitle = computed(() => {
   switch (statusType.value) {
+    case "pending_push":
+      return t("workspace.reliability_pending_push")
+    case "changes":
+      return t("workspace.reliability_changes")
     case "disabled":
       return t("workspace.sync_center_status_disabled")
     case "setup":

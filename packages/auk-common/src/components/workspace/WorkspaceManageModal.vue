@@ -2,6 +2,59 @@
   <AukSmartModal :title="t('workspace.manage')" @close="emit('close')">
     <template #body>
       <div class="flex flex-col gap-4">
+        <div
+          v-if="currentWorkspace"
+          class="flex flex-col gap-2 border border-divider p-3 rounded"
+        >
+          <p class="text-sm">{{ t("workspace.migration_hint") }}</p>
+          <div class="flex flex-wrap gap-2">
+            <AukButtonSecondary
+              :label="t('workspace.migration_preview')"
+              :disabled="migrationBusy"
+              @click="previewMigration"
+            />
+            <AukButtonSecondary
+              :label="t('workspace.migration_recover')"
+              :disabled="migrationBusy"
+              @click="recoverMigration"
+            />
+          </div>
+          <p v-if="migrationError" role="alert" class="text-red-500">
+            {{ migrationError }}
+          </p>
+          <div v-if="migrationPreview" class="text-sm flex flex-col gap-2">
+            <p>
+              {{
+                migrationPreview.alreadyMigrated
+                  ? t("workspace.migration_current")
+                  : t("workspace.migration_warning")
+              }}
+            </p>
+            <p>
+              {{ Object.keys(migrationPreview.before).length }} →
+              {{ Object.keys(migrationPreview.after).length }} JSON
+            </p>
+            <details>
+              <summary>JSON</summary>
+              <ul class="max-h-48 overflow-auto">
+                <li
+                  v-for="file in Object.keys(migrationPreview.after)"
+                  :key="file"
+                  class="break-all"
+                >
+                  {{ file }}
+                </li>
+              </ul>
+            </details>
+            <AukButtonPrimary
+              v-if="!migrationPreview.alreadyMigrated"
+              :label="t('workspace.migration_apply')"
+              :disabled="migrationBusy"
+              @click="applyMigration"
+            />
+          </div>
+        </div>
+        <WorkspaceBackups v-if="currentWorkspace" />
         <!-- Workspace List -->
         <div class="flex flex-col gap-2">
           <div
@@ -98,7 +151,11 @@
 </template>
 
 <script setup lang="ts">
+import WorkspaceBackups from "./WorkspaceBackups.vue"
 import { ref } from "vue"
+import { getService } from "~/modules/dioc"
+import { WorkspaceMigrationService } from "~/services/workspace-migration.service"
+import type { MigrationPreview } from "~/services/workspace-storage/repository"
 import { useI18n } from "@composables/i18n"
 import { useWorkspaceStore, type Workspace } from "~/store/workspace"
 import { useToast } from "~/composables/toast"
@@ -117,6 +174,44 @@ const { workspaces, currentWorkspace, deleteWorkspace } = useWorkspaceStore()
 
 const editingWorkspace = ref<Workspace | null>(null)
 const deletingWorkspace = ref<Workspace | null>(null)
+
+const migrationBusy = ref(false)
+const migrationError = ref<string | null>(null)
+const migrationPreview = ref<MigrationPreview | null>(null)
+async function migrationAction(action: () => Promise<void>) {
+  migrationBusy.value = true
+  migrationError.value = null
+  try {
+    await action()
+  } catch (error) {
+    migrationError.value = String(error)
+  } finally {
+    migrationBusy.value = false
+  }
+}
+function previewMigration() {
+  migrationPreview.value = null
+  return migrationAction(async () => {
+    migrationPreview.value = await getService(
+      WorkspaceMigrationService
+    ).preview()
+  })
+}
+function applyMigration() {
+  return migrationAction(async () => {
+    if (!migrationPreview.value) return
+    await getService(WorkspaceMigrationService).migrate(migrationPreview.value)
+    migrationPreview.value = null
+    toast.success(t("workspace.migration_done"))
+  })
+}
+function recoverMigration() {
+  return migrationAction(async () => {
+    await getService(WorkspaceMigrationService).recover()
+    migrationPreview.value = null
+    toast.success(t("workspace.migration_recovered"))
+  })
+}
 
 function editWorkspace(workspace: Workspace) {
   editingWorkspace.value = workspace

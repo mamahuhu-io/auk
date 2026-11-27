@@ -1,15 +1,13 @@
 <template>
-  <div
-    class="sticky top-0 z-10 flex flex-shrink-0 space-x-2 overflow-x-auto bg-primary p-4"
-  >
-    <div class="inline-flex flex-1 space-x-2">
+  <div class="sticky top-0 z-10 flex min-w-0 shrink-0 bg-primary p-4">
+    <div class="flex min-w-0 flex-1 flex-wrap gap-2">
       <input
         id="url"
         v-model="url"
         type="url"
         autocomplete="off"
         spellcheck="false"
-        class="w-full rounded border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
+        class="min-w-0 flex-[1_1_12rem] rounded border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
         :placeholder="`${t('graphql.url_placeholder')}`"
         :disabled="connected"
         @keyup.enter="onConnectClick"
@@ -19,7 +17,7 @@
         name="get"
         :loading="connection.state === 'CONNECTING'"
         :label="!connected ? t('action.connect') : t('action.disconnect')"
-        class="w-32"
+        class="w-32 shrink-0"
         @click="onConnectClick"
       />
     </div>
@@ -62,22 +60,23 @@
 </template>
 
 <script setup lang="ts">
-import { platform } from "~/platform"
+import { documentWorkspaceMatches } from "~/services/workspace-usability"
+import { useToast } from "~/composables/toast"
+
 import { useI18n } from "@composables/i18n"
 import { computed, ref, watch } from "vue"
 import { connection } from "~/helpers/graphql/connection"
 import { connect } from "~/helpers/graphql/connection"
 import { disconnect } from "~/helpers/graphql/connection"
-import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
+
 import { useService } from "dioc/vue"
 import { defineActionHandler } from "~/helpers/actions"
 import { GQLTabService } from "~/services/tab/graphql"
 import { AukGQLAuth, AukGQLRequest } from "@auk/data"
 
 const t = useI18n()
+const toast = useToast()
 const tabs = useService(GQLTabService)
-
-const interceptorService = useService(KernelInterceptorService)
 
 const connectionSwitchModal = ref(false)
 
@@ -99,6 +98,10 @@ const onConnectClick = () => {
 }
 
 const gqlConnect = () => {
+  if (!documentWorkspaceMatches(tabs.currentActiveTab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
   const inheritedHeaders =
     tabs.currentActiveTab.value.document.inheritedProperties?.headers.map(
       (header) => {
@@ -115,12 +118,6 @@ const gqlConnect = () => {
     inheritedHeaders,
     inheritedAuth: tabs.currentActiveTab.value.document.inheritedProperties
       ?.auth.inheritedAuth as AukGQLAuth,
-  })
-
-  platform.analytics?.logEvent({
-    type: "AUK_REQUEST_RUN",
-    platform: "graphql-schema",
-    strategy: interceptorService.current.value!.id,
   })
 }
 

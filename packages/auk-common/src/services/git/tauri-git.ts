@@ -306,7 +306,7 @@ export class TauriGitService implements GitService {
     timeoutMs?: number,
     env?: Record<string, string>
   ): Promise<string> {
-    console.log("[Git] Executing:", "git", args.join(" "), "in", path)
+    console.log("[Git] Executing:", args[0], "in", path)
 
     const output = await this.executeWithTimeout(args, {
       cwd: path,
@@ -316,11 +316,10 @@ export class TauriGitService implements GitService {
 
     if (output.code !== 0) {
       const error = output.stderr || output.stdout || "Unknown git error"
-      console.error("[Git] Error:", error)
+      console.error("[Git] Command failed:", args[0])
       throw new Error(error)
     }
 
-    console.log("[Git] Output:", output.stdout)
     return output.stdout
   }
 
@@ -370,6 +369,7 @@ export class TauriGitService implements GitService {
 
   async init(path: string, branch?: string): Promise<void> {
     await this.execGit(path, ["init"])
+    await this.execGit(path, ["config", "auk.initialSyncPending", "true"])
 
     // Create .gitignore using Tauri FS API (cross-platform)
     const gitignoreContent = `# Secrets
@@ -385,7 +385,13 @@ secrets/
 Thumbs.db`
 
     const gitignorePath = await pathAPI.join(path, ".gitignore")
-    await fsAPI.writeTextFile(gitignorePath, gitignoreContent)
+    const existingIgnore = (await fsAPI.exists(gitignorePath))
+      ? await fsAPI.readTextFile(gitignorePath)
+      : ""
+    await fsAPI.writeTextFile(
+      gitignorePath,
+      `${existingIgnore.trimEnd()}\n${gitignoreContent}\n`
+    )
 
     await this.execGit(path, ["add", ".gitignore"])
     await this.execGit(path, ["commit", "-m", "Initial commit"])
@@ -408,15 +414,27 @@ Thumbs.db`
     const targetDir = await pathAPI.basename(path)
     const parentDir = await pathAPI.dirname(path)
 
-    const output = await this.executeWithTimeout(["clone", remote, targetDir], {
-      cwd: parentDir,
-      timeoutMs: this.NETWORK_TIMEOUT,
-      env,
-    })
+    const output = await this.executeWithTimeout(
+      ["clone", "--", remote, targetDir],
+      {
+        cwd: parentDir,
+        timeoutMs: this.NETWORK_TIMEOUT,
+        env,
+      }
+    )
 
     if (output.code !== 0) {
       throw new Error(output.stderr || "Clone failed")
     }
+  }
+
+  async getHead(path: string): Promise<string | null> {
+    const result = await this.execGitSafe(path, [
+      "rev-parse",
+      "--verify",
+      "HEAD",
+    ])
+    return result.success ? result.stdout.trim() : null
   }
 
   async status(path: string): Promise<GitStatus> {
@@ -609,7 +627,21 @@ Thumbs.db`
     return result.success && result.stdout.trim() === "true"
   }
 
+  async isInitialSyncPending(path: string): Promise<boolean> {
+    const result = await this.execGitSafe(path, [
+      "config",
+      "--get",
+      "auk.initialSyncPending",
+    ])
+    return result.success && result.stdout.trim() === "true"
+  }
+
+  async completeInitialSync(path: string): Promise<void> {
+    await this.execGit(path, ["config", "auk.initialSyncPending", "false"])
+  }
+
   async pull(path: string, credentials?: GitCredentials): Promise<SyncResult> {
+    const before = await this.execGitSafe(path, ["rev-parse", "HEAD"])
     try {
       // Get current branch
       const branchResult = await this.execGitSafe(path, [
@@ -636,7 +668,7 @@ Thumbs.db`
           path,
           credentials,
           async (_authArgs, authEnv) => {
-            await this.execGitSafe(
+            await this.execGit(
               path,
               ["fetch", "origin"],
               this.NETWORK_TIMEOUT,
@@ -668,31 +700,17 @@ Thumbs.db`
             currentBranch,
           ])
         } else {
-          // Remote branch doesn't exist, push to create it
-          console.log("[Git] Remote branch doesn't exist, pushing to create it")
-          await this.withAuthenticatedRemote(
-            path,
-            credentials,
-            async (_authArgs, authEnv) => {
-              await this.execGit(
-                path,
-                ["push", "-u", "origin", currentBranch],
-                this.NETWORK_TIMEOUT,
-                authEnv
-              )
-            }
-          )
-          return {
-            success: true,
-            pulled: 0,
-            pushed: 1,
-            conflicts: [],
-          }
+          if (!remoteBranchResult.success)
+            throw new Error(
+              remoteBranchResult.stderr || "Unable to inspect remote branch"
+            )
+          // Pull never creates a remote branch. The sync/push path handles publication.
+          return { success: true, pulled: 0, pushed: 0, conflicts: [] }
         }
       }
 
       // Pull with authentication
-      const output = await this.withAuthenticatedRemote(
+      await this.withAuthenticatedRemote(
         path,
         credentials,
         async (_authArgs, authEnv) => {
@@ -705,13 +723,14 @@ Thumbs.db`
         }
       )
 
-      // Parse pull output to get number of changes
-      const changesMatch = output.match(/(\d+) files? changed/)
-      const pulled = changesMatch ? parseInt(changesMatch[1]) : 0
+      const after = await this.execGitSafe(path, ["rev-parse", "HEAD"])
+      const changed = before.stdout.trim() !== after.stdout.trim()
+      const pulled = changed ? 1 : 0
 
       return {
         success: true,
         pulled,
+        worktreeChanged: changed,
         pushed: 0,
         conflicts: [],
       }
@@ -743,7 +762,16 @@ Thumbs.db`
         path,
         credentials,
         async (_authArgs, authEnv) => {
-          await this.execGit(path, ["push"], this.NETWORK_TIMEOUT, authEnv)
+          const branch = (
+            await this.execGit(path, ["branch", "--show-current"])
+          ).trim()
+          if (!branch) throw new Error("Cannot push detached HEAD")
+          await this.execGit(
+            path,
+            ["push", "-u", "origin", branch],
+            this.NETWORK_TIMEOUT,
+            authEnv
+          )
         }
       )
 
@@ -784,7 +812,11 @@ Thumbs.db`
     )
   }
 
-  async sync(path: string, credentials?: GitCredentials): Promise<SyncResult> {
+  async sync(
+    path: string,
+    credentials?: GitCredentials,
+    validate?: () => Promise<void>
+  ): Promise<SyncResult> {
     // Check if we're in the middle of a rebase
     const isRebasing = await this.isRebaseInProgress(path)
     if (isRebasing) {
@@ -803,27 +835,26 @@ Thumbs.db`
         }
       }
 
-      // No conflicts, try to continue or abort
-      if (status.staged.length > 0) {
-        // Has staged changes, try to continue rebase
-        try {
-          console.log("[Git] Continuing interrupted rebase...")
-          await this.continueRebase(path)
-        } catch (e) {
-          console.error("[Git] Failed to continue rebase, aborting...", e)
-          await this.abortRebase(path)
-        }
-      } else {
-        // No staged changes, abort rebase
-        console.log("[Git] Aborting stale rebase...")
-        await this.abortRebase(path)
+      return {
+        success: false,
+        pulled: 0,
+        pushed: 0,
+        conflicts: [],
+        error: "REBASE_IN_PROGRESS: explicitly continue or abort the rebase",
       }
     }
+
+    // Reject malformed data before creating a commit as well as before publication.
+    await validate?.()
 
     // First, check status and auto-commit local changes
     const status = await this.status(path)
 
-    if (status.modified.length > 0 || status.untracked.length > 0) {
+    if (
+      status.modified.length > 0 ||
+      status.untracked.length > 0 ||
+      status.staged.length > 0
+    ) {
       await this.addAll(path)
       await this.commit(path, "Auto-sync: Update collections and environments")
     }
@@ -846,6 +877,12 @@ Thumbs.db`
       }
     }
 
+    try {
+      await validate?.()
+    } catch (error) {
+      return { ...pullResult, success: false, error: String(error) }
+    }
+
     // Push
     const pushResult = await this.pushWithKnownAhead(
       path,
@@ -856,6 +893,7 @@ Thumbs.db`
     return {
       success: pushResult.success,
       pulled: pullResult.pulled,
+      worktreeChanged: pullResult.worktreeChanged,
       pushed: pushResult.pushed,
       conflicts: [],
       status: pushResult.success
@@ -866,6 +904,8 @@ Thumbs.db`
           }
         : undefined,
       error: pushResult.error,
+      pendingPush: !pushResult.success,
+      authExpired: pushResult.authExpired,
     }
   }
 
@@ -916,11 +956,8 @@ Thumbs.db`
   }
 
   async commit(path: string, message: string): Promise<string> {
-    const output = await this.execGit(path, ["commit", "-m", message])
-
-    // Extract commit hash from output
-    const hashMatch = output.match(/\[[\w-]+ ([a-f0-9]+)\]/)
-    return hashMatch ? hashMatch[1] : ""
+    await this.execGit(path, ["commit", "-m", message])
+    return (await this.getHead(path)) ?? ""
   }
 
   async stashChanges(path: string, message?: string): Promise<void> {
@@ -951,40 +988,39 @@ Thumbs.db`
     file: string,
     resolution: "ours" | "theirs"
   ): Promise<void> {
-    // During rebase, --ours and --theirs are REVERSED compared to merge!
-    // Rebase: --ours = remote (branch we're rebasing onto), --theirs = local (our commits)
-    // Merge:  --ours = local (current branch), --theirs = remote (branch being merged)
-    // We swap only in rebase context so "ours" always means local to the user.
-    const rebasing = await this.isRebaseInProgress(path)
-
-    if (rebasing) {
-      if (resolution === "ours") {
-        console.log(
-          "[Git] Resolving conflict with LOCAL version (--theirs in rebase)"
-        )
-        await this.execGit(path, ["checkout", "--theirs", file])
-      } else {
-        console.log(
-          "[Git] Resolving conflict with REMOTE version (--ours in rebase)"
-        )
-        await this.execGit(path, ["checkout", "--ours", file])
-      }
-    } else {
-      // Merge context: --ours = local, --theirs = remote — no swap needed
-      if (resolution === "ours") {
-        console.log(
-          "[Git] Resolving conflict with LOCAL version (--ours in merge)"
-        )
-        await this.execGit(path, ["checkout", "--ours", file])
-      } else {
-        console.log(
-          "[Git] Resolving conflict with REMOTE version (--theirs in merge)"
-        )
-        await this.execGit(path, ["checkout", "--theirs", file])
-      }
+    await this.assertConflictPath(path, file)
+    // Rebase stage 3 is the local commit; merge stage 2 is local.
+    const localStage = (await this.isRebaseInProgress(path)) ? 3 : 2
+    const stage = resolution === "ours" ? localStage : 5 - localStage
+    const exists = await this.execGitSafe(path, [
+      "cat-file",
+      "-e",
+      `:${stage}:${file}`,
+    ])
+    if (!exists.success) {
+      // Delete/modify conflict: selecting the deleted side is an explicit removal.
+      await this.execGit(path, ["rm", "--", file])
+      return
     }
+    await this.execGit(path, [
+      "checkout",
+      stage === 2 ? "--ours" : "--theirs",
+      "--",
+      file,
+    ])
+    await this.execGit(path, ["add", "--", file])
+  }
 
-    await this.execGit(path, ["add", file])
+  private async assertConflictPath(path: string, file: string) {
+    if (
+      file.includes("\\") ||
+      file.startsWith("/") ||
+      file.split("/").some((part) => !part || part === "." || part === "..") ||
+      /^[A-Za-z]:/.test(file)
+    )
+      throw new Error("INVALID_CONFLICT_PATH")
+    if (!(await this.getConflicts(path)).includes(file))
+      throw new Error("FILE_IS_NOT_CONFLICTED")
   }
 
   async resolveConflictWithContent(
@@ -992,9 +1028,17 @@ Thumbs.db`
     file: string,
     content: string
   ): Promise<void> {
+    await this.assertConflictPath(path, file)
+    if (file.endsWith(".json")) {
+      try {
+        JSON.parse(content)
+      } catch {
+        throw new Error(`WORKSPACE_INVALID_FILE: ${file}: invalid JSON syntax`)
+      }
+    }
     const filePath = await pathAPI.join(path, file)
     await fsAPI.writeTextFile(filePath, content)
-    await this.execGit(path, ["add", file])
+    await this.execGit(path, ["add", "--", file])
   }
 
   async continueRebase(path: string): Promise<void> {
@@ -1058,7 +1102,7 @@ Thumbs.db`
       path,
       credentials,
       async (_authArgs, authEnv) => {
-        await this.execGitSafe(
+        await this.execGit(
           path,
           ["fetch", "origin"],
           this.NETWORK_TIMEOUT,
@@ -1079,13 +1123,15 @@ Thumbs.db`
       async (_authArgs, authEnv) => {
         return await this.execGitSafe(
           path,
-          ["ls-remote", "--heads", "origin", branch],
+          ["ls-remote", "--heads", "origin", `refs/heads/${branch}`],
           this.NETWORK_TIMEOUT,
           authEnv
         )
       }
     )
-    return result.success && result.stdout.trim().length > 0
+    if (!result.success)
+      throw new Error(result.stderr || "Unable to inspect remote branch")
+    return result.stdout.trim().length > 0
   }
 
   async resetToRemoteBranch(
@@ -1103,6 +1149,21 @@ Thumbs.db`
     )
 
     if (result.success && result.stdout.trim()) {
+      // Capture all non-ignored local data in a durable ref before replacement.
+      const status = await this.status(path)
+      if (
+        status.modified.length +
+        status.untracked.length +
+        status.staged.length
+      ) {
+        await this.addAll(path)
+        await this.commit(path, "Backup before initial remote sync")
+      }
+      await this.execGit(path, [
+        "update-ref",
+        `refs/auk/backups/initial-${Date.now()}`,
+        "HEAD",
+      ])
       // Remote branch exists and has commits, reset to it
       console.log(`[Git] Resetting to origin/${branch}`)
       await this.execGit(path, ["reset", "--hard", `origin/${branch}`])

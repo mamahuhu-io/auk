@@ -14,7 +14,7 @@
         class="flex w-full bg-transparent px-4 py-2 h-8"
       />
       <div
-        class="flex flex-1 flex-shrink-0 justify-between border-y border-dividerLight bg-primary"
+        class="flex flex-wrap flex-1 shrink-0 items-center justify-between gap-1 border-y border-dividerLight bg-primary"
       >
         <AukButtonSecondary
           :icon="IconPlus"
@@ -25,7 +25,7 @@
         <div class="flex">
           <AukButtonSecondary
             v-tippy="{ theme: 'tooltip' }"
-            to="https://auk.mamahuhu.dev/documentation/features/collections"
+            to="https://auk.mamahuhu.io/docs/requests/collections/"
             blank
             :title="t('app.wiki')"
             :icon="IconHelpCircle"
@@ -140,7 +140,6 @@
       :folder-path="editingFolderPath"
       :request="editingRequest"
       :request-index="editingRequestIndex"
-      :request-context="editingRequest"
       :editing-request-name="editingRequest ? editingRequest.name : ''"
       @hide-modal="displayModalEditRequest(false)"
     />
@@ -160,10 +159,11 @@
 </template>
 
 <script setup lang="ts">
+import { graphqlCollections$ } from "~/store/collections"
+
 import { computed, nextTick, onMounted, PropType, ref } from "vue"
 import { clone, cloneDeep } from "lodash-es"
 import {
-  graphqlCollections$,
   addGraphqlFolder,
   saveGraphqlRequestAs,
   cascadeParentCollectionForProperties,
@@ -178,7 +178,7 @@ import IconImport from "~icons/lucide/folder-down"
 import { useI18n } from "@composables/i18n"
 import { useReadonlyStream } from "@composables/stream"
 import { useColorMode } from "@composables/theming"
-import { platform } from "~/platform"
+
 import { useService } from "dioc/vue"
 import { GQLTabService } from "~/services/tab/graphql"
 import { getDefaultGQLRequest, AukCollection, AukGQLRequest } from "@auk/data"
@@ -192,7 +192,6 @@ import { PersistedOAuthConfig } from "~/services/oauth/oauth.service"
 import { GQLOptionTabs } from "~/components/graphql/RequestOptions.vue"
 import { EditingProperties } from "../Properties.vue"
 import { defineActionHandler } from "~/helpers/actions"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
 const toast = useToast()
@@ -343,8 +342,6 @@ const filteredCollections = computed(() => {
 })
 
 const displayModalAdd = async (shouldDisplay: boolean) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   showModalAdd.value = shouldDisplay
 }
 
@@ -355,8 +352,6 @@ const displayModalEdit = (shouldDisplay: boolean) => {
 }
 
 const displayModalImportExport = async (shouldDisplay: boolean) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   showModalImportExport.value = shouldDisplay
 }
 
@@ -403,14 +398,10 @@ const duplicateCollection = async ({
   path: string
   collectionSyncID?: string
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   duplicateGraphQLCollection(path, collectionSyncID)
 }
 
 const onAddRequest = async ({ name, path }: { name: string; path: string }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const newRequest = {
     ...getDefaultGQLRequest(),
     name,
@@ -429,13 +420,6 @@ const onAddRequest = async ({ name, path }: { name: string; path: string }) => {
     inheritedProperties: cascadeParentCollectionForProperties(path, "graphql"),
   })
 
-  platform.analytics?.logEvent({
-    type: "AUK_SAVE_REQUEST",
-    platform: "gql",
-    createdNow: true,
-    workspaceType: "personal",
-  })
-
   displayModalAddRequest(false)
 }
 
@@ -452,16 +436,7 @@ const onAddFolder = async ({
   name: string
   path: string | undefined
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   addGraphqlFolder(name, path ?? "0")
-
-  platform.analytics?.logEvent({
-    type: "AUK_CREATE_COLLECTION",
-    isRootCollection: false,
-    platform: "gql",
-    workspaceType: "personal",
-  })
 
   displayModalAddFolder(false)
 }
@@ -511,8 +486,6 @@ const duplicateRequest = async ({
   folderPath: string
   request: AukGQLRequest
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const { id: _, ...requestWithoutID } = request
   saveGraphqlRequestAs(folderPath, {
     ...cloneDeep(requestWithoutID),
@@ -563,9 +536,6 @@ const dropRequest = async ({
   requestIndex: number
   collectionIndex: number
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
-
   const possibleTab = tabs.getTabRefWithSaveContext({
     originLocation: "user-collection",
     folderPath,
@@ -632,8 +602,6 @@ const setCollectionProperties = async (newCollection: {
   path: string
   isRootCollection: boolean
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const { collection, path, isRootCollection } = newCollection
 
   if (!collection) {

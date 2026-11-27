@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Копіювати",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Скопіювати токен автентифікації користувача",
-    "developer_option": "Параметри розробника",
-    "developer_option_description": "Інструменти розробника, що допомагають у розробці та підтримці Auk.",
     "discord": "Discord",
     "documentation": "Документація",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Приєднуйтесь до нашої спільноти у Discord",
     "keyboard_shortcuts": "Гарячі клавіши",
     "name": "Auk",
-    "new_version_found": "Знайдено нову версію. Перезавантажте сторінку, щоб оновити.",
-    "open_in_auk": "Open in Auk",
     "options": "Опції",
     "proxy_privacy_policy": "Політика конфіденційності проксі",
     "reload": "Перезавантажити",
@@ -105,27 +100,6 @@
     "whats_new": "Що нового?",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Обліковий запис існує з різними обліковими даними - увійдіть, щоб зв'язати обидва облікові записи",
-    "all_sign_in_options": "Усі параметри входу",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Продовжити з електронною поштою",
-    "continue_with_github": "Продовжити з GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Продовжити з Google",
-    "continue_with_microsoft": "Продовжити з Microsoft",
-    "email": "Електронна пошта",
-    "logged_out": "Ви вийшли з облікового запису",
-    "login": "Увійти",
-    "login_success": "Вхід успішно здійснено",
-    "login_to_auk": "Увійдіть до Auk",
-    "logout": "Вийти",
-    "re_enter_email": "Введіть електронну адресу ще раз",
-    "send_magic_link": "Надішліть чарівне посилання",
-    "sync": "Синхронізувати",
-    "we_sent_magic_link": "Ми надіслали Вам чарівне посилання!",
-    "we_sent_magic_link_description": "Перевірте свою поштову скриньку - ми надіслали електронний лист на адресу {email}. Він містить чарівне посилання, яке дозволить вам увійти."
   },
   "authorization": {
     "generate_token": "Створіть маркер",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Ви впевнені, що хочете вийти?",
     "remove_collection": "Ви впевнені, що хочете назавжди видалити цю колекцію?",
     "remove_environment": "Ви впевнені, що хочете назавжди видалити це середовище?",
     "remove_folder": "Ви впевнені, що хочете назавжди видалити цю папку?",
     "remove_history": "Ви впевнені, що хочете назавжди видалити всю історію?",
     "remove_request": "Ви впевнені, що хочете назавжди видалити цей запит?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Ви впевнені, що хочете відмовитися від телеметрії?",
     "request_change": "Ви дійсно бажаєте скасувати поточний запит? Незбережені зміни будуть втрачені.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Ви впевнені, що хочете синхронізувати цю робочу область?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Папка порожня",
     "headers": "Цей запит не має заголовків",
     "history": "Історія порожня",
-    "invites": "Список запрошень порожній",
     "members": "Команда порожня",
     "parameters": "Цей запит не має жодних параметрів",
-    "pending_invites": "Немає запрошень в очікуванні для цієї команди",
-    "profile": "Увійдіть для перегляду вашого профілю",
     "protocols": "Протоколи порожні",
     "request_variables": "This request does not have any request variables",
     "schema": "Підключіться до кінцевої точки GraphQL",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Підписки порожні",
     "tests": "Для цього запиту немає тестів",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURL неправильно форматовано",
     "danger_zone": "Небезпечна зона",
-    "delete_account": "Ваш обліковий запис на разі володіє цими командами:",
-    "delete_account_description": "Ви повинні або видалити себе, або передати право власності, або видалити ці команди, перш ніж ви зможете видалити свій обліковий запис.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Пуста назва запиту",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "Збігів не знайдено",
     "page_not_found": "Ця сторінка не знайдена",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Експортувати як JSON",
-    "create_secret_gist": "Створити секретний GitHub Gist",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Увійдіть за допомогою GitHub, щоб створити секретний Gist",
     "title": "Експортувати",
     "success": "Successfully exported",
     "gist_created": "Gist створений"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Встановити додаток",
-    "login": "Увійти",
     "save_workspace": "Зберегти мою робочу область"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Згорнути або розширити колекції",
@@ -499,8 +453,7 @@
     "confirm": "Підтвердити",
     "customize_request": "Customize Request",
     "edit_request": "Редагувати запит",
-    "import_export": "Імпорт-експорт",
-    "share_request": "Share Request"
+    "import_export": "Імпорт-експорт"
   },
   "mqtt": {
     "already_subscribed": "Ви вже підписані на цю тему.",
@@ -545,21 +498,6 @@
     "learn": "Прочитати документацію",
     "script": "Сценарій попереднього запиту",
     "snippets": "Сніпети"
-  },
-  "profile": {
-    "app_settings": "Параметри програми",
-    "default_auk_displayname": "Користувач без імені",
-    "editor": "Редактор",
-    "editor_description": "Редактори можуть додавати, змінювати та видаляти запити.",
-    "email_verification_mail": "Лист для підтвердження електронної пошти було надіслано на вашу електронну адресу. Будь ласка, натисніть на посилання для підтвердження своєї адреси електронної пошти.",
-    "no_permission": "Ви не маєте дозволу на виконання цієї дії.",
-    "owner": "Власник",
-    "owner_description": "Власники можуть додавати, змінювати та видаляти запити, колекції та учасників команди.",
-    "roles": "Ролі",
-    "roles_description": "Ролі використовуються для керування доступом до спільних колекцій.",
-    "updated": "Профіль оновлено",
-    "viewer": "Переглядач",
-    "viewer_description": "Переглядачі можуть переглядати й використовувати лише запити."
   },
   "remove": {
     "star": "Видалити зірочку"
@@ -608,7 +546,6 @@
     "saved": "Запит збережено",
     "share": "Поділитися",
     "share_description": "Поділіться Auk зі своїми друзями",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Запит",
     "type": "Тип запиту",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Колір акценту",
-    "account": "Обліковий запис",
-    "account_deleted": "Ваш обліковий запис успішно видалено.",
-    "account_description": "Налаштуйте налаштування свого облікового запису.",
     "account_email_description": "Ваша основна електронна адреса.",
     "account_name_description": "Це ваше відображуване ім'я.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Чорний",
     "choose_language": "Виберіть мову",
     "dark_mode": "Темний",
-    "delete_account": "Видалити обліковий запис",
-    "delete_account_description": "Якщо Ви видалите обліковий запис, усі дані будуть втрачені без можливості їх відновлення.",
     "expand_navigation": "Розгорнути навігацію",
     "experiments": "Експерименти",
     "experiments_notice": "Це збірка експериментів, над якими ми працюємо, які можуть виявитися корисними, веселими, обома чи ні. Вони не остаточні і можуть бути нестійкими, тому, якщо трапиться щось надто дивне, не панікуйте. Просто вимкніть небезпеку. Жарти в сторону,",
     "extension_ver_not_reported": "Не повідомляється",
-    "extension_version": "Версія розширення",
-    "extensions": "Розширення",
-    "extensions_use_toggle": "Використовуйте розширення браузера для надсилання запитів (якщо вони є)",
     "follow": "Слідуйте за нами",
     "interceptor": "Перехоплювач",
     "interceptor_description": "Проміжне програмне забезпечення між додатками та API.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Бічна панель зліва",
     "sync": "Синхронізувати",
     "sync_collections": "Колекції",
-    "sync_description": "Ці налаштування синхронізуються з хмарою.",
     "sync_environments": "Середовища",
     "sync_history": "Історія",
     "system_mode": "Система",
-    "telemetry": "Телеметрія",
-    "telemetry_helps_us": "Телеметрія допомагає нам персоналізувати наші операції та забезпечити вам найкращий досвід.",
     "theme": "Тема",
     "theme_description": "Налаштуйте тему програми.",
     "use_experimental_url_bar": "Використовуйте експериментальний рядок URL з виділенням середовища",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Зберегти в колекції",
       "send_request": "Відправляти запит",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Запит",
       "copy_request_link": "Скопіювати посилання на запит"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Тести",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Особисті токени доступу не можуть отримати доступ до вашого особистого робочого простору."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

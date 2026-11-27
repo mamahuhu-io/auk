@@ -1,3 +1,5 @@
+import { useWorkspaceStore } from "~/store/workspace"
+import { WorkspaceExecutionService } from "~/services/workspace-execution.service"
 import {
   Cookie,
   Environment,
@@ -33,7 +35,6 @@ import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
 import {
   environmentsStore,
   getCurrentEnvironment,
-  getEnvironment,
   getGlobalVariables,
   SelectedEnvironmentIndex,
   setGlobalEnvVariables,
@@ -74,6 +75,7 @@ const [EXPERIMENTAL_SCRIPTING_SANDBOX] = useSettingStatic(
 )
 
 export type InitialEnvironmentState = {
+  initialWorkspaceInstanceId?: string
   initialGlobalEnvs: Environment["variables"]
   initialEnvID: string
   initialSelectedEnvs: Environment["variables"]
@@ -137,7 +139,9 @@ export const captureInitialEnvironmentState = (): InitialEnvironmentState => {
     selected: initialEnvs.selected,
   }
 
+  const workspace = useWorkspaceStore().currentWorkspace.value
   return {
+    initialWorkspaceInstanceId: workspace?.instanceId ?? workspace?.id,
     initialGlobalEnvs,
     initialEnvID,
     initialSelectedEnvs,
@@ -227,16 +231,35 @@ const updateEnvironments = (
   const updatedEnv = pipe(
     envs,
     A.mapWithIndex((index, e) => {
+      const previous =
+        type === "selected"
+          ? environmentsStore.value.environments
+              .find((env) => env.id === envID)
+              ?.variables.find((v) =>
+                v.id
+                  ? v.id === e.id || (!e.id && v.key === e.key)
+                  : v.key === e.key
+              )
+          : undefined
+      const identity =
+        type === "selected"
+          ? {
+              id: e.id ?? previous?.id ?? crypto.randomUUID(),
+              secretRef: e.secretRef ?? previous?.secretRef,
+            }
+          : {}
       if (e.secret) {
         updatedSecretEnvironments.push({
           key: e.key,
           value: e.currentValue ?? "",
           varIndex: index,
+          variableId: identity.id,
           initialValue: e.initialValue ?? "",
         })
 
         // For secret variables, keep the initialValue but clear currentValue for storage
         return {
+          ...identity,
           key: e.key,
           secret: e.secret,
           initialValue: e.initialValue ?? "",
@@ -248,11 +271,13 @@ const updateEnvironments = (
         key: e.key,
         isSecret: e.secret ?? false,
         varIndex: index,
+        variableId: identity.id,
         currentValue: e.currentValue ?? "",
       })
 
       // For non-secret variables, preserve both initialValue and currentValue
       return {
+        ...identity,
         key: e.key,
         secret: e.secret ?? false,
         initialValue: e.initialValue ?? "",
@@ -425,10 +450,7 @@ export function runRESTRequest$(
   tab: Ref<AukTab<AukRequestDocument>>
 ): [
   () => void,
-  Promise<
-    | E.Left<"script_fail" | "cancellation">
-    | E.Right<Observable<AukRESTResponse>>
-  >,
+  Promise<E.Left<string> | E.Right<Observable<AukRESTResponse>>>,
 ] {
   let cancelCalled = false
   let cancelFunc: (() => void) | null = null
@@ -462,7 +484,35 @@ export function runRESTRequest$(
     headers: requestHeaders,
   }
 
+  let capturedCollectionVariables: Environment["variables"] = []
+  let captured: InitialEnvironmentState
+  try {
+    captured = captureInitialEnvironmentState()
+    const inherited = (
+      tab.value.document.inheritedProperties?.variables ?? []
+    ).map((group) => ({
+      ...group,
+      inheritedVariables: getService(WorkspaceExecutionService).resolve({
+        v: 2,
+        id: group.parentID,
+        name: group.parentName,
+        variables: group.inheritedVariables,
+      }).variables,
+    }))
+    capturedCollectionVariables =
+      transformInheritedCollectionVariablesToAggregateEnv(inherited).map(
+        ({ key, initialValue, currentValue, secret }) => ({
+          key,
+          initialValue,
+          currentValue,
+          secret,
+        })
+      )
+  } catch (error) {
+    return [cancel, Promise.resolve(E.left(String(error)))]
+  }
   const {
+    initialWorkspaceInstanceId,
     initialGlobalEnvs,
     initialEnvID,
     initialSelectedEnvs,
@@ -470,7 +520,7 @@ export function runRESTRequest$(
     initialEnvName,
     initialEnvs,
     initialEnvsForComparison,
-  } = captureInitialEnvironmentState()
+  } = captured
 
   const res = delegatePreRequestScriptRunner(
     resolvedRequest,
@@ -480,7 +530,7 @@ export function runRESTRequest$(
     if (cancelCalled) return E.left("cancellation" as const)
 
     if (E.isLeft(preRequestScriptResult)) {
-      console.error(preRequestScriptResult.left)
+      console.error("Pre-request script failed")
       return E.left("script_fail" as const)
     }
 
@@ -499,15 +549,7 @@ export function runRESTRequest$(
         }
       )
 
-    const collectionVariables =
-      transformInheritedCollectionVariablesToAggregateEnv(
-        tab.value.document.inheritedProperties?.variables || []
-      ).map(({ key, initialValue, currentValue, secret }) => ({
-        key,
-        initialValue,
-        currentValue,
-        secret,
-      }))
+    const collectionVariables = capturedCollectionVariables
 
     const finalRequest = applyScriptRequestUpdates(
       resolvedRequest,
@@ -590,7 +632,8 @@ export function runRESTRequest$(
                 combinedResult,
                 initialEnvironmentIndex,
                 initialEnvName,
-                initialEnvID
+                initialEnvID,
+                initialWorkspaceInstanceId
               )
             }
 
@@ -647,8 +690,12 @@ function updateEnvsAfterTestScript(
   runResult: E.Right<SandboxTestResult>,
   initialEnvironmentIndex: SelectedEnvironmentIndex,
   initialEnvName: string,
-  initialEnvID?: string
+  initialEnvID?: string,
+  initialWorkspaceInstanceId?: string
 ) {
+  const workspace = useWorkspaceStore().currentWorkspace.value
+  if ((workspace?.instanceId ?? workspace?.id) !== initialWorkspaceInstanceId)
+    return
   const globalEnvVariables = updateEnvironments(
     runResult.right.envs.global,
     "global"
@@ -666,11 +713,12 @@ function updateEnvsAfterTestScript(
   )
 
   if (initialEnvironmentIndex.type === "WORKSPACE_ENV") {
-    const env = getEnvironment({
-      type: "WORKSPACE_ENV",
-      index: initialEnvironmentIndex.index,
-    })
-    updateEnvironment(initialEnvironmentIndex.index, {
+    const envIndex = environmentsStore.value.environments.findIndex(
+      (env) => env.id === initialEnvID
+    )
+    if (envIndex < 0) return
+    const env = environmentsStore.value.environments[envIndex]
+    updateEnvironment(envIndex, {
       name: env.name,
       v: 2,
       id: "id" in env ? env.id : "",
@@ -768,6 +816,7 @@ export async function runTestRunnerRequest(
   const cookieJarEntries = getCookieJarEntries()
 
   const {
+    initialWorkspaceInstanceId,
     initialGlobalEnvs,
     initialEnvID,
     initialSelectedEnvs,
@@ -787,7 +836,7 @@ export async function runTestRunnerRequest(
     cookieJarEntries
   ).then(async (preRequestScriptResult) => {
     if (E.isLeft(preRequestScriptResult)) {
-      console.error(preRequestScriptResult.left)
+      console.error("Pre-request script failed")
       return E.left("script_fail" as const)
     }
 
@@ -874,7 +923,8 @@ export async function runTestRunnerRequest(
                   postRequestScriptResult,
                   initialEnvironmentIndex,
                   initialEnvName,
-                  initialEnvID
+                  initialEnvID,
+                  initialWorkspaceInstanceId
                 )
               }
             } else {

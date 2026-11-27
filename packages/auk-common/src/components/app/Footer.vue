@@ -53,7 +53,7 @@
                 ref="documentation"
                 :icon="IconBook"
                 :label="`${t('app.documentation')}`"
-                to="https://auk.mamahuhu.dev"
+                to="https://auk.mamahuhu.io/docs/"
                 blank
                 :shortcut="['D']"
                 @click="hide()"
@@ -100,14 +100,7 @@
               <AukSmartItem
                 :icon="IconGithub"
                 :label="`${t('app.github')}`"
-                to="https://auk.mamahuhu.io/github"
-                blank
-                @click="hide()"
-              />
-              <AukSmartItem
-                :icon="IconTwitter"
-                :label="`${t('app.twitter')}`"
-                to="https://auk.mamahuhu.io/twitter"
+                to="https://github.com/mamahuhu-io/auk"
                 blank
                 @click="hide()"
               />
@@ -123,20 +116,12 @@
               />
               <AukSmartItem
                 :icon="IconLock"
-                :label="`${t('app.terms_and_privacy')}`"
-                to="https://auk.mamahuhu.dev/support/privacy"
+                :label="`${t('app.data_and_privacy')}`"
+                to="https://auk.mamahuhu.io/docs/reference/about/#workspace-data"
                 blank
                 @click="hide()"
               />
-              <div
-                class="flex px-4 py-2 opacity-50"
-                @dblclick="
-                  () => {
-                    showDeveloperOptionModal()
-                    hide()
-                  }
-                "
-              >
+              <div class="flex px-4 py-2 opacity-50">
                 {{ `${t("app.name")} v${appVersion}` }}
               </div>
             </div>
@@ -182,10 +167,6 @@
         </span>
       </div>
     </div>
-    <AppDeveloperOptions
-      :show="showDeveloperOptions"
-      @hide-modal="showDeveloperOptions = false"
-    />
     <CookiesAllModal
       :show="showCookiesModal"
       @hide-modal="showCookiesModal = false"
@@ -205,13 +186,11 @@ import IconSidebarOpen from "~icons/lucide/sidebar-open"
 import IconShieldCheck from "~icons/lucide/shield-check"
 import IconBook from "~icons/lucide/book"
 import IconGithub from "~icons/lucide/github"
-import IconTwitter from "~icons/lucide/twitter"
 import IconUserPlus from "~icons/lucide/user-plus"
 import IconLock from "~icons/lucide/lock"
 import IconHelpCircle from "~icons/lucide/help-circle"
 import { useSetting } from "@composables/settings"
 import { useI18n } from "@composables/i18n"
-import { useReadonlyStream } from "@composables/stream"
 import { platform } from "~/platform"
 import { TippyComponent } from "vue-tippy"
 import { getPlatformSpecialKey as getSpecialKey } from "~/helpers/platformutils"
@@ -220,7 +199,6 @@ import { AukSmartItem } from "@auk/ui"
 
 const t = useI18n()
 
-const showDeveloperOptions = ref(false)
 const showCookiesModal = ref(false)
 
 const EXPAND_NAVIGATION = useSetting("EXPAND_NAVIGATION")
@@ -229,11 +207,6 @@ const COLUMN_LAYOUT = useSetting("COLUMN_LAYOUT")
 const SIDEBAR_ON_LEFT = useSetting("SIDEBAR_ON_LEFT")
 
 const navigatorShare = !!navigator.share
-
-const currentUser = useReadonlyStream(
-  platform.auth.getCurrentUserStream(),
-  platform.auth.getCurrentUser()
-)
 
 const isSharing = ref(false)
 
@@ -257,12 +230,6 @@ const nativeShare = async () => {
     }
   } else {
     // fallback
-  }
-}
-
-const showDeveloperOptionModal = () => {
-  if (currentUser.value) {
-    showDeveloperOptions.value = true
   }
 }
 

@@ -39,3 +39,6 @@ devenv.local.nix
 
 # pre-commit
 .pre-commit-config.yaml
+
+# Compiled macOS icon catalog (generated from the committed Icon Composer source)
+src-tauri/icons/macos/generated/

@@ -20,7 +20,7 @@
         </div>
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/uploading-data"
+          to="https://auk.mamahuhu.io/docs/requests/http/#parameters-headers-and-bodies"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"

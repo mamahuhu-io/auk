@@ -10,6 +10,7 @@ import { AukTestResult } from "../types/AukTestResult"
 import { TestRunnerRequest } from "~/services/test-runner/test-runner.service"
 
 export type AukRESTSaveContext = {
+  workspaceInstanceId?: string
   /**
    * The origin source of the request
    */

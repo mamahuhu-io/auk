@@ -203,9 +203,7 @@ mod tests {
 
         #[cfg(feature = "portable")]
         {
-            assert!(config_dir
-                .to_string_lossy()
-                .contains("auk-desktop-data"));
+            assert!(config_dir.to_string_lossy().contains("auk-desktop-data"));
         }
 
         #[cfg(not(feature = "portable"))]
@@ -268,9 +266,7 @@ mod portable_tests {
     #[test]
     fn test_portable_config_dir_structure() {
         let config_dir = platform_config_dir();
-        assert!(config_dir
-            .to_string_lossy()
-            .contains("auk-desktop-data"));
+        assert!(config_dir.to_string_lossy().contains("auk-desktop-data"));
     }
 }
 
@@ -310,5 +306,63 @@ mod platform_tests {
         if !cfg!(feature = "portable") {
             assert!(config_dir.to_string_lossy().contains(APP_ID));
         }
+    }
+}
+
+/// Resolve existing ancestors so aliases cannot register the same directory twice.
+#[tauri::command]
+pub fn canonical_workspace_path(path: String) -> Result<String, String> {
+    let mut ancestor = std::path::PathBuf::from(path);
+    if !ancestor.is_absolute() {
+        return Err("Workspace path must be absolute".into());
+    }
+    let mut missing = Vec::new();
+    while !ancestor.exists() {
+        let name = ancestor
+            .file_name()
+            .ok_or("Invalid workspace path")?
+            .to_os_string();
+        missing.push(name);
+        if !ancestor.pop() {
+            return Err("Invalid workspace path".into());
+        }
+    }
+    let mut resolved = ancestor.canonicalize().map_err(|error| error.to_string())?;
+    for name in missing.into_iter().rev() {
+        resolved.push(name);
+    }
+    Ok(resolved.to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod workspace_path_tests {
+    use super::canonical_workspace_path;
+
+    #[test]
+    fn rejects_relative_workspace_paths() {
+        assert!(canonical_workspace_path("relative/workspace".into()).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn resolves_symlink_ancestors_for_existing_and_new_workspaces() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("auk-workspace-path-{unique}"));
+        let actual = root.join("actual");
+        let alias = root.join("alias");
+        std::fs::create_dir_all(&actual).unwrap();
+        std::os::unix::fs::symlink(&actual, &alias).unwrap();
+        assert_eq!(
+            canonical_workspace_path(actual.to_string_lossy().into_owned()).unwrap(),
+            canonical_workspace_path(alias.to_string_lossy().into_owned()).unwrap()
+        );
+        assert_eq!(
+            canonical_workspace_path(actual.join("new").to_string_lossy().into_owned()).unwrap(),
+            canonical_workspace_path(alias.join("new").to_string_lossy().into_owned()).unwrap()
+        );
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

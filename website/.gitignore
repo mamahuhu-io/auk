@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+
+# These are Astro routes, rather than generated documentation directories.
+!src/pages/**/docs/
+!src/pages/**/docs/**

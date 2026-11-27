@@ -29,7 +29,7 @@
               <div class="flex flex-1 items-center justify-between">
                 <AukButtonSecondary
                   v-tippy="{ theme: 'tooltip' }"
-                  to="https://auk.mamahuhu.dev/documentation/features/environments"
+                  to="https://auk.mamahuhu.io/docs/requests/variables/"
                   blank
                   :title="t('app.wiki')"
                   :icon="IconHelpCircle"
@@ -129,18 +129,18 @@
                   <div
                     v-for="({ id, env }, index) in tab.variables"
                     :key="`${tab.id}-${id}-${index}`"
-                    class="flex divide-x divide-dividerLight"
+                    class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] divide-y sm:divide-y-0 sm:divide-x divide-dividerLight"
                   >
                     <input
                       v-model="env.key"
                       v-focus
-                      class="flex flex-1 bg-transparent px-4 py-2 text-secondaryDark"
+                      class="min-w-0 w-full flex flex-1 bg-transparent px-4 py-2 text-secondaryDark"
                       :placeholder="`${t('count.variable', {
                         count: index + 1,
                       })}`"
                       :name="'variable' + index"
                     />
-                    <div class="flex items-center flex-1">
+                    <div class="flex min-w-0 items-center flex-1">
                       <SmartEnvInput
                         v-model="env.initialValue"
                         :placeholder="`${t('count.initialValue', { count: index + 1 })}`"
@@ -164,7 +164,7 @@
                       />
                     </div>
 
-                    <div class="flex items-center flex-1">
+                    <div class="flex min-w-0 items-center flex-1">
                       <SmartEnvInput
                         v-model="env.currentValue"
                         :placeholder="`${t('count.currentValue', { count: index + 1 })}`"
@@ -207,7 +207,7 @@
       </div>
     </template>
     <template #footer>
-      <span class="flex space-x-2">
+      <span class="flex flex-wrap gap-2">
         <AukButtonPrimary
           :label="`${t('action.save')}`"
           outline
@@ -225,6 +225,8 @@
 </template>
 
 <script setup lang="ts">
+import { environments$, globalEnv$ } from "~/store/environments"
+
 import { useI18n } from "@composables/i18n"
 import { useReadonlyStream } from "@composables/stream"
 import { useColorMode } from "@composables/theming"
@@ -240,16 +242,14 @@ import { ComputedRef, computed, ref, watch } from "vue"
 import { uniqueID } from "~/helpers/utils/uniqueID"
 import {
   createEnvironment,
-  environments$,
   environmentsStore,
   getEnvironment,
   getGlobalVariables,
-  globalEnv$,
   setGlobalEnvVariables,
   setSelectedEnvironmentIndex,
   updateEnvironment,
 } from "~/store/environments"
-import { platform } from "~/platform"
+
 import { CurrentValueService } from "~/services/current-environment-value.service"
 import { SecretEnvironmentService } from "~/services/secret-environment.service"
 import IconDone from "~icons/lucide/check"
@@ -331,7 +331,13 @@ const editingID = ref<string>("")
 const vars = ref<EnvironmentVariable[]>([
   {
     id: idTicker.value++,
-    env: { key: "", currentValue: "", initialValue: "", secret: false },
+    env: {
+      id: crypto.randomUUID(),
+      key: "",
+      currentValue: "",
+      initialValue: "",
+      secret: false,
+    },
   },
 ])
 
@@ -466,6 +472,8 @@ watch(
         A.mapWithIndex((index, e) => ({
           id: idTicker.value++,
           env: {
+            id: e.id ?? crypto.randomUUID(),
+            secretRef: e.secretRef,
             key: e.key,
             currentValue:
               getCurrentValue(
@@ -502,6 +510,7 @@ const addEnvironmentVariable = () => {
   vars.value.push({
     id: idTicker.value++,
     env: {
+      id: crypto.randomUUID(),
       key: "",
       currentValue: "",
       initialValue: "",
@@ -546,6 +555,7 @@ const saveEnvironment = () => {
             key: e.key,
             value: e.currentValue,
             varIndex: i,
+            variableId: e.id,
             initialValue: e.initialValue,
           })
         : O.none
@@ -560,6 +570,7 @@ const saveEnvironment = () => {
             key: e.key,
             currentValue: e.currentValue,
             varIndex: i,
+            variableId: e.id,
             isSecret: e.secret ?? false,
           })
         : O.none
@@ -593,6 +604,8 @@ const saveEnvironment = () => {
   const variables = pipe(
     filteredVariables,
     A.map((e) => ({
+      id: e.id ?? crypto.randomUUID(),
+      secretRef: e.secretRef,
       key: e.key,
       secret: e.secret,
       initialValue: e.secret ? "" : e.initialValue,
@@ -619,11 +632,6 @@ const saveEnvironment = () => {
       index: envList.value.length - 1,
     })
     toast.success(`${t("environment.created")}`)
-
-    platform.analytics?.logEvent({
-      type: "AUK_CREATE_ENVIRONMENT",
-      workspaceType: "personal",
-    })
   } else if (props.editingEnvironmentIndex === "Global") {
     // Editing the Global environment
     setGlobalEnvVariables(environmentUpdated)

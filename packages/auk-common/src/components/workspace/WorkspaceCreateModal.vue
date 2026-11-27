@@ -115,7 +115,7 @@
             <label class="text-sm font-medium text-secondaryLight">
               {{ t("workspace.path") }}
             </label>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <AukSmartInput
                 :model-value="workspacePath"
                 readonly
@@ -258,7 +258,7 @@
             {{ t("workspace.create_step_review_title") }}
           </div>
           <div class="flex flex-col gap-3 p-3 rounded-lg bg-primaryLight">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-secondaryLight">
                 {{ t("workspace.create_source_label") }}
               </span>
@@ -266,13 +266,13 @@
                 {{ selectedSourceLabel }}
               </span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-secondaryLight">{{
                 t("workspace.name")
               }}</span>
               <span class="text-sm text-secondary">{{ workspaceName }}</span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-secondaryLight">{{
                 t("workspace.path")
               }}</span>
@@ -282,7 +282,7 @@
             </div>
             <div
               v-if="workspaceDescription"
-              class="flex items-center justify-between"
+              class="flex flex-wrap items-center justify-between gap-2"
             >
               <span class="text-xs text-secondaryLight">{{
                 t("workspace.description")
@@ -308,7 +308,7 @@
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <AukButtonSecondary
           :label="currentStep === 1 ? t('action.cancel') : t('action.back')"
           @click="handleBack"
@@ -338,9 +338,14 @@ import IconCloud from "~icons/lucide/cloud"
 import IconAlertTriangle from "~icons/lucide/alert-triangle"
 import { useToast } from "~/composables/toast"
 import { getFileSystem } from "~/services/workspace-storage/filesystem"
+import { getWorkspaceRepository } from "~/services/workspace-storage/repository"
 import { getGitService } from "~/services/git"
 import { selectDirectory } from "~/platform/capabilities"
 
+const props = defineProps<{
+  cloneRemote?: string
+  initialSource?: "blank" | "existing" | "git"
+}>()
 const emit = defineEmits<{
   (e: "close"): void
   (e: "created", payload: { openSyncCenter: boolean }): void
@@ -355,9 +360,13 @@ const fs = getFileSystem()
 const workspaceName = ref("")
 const workspacePath = ref("")
 const workspaceDescription = ref("")
-const selectedSource = ref<"blank" | "existing" | "git">("blank")
-const gitProjectMode = ref<"local" | "clone">("local")
-const gitCloneRemote = ref("")
+const selectedSource = ref<"blank" | "existing" | "git">(
+  props.cloneRemote ? "git" : (props.initialSource ?? "blank")
+)
+const gitProjectMode = ref<"local" | "clone">(
+  props.cloneRemote || props.initialSource === "git" ? "clone" : "local"
+)
+const gitCloneRemote = ref(props.cloneRemote ?? "")
 const pathStatus = ref({
   checking: false,
   exists: false,
@@ -704,6 +713,9 @@ async function handleCreate() {
       }
     }
 
+    // Validate before registration. Failed clones remain on disk for inspection/retry.
+    await getWorkspaceRepository().read(workspacePath.value.trim())
+
     await createWorkspace(
       workspaceName.value.trim(),
       workspacePath.value.trim(),
@@ -722,7 +734,7 @@ async function handleCreate() {
       error instanceof Error &&
       error.message !== "WORKSPACE_PATH_IN_USE"
     ) {
-      errorMessage.value = t("workspace.create_git_clone_failed")
+      errorMessage.value = `${t("workspace.create_git_clone_failed")}: ${error.message}`
       return
     }
     if (error instanceof Error && error.message === "WORKSPACE_PATH_IN_USE") {

@@ -199,7 +199,7 @@
         <AukButtonSecondary
           outline
           :label="`${t('action.learn_more')}`"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/tests"
+          to="https://auk.mamahuhu.io/docs/requests/scripts/"
           blank
           :icon="IconExternalLink"
           reverse

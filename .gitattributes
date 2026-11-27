@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Retained migration snapshots must preserve their source bytes and hashes.
+website/migration/source/** whitespace=-blank-at-eol,-blank-at-eof

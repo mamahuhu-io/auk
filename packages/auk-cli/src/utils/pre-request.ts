@@ -91,7 +91,8 @@ export const preRequestScriptRunner = (
             const result = await getEffectiveRESTRequest(
               finalRequest,
               envForEffectiveRequest,
-              collectionVariables
+              collectionVariables,
+              envs.resolved
             );
             // Replace the updatedEnvs from getEffectiveRESTRequest with the one from pre-request script
             // This preserves the global/selected separation
@@ -130,7 +131,8 @@ export const preRequestScriptRunner = (
 export async function getEffectiveRESTRequest(
   request: AukRESTRequest,
   environment: Environment,
-  collectionVariables?: AukCollectionVariable[]
+  collectionVariables?: AukCollectionVariable[],
+  preserveEmptyValues = false
 ): Promise<
   E.Either<
     AukCLIError,
@@ -142,7 +144,8 @@ export async function getEffectiveRESTRequest(
   const resolvedVariables = getResolvedVariables(
     request.requestVariables,
     envVariables,
-    collectionVariables
+    collectionVariables,
+    preserveEmptyValues
   );
 
   // Parsing final headers with applied ENVs.
@@ -586,7 +589,10 @@ function getFinalBodyFromRequest(
   // and vendor-specific JSON media types (for example those with a +json suffix
   // or subtypes whose names end with "json" or "-json").
   if (request.body.contentType) {
-    const mimeType = request.body.contentType.split(";")[0].trim().toLowerCase();
+    const mimeType = request.body.contentType
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
 
     if (
       mimeType === "application/json" ||
@@ -594,43 +600,46 @@ function getFinalBodyFromRequest(
       mimeType.endsWith("/json") ||
       mimeType.endsWith("-json")
     ) {
-    const envResult = parseBodyEnvVariablesE(request.body.body, resolvedVariables);
-
-    if (E.isLeft(envResult)) {
-      return E.left(
-        error({
-          code: "PARSING_ERROR",
-          data: `${request.body.body} (${envResult.left})`,
-        })
+      const envResult = parseBodyEnvVariablesE(
+        request.body.body,
+        resolvedVariables
       );
-    }
 
-    const bodyString = envResult.right;
+      if (E.isLeft(envResult)) {
+        return E.left(
+          error({
+            code: "PARSING_ERROR",
+            data: `${request.body.body} (${envResult.left})`,
+          })
+        );
+      }
 
-    // If the body string is empty or null, return null
-    if (!bodyString || S.isEmpty(bodyString.trim())) {
-      return E.right(null);
-    }
+      const bodyString = envResult.right;
 
-    // Strip comments and trailing commas from JSONC
-    // This ensures collections with comments work the same in CLI as in desktop app
-    const cleanedBody = stripComments(bodyString);
+      // If the body string is empty or null, return null
+      if (!bodyString || S.isEmpty(bodyString.trim())) {
+        return E.right(null);
+      }
 
-    // Try to parse the JSON body
-    try {
-      const parsedBody = JSON.parse(cleanedBody);
-      return E.right(JSON.stringify(parsedBody));
-    } catch (err) {
-      // If parsing fails after stripping comments, return error to provide
-      // immediate feedback instead of sending invalid JSON to the API.
-      // Use original template string to avoid leaking secrets from env vars.
-      return E.left(
-        error({
-          code: "PARSING_ERROR",
-          data: `${request.body.body} (Invalid JSON in request body: ${err instanceof Error ? err.message : String(err)})`,
-        })
-      );
-    }
+      // Strip comments and trailing commas from JSONC
+      // This ensures collections with comments work the same in CLI as in desktop app
+      const cleanedBody = stripComments(bodyString);
+
+      // Try to parse the JSON body
+      try {
+        const parsedBody = JSON.parse(cleanedBody);
+        return E.right(JSON.stringify(parsedBody));
+      } catch (err) {
+        // If parsing fails after stripping comments, return error to provide
+        // immediate feedback instead of sending invalid JSON to the API.
+        // Use original template string to avoid leaking secrets from env vars.
+        return E.left(
+          error({
+            code: "PARSING_ERROR",
+            data: `${request.body.body} (Invalid JSON in request body: ${err instanceof Error ? err.message : String(err)})`,
+          })
+        );
+      }
     }
   }
   return pipe(

@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "コピー",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "User Auth Tokenをコピー",
-    "developer_option": "開発者向けオプション",
-    "developer_option_description": "Aukの開発に役立つ開発者向けツール",
     "discord": "Discord",
     "documentation": "ドキュメント",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Discordコミュニティに参加する",
     "keyboard_shortcuts": "キーボードショートカット",
     "name": "Auk",
-    "new_version_found": "新しいバージョンが見つかりました。再読み込みすると更新されます。",
-    "open_in_auk": "Open in Auk",
     "options": "オプション",
     "proxy_privacy_policy": "プロキシのプライバシーポリシー",
     "reload": "更新",
@@ -105,27 +100,6 @@
     "whats_new": "新着情報",
     "see_whats_new": "See what’s new",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "アカウントがそれぞれの認証情報で存在しています - ログインして両方のアカウントを連携する",
-    "all_sign_in_options": "すべてのサインインオプション",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "メールアドレスで続行",
-    "continue_with_github": "GitHubアカウントで続行",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Googleアカウントで続行",
-    "continue_with_microsoft": "Microsoftアカウントで続行",
-    "email": "メールアドレス",
-    "logged_out": "ログアウトしました",
-    "login": "ログイン",
-    "login_success": "正常にログインしました",
-    "login_to_auk": "Aukにログインする",
-    "logout": "ログアウト",
-    "re_enter_email": "メールアドレスを再入力してください",
-    "send_magic_link": "マジックリンクを送る",
-    "sync": "同期",
-    "we_sent_magic_link": "マジックリンクを送信しました！",
-    "we_sent_magic_link_description": "受信トレイを確認してください - {email}にメールを送信しました。ログインするためのマジックリンクが含まれています。"
   },
   "authorization": {
     "generate_token": "トークンを生成",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "ログアウトしてもよろしいですか？",
     "remove_collection": "このコレクションを完全に削除してもよろしいですか？",
     "remove_environment": "この環境を完全に削除してもよろしいですか？",
     "remove_folder": "このフォルダを完全に削除してもよろしいですか？",
     "remove_history": "すべての履歴を完全に削除してもよろしいですか？",
     "remove_request": "このリクエストを完全に削除してもよろしいですか？",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "テレメトリをオプトアウトしてもよろしいですか？",
     "request_change": "現在のリクエストを削除してもよろしいですか？保存されていない変更は削除されます。",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "クラウドからワークスペースを復元しますか？この場合、ローカルの進行状況は破棄されます。",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "フォルダは空です",
     "headers": "このリクエストにはヘッダーがありません",
     "history": "履歴がありません",
-    "invites": "招待リストは空です",
     "members": "チームメンバーはいません",
     "parameters": "このリクエストにはパラメータがありません",
-    "pending_invites": "このチームに保留中の招待はありません",
-    "profile": "ログインしてプロフィールを見る",
     "protocols": "プロトコルがありません",
     "request_variables": "This request does not have any request variables",
     "schema": "GraphQLエンドポイントに接続する",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "サブスクリプションはありません",
     "tests": "このリクエストのテストはありません",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "cURLが正しくフォーマットされていません",
     "danger_zone": "危険",
-    "delete_account": "あなたのアカウントは以下のチームのオーナーとなっています:",
-    "delete_account_description": "アカウントを削除する前にチームを離脱するか、オーナーを委任するか、チームを削除してください。",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "リクエスト名がありません",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "該当するものがありませんでした",
     "page_not_found": "このページは見つかりませんでした",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "JSONとしてエクスポート",
-    "create_secret_gist": "Secret Gistを作成",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "GitHubにログインしてSecret Gistを作成",
     "title": "エクスポート",
     "success": "Successfully exported",
     "gist_created": "Gistが作成されました"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "アプリをインストール",
-    "login": "ログイン",
     "save_workspace": "ワークスペースを保存"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "コレクションを表示・非表示",
@@ -499,8 +453,7 @@
     "confirm": "確認",
     "customize_request": "Customize Request",
     "edit_request": "リクエストの編集",
-    "import_export": "インポート・エクスポート",
-    "share_request": "Share Request"
+    "import_export": "インポート・エクスポート"
   },
   "mqtt": {
     "already_subscribed": "既にこのトピックにサブスクライブしています",
@@ -545,21 +498,6 @@
     "learn": "ドキュメントを読む",
     "script": "プリリクエストスクリプト",
     "snippets": "スニペット"
-  },
-  "profile": {
-    "app_settings": "アプリ設定",
-    "default_auk_displayname": "ユーザ名未設定",
-    "editor": "編集者",
-    "editor_description": "編集者はリクエストの追加・編集・削除を行うことができます。",
-    "email_verification_mail": "登録されているメールアドレスに認証メールが送信されました。リンクをクリックしてメールアドレスを認証してください。",
-    "no_permission": "この操作を行う権限がありません。",
-    "owner": "管理者",
-    "owner_description": "管理者はリクエスト・コレクション・チームメンバーの追加・編集・削除が可能です。",
-    "roles": "ロール",
-    "roles_description": "ロールは共有コレクションへのアクセスを制御するために使用されます。",
-    "updated": "プロフィールを更新しました",
-    "viewer": "閲覧者",
-    "viewer_description": "閲覧者はリクエストの閲覧・利用が可能です。"
   },
   "remove": {
     "star": "スターを外す"
@@ -608,7 +546,6 @@
     "saved": "保存されたリクエスト",
     "share": "共有",
     "share_description": "Aukを友人に共有",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "リクエスト",
     "type": "リクエストの種類",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "アクセントの色",
-    "account": "アカウント",
-    "account_deleted": "あなたのアカウントは削除されました",
-    "account_description": "アカウント設定をカスタマイズ",
     "account_email_description": "プライマリメールアドレス",
     "account_name_description": "あなたの表示名",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "ブラック",
     "choose_language": "言語を選択",
     "dark_mode": "ダーク",
-    "delete_account": "アカウントの削除",
-    "delete_account_description": "アカウントを削除すると、あなたのアカウントに紐づくデータは全て永久に削除されます。これは取り消すことができません。",
     "expand_navigation": "ナビゲーションの詳細表示",
     "experiments": "試験的な機能",
     "experiments_notice": "これらは試験的に実装している機能で、役に立つかもしれないし、楽しいかもしれないし、両方かもしれないし、はたまたどちらでもないかもしれません。これらは未完成で、安定したものではありません。何か問題がありましたら、こちらより報告をお願いします。→",
     "extension_ver_not_reported": "未報告",
-    "extension_version": "ブラウザ拡張機能のバージョン",
-    "extensions": "拡張機能",
-    "extensions_use_toggle": "ブラウザ拡張機能を使用してリクエストを送信する（利用可能な場合）",
     "follow": "フォローする",
     "interceptor": "インターセプタ",
     "interceptor_description": "アプリケーションとAPIをつなぐミドルウェア",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "サイドバーを左側に表示",
     "sync": "同期する",
     "sync_collections": "コレクション",
-    "sync_description": "これらの設定はクラウドに同期されます。",
     "sync_environments": "環境変数",
     "sync_history": "履歴",
     "system_mode": "システム",
-    "telemetry": "テレメトリ",
-    "telemetry_helps_us": "テレメトリは私たちの業務を改善し、ユーザの皆様に最高の体験を提供するために役立てられます。",
     "theme": "テーマ",
     "theme_description": "アプリケーションのテーマをカスタマイズ",
     "use_experimental_url_bar": "ハイライトした実験的なURLバーを使用",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "コレクションに保存",
       "send_request": "リクエストを送信",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "リクエスト",
       "copy_request_link": "コピーリクエストリンク"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "テスト",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Personal Access Token は個人用ワークスペースにアクセスできません。"
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

@@ -1,0 +1,13 @@
+---
+const { en = false } = Astro.props;
+const alt = en
+  ? 'Auk for macOS: a local Acme API workspace with collections, the Development environment and a successful JSON response. Cropped app screenshot with demo data.'
+  : 'Auk macOS 客户端：本地 Acme API 工作区、集合、Development 环境和成功返回的 JSON 响应。应用界面局部，使用演示数据。';
+const src = (theme, width) => `/assets/screenshots/auk-macos-${theme}-${width}.webp`;
+const srcset = (theme) => [720, 1200, 1800, 2400].map(width => `${src(theme, width)} ${width}w`).join(', ');
+const sizes = '(max-width: 760px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1120px';
+---
+<div class="product-screenshot">
+  <img class="product-screenshot-light" src={src('light', 1200)} srcset={srcset('light')} sizes={sizes} width="2400" height="1436" alt={alt} loading="eager" decoding="async" fetchpriority="high" />
+  <img class="product-screenshot-dark" src={src('dark', 1200)} srcset={srcset('dark')} sizes={sizes} width="2400" height="1436" alt={alt} loading="eager" decoding="async" />
+</div>

@@ -1,5 +1,16 @@
 <template>
   <div class="flex flex-col h-full">
+    <p v-if="draftError" role="alert">
+      {{ t("workspace.reliability_draft_failed") }}
+    </p>
+    <details v-if="staleDraft !== undefined" class="text-xs">
+      <summary>{{ t("workspace.reliability_stale_draft") }}</summary>
+      <textarea :value="staleDraft" readonly class="w-full h-32" />
+      <AukButtonSecondary
+        :label="t('workspace.reliability_use_copy')"
+        @click="useStaleDraft"
+      />
+    </details>
     <!-- Error State -->
     <div
       v-if="error && !conflictContent"
@@ -57,8 +68,13 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from "vue"
 import { MergeView } from "@codemirror/merge"
+import { EditorView } from "@codemirror/view"
+import { getDraftStore } from "~/services/workspace-storage/drafts"
+import { saveStates } from "~/services/workspace-storage/reliability"
+import { useWorkspaceStore } from "~/store/workspace"
+import { getGitService } from "~/services/git/tauri-git"
 import { EditorState } from "@codemirror/state"
-import { basicSetup, baseTheme } from "@helpers/editor/themes/baseTheme"
+import { basicSetup, baseTheme } from "~/helpers/editor/themes/baseTheme"
 import type { ConflictContent } from "~/services/git/types"
 import { useI18n } from "~/composables/i18n"
 import IconLoader from "~icons/lucide/loader"
@@ -76,6 +92,96 @@ const props = defineProps<{
 const t = useI18n()
 const mergeContainer = ref<Element | null>(null)
 let mergeView: MergeView | null = null
+
+const workspace = useWorkspaceStore().currentWorkspace
+const draftError = ref(false),
+  staleDraft = ref<string>()
+let context:
+  | { instance: string; path: string; kind: string; base: string }
+  | undefined
+let editedDuringLoad = false
+let restoring = false,
+  generation = 0
+function useStaleDraft() {
+  if (staleDraft.value === undefined) return
+  updateEditorDoc(staleDraft.value)
+  staleDraft.value = undefined
+}
+function persistEditor(content: string) {
+  const current = context
+  if (restoring) return
+  if (!current) {
+    editedDuringLoad = true
+    return
+  }
+  void getDraftStore()
+    .write(current.instance, current.path, current.kind, {
+      base: current.base,
+      local: content,
+    })
+    .then(() => {
+      if (context === current) draftError.value = false
+      delete saveStates[current.path + ":git-draft"]
+    })
+    .catch(() => {
+      draftError.value = true
+      saveStates[current.path + ":git-draft"] = "failed"
+    })
+}
+async function loadDraft() {
+  const token = ++generation,
+    current = workspace.value,
+    content = props.conflictContent
+  context = undefined
+  editedDuringLoad = false
+  staleDraft.value = undefined
+  if (!current || !content || !mergeView || props.file !== content.file) return
+  try {
+    const [branch, head] = await Promise.all([
+      getGitService().getCurrentBranch(current.path),
+      getGitService().getHead(current.path),
+    ])
+    const candidate = {
+      instance: current.instanceId ?? current.id,
+      path: current.path,
+      kind: "git:" + props.file,
+      base: JSON.stringify([
+        branch,
+        head,
+        content.base,
+        content.ours,
+        content.theirs,
+      ]),
+    }
+    const draft = await getDraftStore().read<string>(
+      candidate.instance,
+      candidate.path,
+      candidate.kind
+    )
+    if (token !== generation) return
+    context = candidate
+    if (draft) {
+      if (draft.base === candidate.base && !editedDuringLoad) {
+        restoring = true
+        try {
+          updateEditorDoc(draft.local)
+        } finally {
+          restoring = false
+        }
+      } else staleDraft.value = draft.local
+    }
+    if (editedDuringLoad && mergeView)
+      persistEditor(mergeView.b.state.doc.toString())
+  } catch {
+    draftError.value = true
+    saveStates[current.path + ":git-draft"] = "failed"
+  }
+}
+async function clearDraft() {
+  const current = context
+  if (current)
+    await getDraftStore().write(current.instance, current.path, current.kind)
+}
 
 const updateEditorDoc = (doc: string) => {
   if (!mergeView) return
@@ -101,13 +207,20 @@ const initMergeView = () => {
     },
     b: {
       doc: props.conflictContent?.ours ?? "",
-      extensions: [basicSetup, baseTheme],
+      extensions: [
+        basicSetup,
+        baseTheme,
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) persistEditor(update.state.doc.toString())
+        }),
+      ],
     },
     parent: mergeContainer.value,
     highlightChanges: true,
     revertControls: "a-to-b",
     gutter: true,
   })
+  void loadDraft()
 }
 
 const setEditorContent = (content: string) => {
@@ -122,6 +235,8 @@ watch(
   () => props.conflictContent,
   (content) => {
     if (!content) {
+      generation++
+      context = undefined
       if (mergeView) {
         mergeView.destroy()
         mergeView = null
@@ -137,12 +252,16 @@ watch(
 
     // Update content
     // We only update if the file matches, but here we assume the parent controls the content flow
+    restoring = true
     updateLeftDoc(content.theirs ?? "")
     updateEditorDoc(content.ours ?? "")
+    restoring = false
+    void loadDraft()
   }
 )
 
 onUnmounted(() => {
+  generation++
   if (mergeView) {
     mergeView.destroy()
     mergeView = null
@@ -157,6 +276,7 @@ const getContent = (): string => {
 defineExpose({
   setEditorContent,
   getContent,
+  clearDraft,
 })
 </script>
 

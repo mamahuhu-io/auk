@@ -9,3 +9,4 @@ packages:
   - 'packages/auk-cli'
   - 'packages/auk-ui'
   - 'packages/codemirror-lang-graphql'
+  - 'website'

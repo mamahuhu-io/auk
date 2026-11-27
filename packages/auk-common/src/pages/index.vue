@@ -26,7 +26,6 @@
                 @close-tab="removeTab(tab.id)"
                 @close-other-tabs="closeOtherTabsAction(tab.id)"
                 @duplicate-tab="duplicateTab(tab.id)"
-                @share-tab-request="shareTabRequest(tab.id)"
               />
             </template>
             <template #suffix>
@@ -365,15 +364,6 @@ const onSaveModalClose = () => {
   if (confirmingCloseForTabID.value) {
     tabs.closeTab(confirmingCloseForTabID.value)
     confirmingCloseForTabID.value = null
-  }
-}
-
-const shareTabRequest = (tabID: string) => {
-  const tab = tabs.getTabRef(tabID)
-  if (tab.value && tab.value.document.type === "request") {
-    invokeAction("share.request", {
-      request: tab.value.document.request,
-    })
   }
 }
 

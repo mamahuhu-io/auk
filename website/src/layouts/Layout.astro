@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { language, localized, repository } from '../lib/routes.mjs';
+const { title, description, active = 'home', alternate } = Astro.props;
+const lang = language(Astro.url.pathname);
+const en = lang === 'en';
+const href = (path) => localized(path, lang);
+const links = [['/', en ? 'Home' : '首页', 'home'], ['/features/', en ? 'Features' : '功能', 'features'], ['/docs/', en ? 'Docs' : '文档', 'docs']];
+const other = alternate || localized(Astro.url.pathname, en ? 'zh' : 'en');
+const pageTitle = title || (en ? 'A calmer space for your APIs.' : '让 API 调试，清晰从容。');
+const pageDescription = description || (en ? 'A local-first API workspace. Requests, collections and optional Git, in your hands.' : '本地优先的 API 工作空间。请求、集合、环境与 Git，按自己的方式组织。');
+---
+<!doctype html>
+<html lang={en ? 'en' : 'zh-CN'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#fafbf8" />
+    <meta property="og:title" content={`${pageTitle} · Auk`} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <title>{pageTitle} · Auk</title>
+    <script is:inline>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('auk-site-theme'); } catch {}
+        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{en ? 'Skip to content' : '跳至正文'}</a>
+    <header class="header">
+      <nav class="nav wrap" aria-label={en ? 'Main navigation' : '主导航'}>
+        <a class="brand" href={href('/')} aria-label={en ? 'Auk home' : 'Auk 首页'}><img src="/assets/logo.svg" width="38" height="38" alt="" /><span>Auk<span class="brand-dot">.</span></span></a>
+        <div class="nav-links">{links.map(([url, label, key]) => <a href={href(url)} aria-current={active === key ? 'page' : undefined}>{label}</a>)}<a href={repository}>{en ? 'Source' : '源码'} <span aria-hidden="true">↗</span></a></div>
+        <div class="nav-actions"><a class="language-switch" href={other} lang={en ? 'zh-CN' : 'en'} aria-label={en ? '切换至中文' : 'Switch to English'}>{en ? '中文' : 'EN'}</a><button class="icon-button theme-toggle" type="button" aria-label={en ? 'Switch color theme' : '切换明暗主题'} aria-pressed="false"><span class="theme-light" aria-hidden="true">☼</span><span class="theme-dark" aria-hidden="true">☾</span></button><a class="nav-download" href={href('/download/')} aria-current={active === 'download' ? 'page' : undefined}>{en ? 'Get Auk' : '获取 Auk'} <span aria-hidden="true">↗</span></a><details class="mobile-menu"><summary aria-label={en ? 'Open navigation' : '打开导航'}>☰</summary><div>{links.map(([url, label, key]) => <a href={href(url)} aria-current={active === key ? 'page' : undefined}>{label}</a>)}<a href={href('/download/')}>{en ? 'Download' : '下载'}</a><a href={repository}>{en ? 'Source' : '源码'} ↗</a></div></details></div>
+      </nav>
+    </header>
+    <slot />
+    <footer class="footer wrap">
+      <div class="footer-top"><div><a class="brand" href={href('/')}>Auk<span class="brand-dot">.</span></a><p>{en ? 'Your APIs. Your workspace. Your pace.' : '你的 API，你的工作空间。'}</p></div><div class="footer-links"><a href={href('/docs/start/overview/')}>{en ? 'Get started' : '开始使用'}</a><a href={href('/docs/reference/about/')}>{en ? 'About & data' : '开源与数据说明'}</a><a href={repository}>GitHub ↗</a></div></div>
+      <div class="footer-bottom"><span>© 2026 Auk · mamahuhu</span><span>LOCAL FIRST. OPEN BY NATURE.</span><span>{en ? 'Based on Hoppscotch · MIT' : '源自 Hoppscotch · MIT'}</span></div>
+    </footer>
+  </body>
+</html>
+<script>
+  import { themePreference } from '../lib/routes.mjs';
+  const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let explicit = false;
+  try { explicit = ['light', 'dark'].includes(localStorage.getItem('auk-site-theme') || ''); } catch {}
+  function apply(theme: string) {
+    document.documentElement.dataset.theme = theme;
+    toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', `/assets/favicon-${theme}.svg`);
+  }
+  apply(document.documentElement.dataset.theme || themePreference(null, system.matches));
+  toggle?.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    explicit = true;
+    apply(theme);
+    try { localStorage.setItem('auk-site-theme', theme); } catch {}
+  });
+  system.addEventListener('change', event => { if (!explicit) apply(themePreference(null, event.matches)); });
+  document.querySelector('.mobile-menu')?.addEventListener('keydown', event => {
+    if ((event as KeyboardEvent).key === 'Escape') {
+      document.querySelector('.mobile-menu')?.removeAttribute('open');
+      (document.querySelector('.mobile-menu summary') as HTMLElement)?.focus();
+    }
+  });
+</script>

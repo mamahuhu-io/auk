@@ -1,0 +1,51 @@
+---
+const { en = false } = Astro.props;
+---
+<button class="search-launch" type="button"><span>⌕ &nbsp; {en ? 'Search documentation' : '搜索使用文档'}</span><kbd>⌘ K</kbd></button>
+<dialog class="search-dialog" aria-labelledby="search-title" data-lang={en ? 'en' : 'zh'}><div class="search-header"><label id="search-title" for="doc-query">{en ? 'Search documentation' : '搜索使用文档'}</label><button type="button" class="search-close icon-button" aria-label={en ? 'Close search' : '关闭搜索'}>×</button></div><input id="doc-query" type="search" autocomplete="off" placeholder={en ? 'Try Git, HTTP, workspace…' : '试试 Git、HTTP、工作区…'} /><p class="search-status" role="status" aria-live="polite">{en ? 'Enter a word to find a guide.' : '输入关键词，找到需要的指南。'}</p><ul class="search-results"></ul><div class="search-footer">{en ? 'Search runs locally in your browser. Tab to navigate · Esc to close.' : '在浏览器中本地搜索。Tab 选择结果 · Esc 关闭。'}</div></dialog>
+<script>
+  import { searchDocuments } from '../lib/routes.mjs';
+  const dialog = document.querySelector<HTMLDialogElement>('.search-dialog');
+  const input = document.querySelector<HTMLInputElement>('#doc-query');
+  const list = document.querySelector('.search-results');
+  const status = document.querySelector('.search-status');
+  const en = dialog?.dataset.lang === 'en';
+  type SearchEntry = { lang: string; title: string; description: string; text: string; href: string; legacy: boolean };
+  let index: SearchEntry[] | undefined;
+  let pending: Promise<SearchEntry[]> | undefined;
+  let failed = false;
+  async function loadIndex() {
+    if (index) return index;
+    if (!pending) pending = fetch('/search-index.json').then(response => {
+      if (!response.ok) throw new Error('index');
+      return response.json();
+    }).then(data => { index = data; failed = false; return data; }).catch(error => { failed = true; throw error; }).finally(() => { pending = undefined; });
+    return pending;
+  }
+  async function render() {
+    if (!input || !list || !status) return;
+    const query = input.value;
+    list.replaceChildren();
+    if (!query.trim()) { status.textContent = en ? 'Enter a word to find a guide.' : '输入关键词，找到需要的指南。'; return; }
+    status.textContent = en ? 'Searching…' : '正在搜索…';
+    try {
+      const items = await loadIndex();
+      if (input.value !== query) return;
+      const results = searchDocuments(items, query, en ? 'en' : 'zh');
+      status.textContent = results.length ? (en ? `${results.length} results` : `找到 ${results.length} 条结果`) : (en ? 'No results. Try a different keyword.' : '没有匹配结果，试试其他关键词。');
+      list.replaceChildren(...results.map(item => {
+        const li = document.createElement('li');
+        const a = document.createElement('a'); a.href = item.href;
+        const title = document.createElement('strong'); title.textContent = item.title;
+        const description = document.createElement('span'); description.textContent = item.description;
+        a.append(title, description); li.append(a); return li;
+      }));
+    } catch { if (input.value === query) status.textContent = en ? 'Could not load search. Type again to retry, or browse the guide index.' : '搜索暂时不可用。重新输入可重试，也可浏览文档目录。'; }
+  }
+  function open() { if (!dialog?.open) dialog?.showModal(); input?.focus(); if (failed) void render(); }
+  document.querySelector('.search-launch')?.addEventListener('click', open);
+  document.querySelector('.search-close')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
+  input?.addEventListener('input', () => { void render(); });
+  document.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); } });
+</script>

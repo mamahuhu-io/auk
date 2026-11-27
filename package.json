@@ -9,8 +9,8 @@
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "prepare": "husky",
-    "dev": "pnpm --filter @auk/common dev",
-    "dev:desktop": "pnpm --filter auk-desktop dev",
+    "dev": "pnpm dev:desktop",
+    "dev:desktop": "pnpm tauri dev",
     "check:workspace-scripts": "node scripts/check-workspace-scripts.mjs",
     "generate": "pnpm -r do-build-prod",
     "lint": "pnpm -r do-lint",
@@ -22,10 +22,16 @@
     "bump": "node scripts/bump-desktop-version.mjs",
     "tauri": "cross-env NODE_OPTIONS=--max-old-space-size=8192 pnpm --filter auk-desktop tauri",
     "cargo": "bash scripts/cargo-all.sh",
-    "verify:cli-e2e:online": "bash scripts/verify-cli-e2e-online.sh"
+    "verify:cli-e2e:online": "bash scripts/verify-cli-e2e-online.sh",
+    "website:dev": "pnpm --filter @auk/website dev",
+    "website:build": "pnpm --filter @auk/website build",
+    "website:check": "pnpm --filter @auk/website check",
+    "website:preview": "pnpm --filter @auk/website preview",
+    "workspace:tool": "node packages/auk-common/scripts/workspace-tool-runner.mjs"
   },
   "workspaces": [
-    "./packages/*"
+    "./packages/*",
+    "./website"
   ],
   "devDependencies": {
     "@commitlint/cli": "20.2.0",

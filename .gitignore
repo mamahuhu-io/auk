@@ -183,4 +183,10 @@ devenv.local.nix
 # pre-commit
 .pre-commit-config.yaml
 
+# Internal notes, design sources and legacy document snapshots stay out of the repository
 docs/
+output/
+website/migration/
+
+# Temporary read-only workspace tool bundles
+.workspace-tool-*/

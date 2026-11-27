@@ -1,0 +1,16 @@
+{
+  "collectionOrder": {
+    "graphql": [],
+    "rest": [
+      "collection-users"
+    ]
+  },
+  "extensions": {
+    "io.mamahuhu.example": {
+      "purpose": "local CI fixture"
+    }
+  },
+  "id": "workspace-personal-example",
+  "name": "Personal API example",
+  "version": 2
+}

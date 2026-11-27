@@ -12,8 +12,6 @@ vi.mock("~/platform", () => ({
   __esModule: true,
   platform: {
     platformFeatureFlags: {
-      exportAsGIST: false,
-      hasTelemetry: false,
       cookiesEnabled: false,
       promptAsUsingCookies: false,
       hasCookieBasedAuth: false,
@@ -162,28 +160,6 @@ describe("ScriptingInterceptorInspectorService", () => {
           severity: 2,
         })
       )
-    })
-
-    it("should NOT warn when using Agent interceptor with fetch APIs", () => {
-      const container = new TestContainer()
-
-      container.bindMock(KernelInterceptorService, {
-        getCurrentId: () => "agent",
-      })
-
-      const inspector = container.bind(ScriptingInterceptorInspectorService)
-
-      const req = ref({
-        ...getDefaultRESTRequest(),
-        preRequestScript: "await auk.fetch('https://api.example.com')",
-      })
-
-      const result = inspector.getInspections(req, ref(null))
-
-      // Should not have unsupported-interceptor warning
-      expect(
-        result.value.find((r) => r.id === "unsupported-interceptor")
-      ).toBeUndefined()
     })
 
     it("should NOT warn when using Browser interceptor with fetch APIs (unless same-origin)", () => {
@@ -398,30 +374,6 @@ describe("ScriptingInterceptorInspectorService", () => {
 
       const result = inspector.getInspections(req, ref(null))
 
-      expect(
-        result.value.find((r) => r.id === "same-origin-fetch-csrf")
-      ).toBeUndefined()
-    })
-
-    it("should NOT warn when using Agent interceptor (even with same-origin)", () => {
-      const container = new TestContainer()
-
-      container.bindMock(KernelInterceptorService, {
-        getCurrentId: () => "agent",
-      })
-
-      platform.platformFeatureFlags.hasCookieBasedAuth = true
-
-      const inspector = container.bind(ScriptingInterceptorInspectorService)
-
-      const req = ref({
-        ...getDefaultRESTRequest(),
-        preRequestScript: "await auk.fetch('/api/data')",
-      })
-
-      const result = inspector.getInspections(req, ref(null))
-
-      // Agent doesn't have CSRF concerns
       expect(
         result.value.find((r) => r.id === "same-origin-fetch-csrf")
       ).toBeUndefined()

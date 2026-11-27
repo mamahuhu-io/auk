@@ -1,0 +1,182 @@
+[
+  {
+    "name": "workspace-create",
+    "crop": [
+      670,
+      110,
+      1730,
+      1016
+    ],
+    "width": 1060,
+    "height": 906,
+    "page": "start/workspace"
+  },
+  {
+    "name": "workspace-switch",
+    "crop": [
+      1760,
+      0,
+      2336,
+      704
+    ],
+    "width": 576,
+    "height": 704,
+    "page": "workspace/manage"
+  },
+  {
+    "name": "git-config",
+    "crop": [
+      670,
+      110,
+      1730,
+      1368
+    ],
+    "width": 1060,
+    "height": 1258,
+    "page": "workspace/git"
+  },
+  {
+    "name": "git-sync",
+    "crop": [
+      510,
+      110,
+      1890,
+      1368
+    ],
+    "width": 1380,
+    "height": 1258,
+    "page": "workspace/git"
+  },
+  {
+    "name": "git-branches",
+    "crop": [
+      606,
+      110,
+      1794,
+      1020
+    ],
+    "width": 1188,
+    "height": 910,
+    "page": "workspace/git-branches"
+  },
+  {
+    "name": "git-history",
+    "crop": [
+      606,
+      110,
+      1794,
+      1070
+    ],
+    "width": 1188,
+    "height": 960,
+    "page": "workspace/git-branches"
+  },
+  {
+    "name": "git-conflicts",
+    "crop": [
+      104,
+      110,
+      2296,
+      760
+    ],
+    "width": 2192,
+    "height": 650,
+    "page": "workspace/git-conflicts"
+  },
+  {
+    "name": "environment-variables",
+    "crop": [
+      158,
+      110,
+      2242,
+      744
+    ],
+    "width": 2084,
+    "height": 634,
+    "page": "requests/variables"
+  },
+  {
+    "name": "environment-secrets",
+    "crop": [
+      158,
+      110,
+      2242,
+      744
+    ],
+    "width": 2084,
+    "height": 634,
+    "page": "requests/variables"
+  },
+  {
+    "name": "runner-config",
+    "crop": [
+      670,
+      110,
+      1730,
+      948
+    ],
+    "width": 1060,
+    "height": 838,
+    "page": "requests/runner"
+  },
+  {
+    "name": "runner-results",
+    "crop": [
+      96,
+      194,
+      1784,
+      660
+    ],
+    "width": 1688,
+    "height": 466,
+    "page": "requests/runner"
+  },
+  {
+    "name": "scripts-tests",
+    "crop": [
+      96,
+      260,
+      1784,
+      1240
+    ],
+    "width": 1688,
+    "height": 980,
+    "page": "requests/scripts"
+  },
+  {
+    "name": "graphql-query",
+    "crop": [
+      96,
+      98,
+      2400,
+      1340
+    ],
+    "width": 2304,
+    "height": 1242,
+    "page": "requests/graphql"
+  },
+  {
+    "name": "websocket",
+    "crop": [
+      96,
+      98,
+      2400,
+      990
+    ],
+    "width": 2304,
+    "height": 892,
+    "page": "requests/realtime"
+  },
+  {
+    "name": "import-export",
+    "crop": [
+      734,
+      110,
+      1666,
+      1020
+    ],
+    "width": 932,
+    "height": 910,
+    "page": "requests/import-export"
+  }
+]

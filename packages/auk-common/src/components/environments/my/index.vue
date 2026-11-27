@@ -8,7 +8,7 @@
       :placeholder="t('action.search')"
     />
     <div
-      class="sticky top-upperPrimaryStickyFold z-10 flex flex-1 flex-shrink-0 justify-between overflow-x-auto border-b border-dividerLight bg-primary"
+      class="sticky top-upperPrimaryStickyFold z-10 flex flex-wrap flex-1 shrink-0 items-center justify-between gap-1 border-b border-dividerLight bg-primary"
     >
       <AukButtonSecondary
         :icon="IconPlus"
@@ -19,7 +19,7 @@
       <div class="flex">
         <AukButtonSecondary
           v-tippy="{ theme: 'tooltip' }"
-          to="https://auk.mamahuhu.dev/documentation/features/environments"
+          to="https://auk.mamahuhu.io/docs/requests/variables/"
           blank
           :title="t('app.wiki')"
           :icon="IconHelpCircle"
@@ -117,7 +117,6 @@ import { defineActionHandler } from "~/helpers/actions"
 import { sortPersonalEnvironmentsAlphabetically } from "~/helpers/utils/sortEnvironmentsAlphabetically"
 import { HandleEnvChangeProp } from "../index.vue"
 import { Environment } from "@auk/data"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
 const colorMode = useColorMode()
@@ -158,15 +157,11 @@ const editingVariableName = ref("")
 const secretOptionSelected = ref(false)
 
 const displayModalAdd = async (shouldDisplay: boolean) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   action.value = "new"
   showModalDetails.value = shouldDisplay
 }
 const displayModalEdit = async (shouldDisplay: boolean) => {
   if (shouldDisplay) {
-    const isValidToken = await handleTokenValidation()
-    if (!isValidToken) return
     action.value = "edit"
   }
   showModalDetails.value = shouldDisplay
@@ -174,8 +169,6 @@ const displayModalEdit = async (shouldDisplay: boolean) => {
   if (!shouldDisplay) resetSelectedData()
 }
 const displayModalImportExport = async (shouldDisplay: boolean) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   showModalImportExport.value = shouldDisplay
 }
 const selectEnvironment = (index: number, environment: Environment) => {

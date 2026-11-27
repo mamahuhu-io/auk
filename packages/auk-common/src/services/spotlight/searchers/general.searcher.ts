@@ -7,9 +7,6 @@ import {
   StaticSpotlightSearcherService,
 } from "./base/static.searcher"
 
-import IconLinkedIn from "~icons/brands/linkedin"
-import IconTwitter from "~icons/brands/twitter"
-import IconDiscord from "~icons/brands/discord"
 import IconGitHub from "~icons/lucide/github"
 import IconBook from "~icons/lucide/book"
 import IconLifeBuoy from "~icons/lucide/life-buoy"
@@ -53,7 +50,7 @@ export class GeneralSpotlightSearcherService extends StaticSpotlightSearcherServ
       text: this.t("spotlight.general.open_docs"),
       alternates: ["docs", "documentation", "auk"],
       icon: markRaw(IconBook),
-      action: () => this.openURL("https://auk.mamahuhu.dev"),
+      action: () => this.openURL("https://auk.mamahuhu.io/docs/"),
     },
     open_keybindings: {
       text: this.t("spotlight.general.open_keybindings"),
@@ -67,25 +64,7 @@ export class GeneralSpotlightSearcherService extends StaticSpotlightSearcherServ
       text: this.t("spotlight.general.open_github"),
       alternates: ["repository", "github", "documentation", "auk"],
       icon: markRaw(IconGitHub),
-      action: () => this.openURL("https://auk.mamahuhu.io/github"),
-    },
-    link_twitter: {
-      text: [this.t("spotlight.general.social"), "Twitter"],
-      alternates: ["social", "twitter", "link"],
-      icon: markRaw(IconTwitter),
-      action: () => this.openURL("https://auk.mamahuhu.io/twitter"),
-    },
-    link_discord: {
-      text: [this.t("spotlight.general.social"), "Discord"],
-      alternates: ["social", "discord", "link"],
-      icon: markRaw(IconDiscord),
-      action: () => this.openURL("https://auk.mamahuhu.io/discord"),
-    },
-    link_linkedin: {
-      text: [this.t("spotlight.general.social"), "LinkedIn"],
-      alternates: ["social", "linkedin", "link"],
-      icon: markRaw(IconLinkedIn),
-      action: () => this.openURL("https://auk.mamahuhu.io/linkedin"),
+      action: () => this.openURL("https://github.com/mamahuhu-io/auk"),
     },
   })
 

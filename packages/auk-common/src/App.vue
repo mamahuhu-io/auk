@@ -11,10 +11,14 @@
     <Toaster rich-colors />
     <!-- First Run Wizard for onboarding -->
     <OnboardingFirstRunWizard />
+    <WorkspaceImportResult
+      class="fixed bottom-8 right-4 max-w-sm bg-primary z-30 shadow-lg"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import WorkspaceImportResult from "~/components/workspace/ImportResult.vue"
 import { ref } from "vue"
 import ErrorPage, { ErrorPageData } from "~/pages/_.vue"
 import { AUK_MODULES } from "@modules/."

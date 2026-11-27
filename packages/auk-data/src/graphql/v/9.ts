@@ -34,6 +34,7 @@ export type AukGQLAuth = z.infer<typeof AukGQLAuth>
 
 export const V9_SCHEMA = V8_SCHEMA.extend({
   v: z.literal(9),
+  _ref_id: z.string().optional(),
   auth: AukGQLAuth,
 })
 

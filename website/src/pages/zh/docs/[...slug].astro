@@ -1,0 +1,12 @@
+---
+import Document from '../../../components/Document.astro';
+import { documents } from '../../../lib/documents.mjs';
+export function getStaticPaths() {
+  return [
+    ...documents.filter(doc => doc.lang === 'zh').map(doc => ({ params: { slug: doc.slug }, props: { doc } })),
+  ];
+}
+const { doc, target } = Astro.props;
+if (target) return Astro.redirect(target);
+---
+<Document doc={doc} />

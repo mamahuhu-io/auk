@@ -1,3 +1,4 @@
+import { bindDocumentWorkspace } from "../workspace-usability"
 import { isEqual } from "lodash-es"
 import { getDefaultGQLRequest } from "~/helpers/graphql/default"
 import { AukGQLDocument, AukGQLSaveContext } from "~/helpers/graphql/document"
@@ -56,6 +57,7 @@ export class GQLTabService extends TabService<AukGQLDocument> {
   }
 
   public getTabRefWithSaveContext(ctx: AukGQLSaveContext) {
+    bindDocumentWorkspace({ saveContext: ctx })
     for (const tab of this.tabMap.values()) {
       if (isEqual(ctx, tab.document.saveContext)) return this.getTabRef(tab.id)
     }

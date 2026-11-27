@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Kopiér",
     "copy_interface_type": "Kopiér interfacetype",
-    "copy_user_id": "Kopiér brugerautentifikationstoken",
-    "developer_option": "Udviklermuligheder",
-    "developer_option_description": "Udviklingsværktøjer, der hjælper med udvikling og vedligeholdelse af Auk.",
     "discord": "Discord",
     "documentation": "Dokumentation",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Tilslut dig vores Discord-fællesskab",
     "keyboard_shortcuts": "Tastaturgenveje",
     "name": "Auk",
-    "new_version_found": "Ny version fundet. Opdatér for at opdatere.",
-    "open_in_auk": "Åbn i Auk",
     "options": "Indstillinger",
     "proxy_privacy_policy": "Proxy privatlivspolitik",
     "reload": "Genindlæs",
@@ -105,27 +100,6 @@
     "whats_new": "Hvad er nyt?",
     "see_whats_new": "Se hvad der er nyt",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Konto eksisterer med andre legitimationsoplysninger - Log ind for at forbinde begge konti",
-    "all_sign_in_options": "Alle loginmuligheder",
-    "continue_with_auth_provider": "Fortsæt med {provider}",
-    "continue_with_email": "Fortsæt med e-mail",
-    "continue_with_github": "Fortsæt med GitHub",
-    "continue_with_github_enterprise": "Fortsæt med GitHub Enterprise",
-    "continue_with_google": "Fortsæt med Google",
-    "continue_with_microsoft": "Fortsæt med Microsoft",
-    "email": "E-mail",
-    "logged_out": "Logget ud",
-    "login": "Log ind",
-    "login_success": "Logget ind med succes",
-    "login_to_auk": "Log ind på Auk",
-    "logout": "Log ud",
-    "re_enter_email": "Indtast e-mail igen",
-    "send_magic_link": "Send et magisk link",
-    "sync": "Synkroniser",
-    "we_sent_magic_link": "Vi har sendt dig et magisk link!",
-    "we_sent_magic_link_description": "Tjek din indbakke - vi har sendt en e-mail til {email}. Den indeholder et magisk link, der vil logge dig ind."
   },
   "authorization": {
     "generate_token": "Generer token",
@@ -203,17 +177,14 @@
   "confirm": {
     "close_unsaved_tab": "Er du sikker på, at du vil lukke denne fane?",
     "close_unsaved_tabs": "Er du sikker på, at du vil lukke alle faner? {count} ikke-gemte faner vil gå tabt.",
-    "logout": "Er du sikker på, at du vil logge ud?",
     "remove_collection": "Er du sikker på, at du permanent vil slette denne samling?",
     "remove_environment": "Er du sikker på, at du permanent vil slette dette miljø?",
     "remove_folder": "Er du sikker på, at du permanent vil slette denne mappe?",
     "remove_history": "Er du sikker på, at du permanent vil slette al historik?",
     "remove_request": "Er du sikker på, at du permanent vil slette denne anmodning?",
     "remove_shared_request": "Er du sikker på, at du permanent vil slette denne delte anmodning?",
-    "remove_telemetry": "Er du sikker på, at du vil fravælge telemetri?",
     "request_change": "Er du sikker på, at du vil kassere den nuværende anmodning, ikke-gemte ændringer vil gå tabt.",
     "save_unsaved_tab": "Vil du gemme ændringer foretaget i denne fane?",
-    "sync": "Vil du gendanne dit arbejdsområde fra skyen? Dette vil kassere dit lokale fremskridt.",
     "delete_access_token": "Er du sikker på, at du vil slette adgangstokenet {tokenLabel}?"
   },
   "context_menu": {
@@ -262,17 +233,13 @@
     "folder": "Mappe er tom",
     "headers": "Denne anmodning har ingen headers",
     "history": "Historik er tom",
-    "invites": "Invitationsliste er tom",
     "members": "Arbejdsområde er tomt",
     "parameters": "Denne anmodning har ingen parametre",
-    "pending_invites": "Der er ingen ventende invitationer til dette arbejdsområde",
-    "profile": "Log ind for at se din profil",
     "protocols": "Protokoller er tomme",
     "request_variables": "Denne anmodning har ingen anmodningsvariabler",
     "schema": "Forbind til et GraphQL-endepunkt for at se skema",
     "secret_environments": "Hemmeligheder synkroniseres ikke til Auk",
     "shared_requests": "Delte anmodninger er tomme",
-    "shared_requests_logout": "Log ind for at se dine delte anmodninger eller opret en ny",
     "subscription": "Abonnementer er tomme",
     "tests": "Der er ingen tests for denne anmodning",
     "access_tokens": "Adgangstokens er tomme"
@@ -322,8 +289,6 @@
     "check_how_to_add_origin": "Tjek hvordan du kan tilføje en oprindelse",
     "curl_invalid_format": "cURL er ikke formateret korrekt",
     "danger_zone": "Farligt område",
-    "delete_account": "Din konto er i øjeblikket ejer af disse arbejdsområder:",
-    "delete_account_description": "Du skal enten fjerne dig selv, overføre ejerskab eller slette disse arbejdsområder, før du kan slette din konto.",
     "empty_email_address": "E-mailadresse må ikke være tom",
     "empty_profile_name": "Profilnavn kan ikke være tomt",
     "empty_req_name": "Tomt anmodningsnavn",
@@ -343,7 +308,6 @@
     "no_environments_to_export": "Ingen miljøer at eksportere. Opret venligst et miljø for at komme i gang.",
     "no_results_found": "Ingen matches fundet",
     "page_not_found": "Denne side kunne ikke findes",
-    "please_install_extension": "Installer venligst udvidelsen og tilføj oprindelse til udvidelsen.",
     "proxy_error": "Proxy-fejl",
     "same_email_address": "Opdateret e-mailadresse er den samme som den aktuelle e-mailadresse",
     "same_profile_name": "Opdateret profilnavn er det samme som det nuværende profilnavn",
@@ -357,11 +321,7 @@
   },
   "export": {
     "as_json": "Eksportér som JSON",
-    "create_secret_gist": "Opret hemmelig Gist",
-    "create_secret_gist_tooltip_text": "Eksportér som hemmelig Gist",
     "failed": "Noget gik galt under eksport",
-    "secret_gist_success": "Eksporteret som hemmelig Gist med succes",
-    "require_github": "Log ind med GitHub for at oprette hemmelig gist",
     "title": "Eksportér",
     "success": "Eksporteret med succes"
   },
@@ -397,7 +357,6 @@
   },
   "header": {
     "install_pwa": "Installér app",
-    "login": "Log ind",
     "save_workspace": "Gem mit arbejdsområde"
   },
   "helpers": {
@@ -476,12 +435,7 @@
       "network_error": "Tjek venligst din netværksforbindelse."
     },
     "title": "Inspektør",
-    "url": {
-      "extension_not_installed": "Udvidelse ikke installeret.",
-      "extension_unknown_origin": "Sørg for, at du har tilføjet API-endepunktets oprindelse til Auk Browser Extension-listen.",
-      "extention_enable_action": "Aktivér browserudvidelse",
-      "extention_not_enabled": "Udvidelse ikke aktiveret."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Skjul eller udvid samlinger",
@@ -496,8 +450,7 @@
     "confirm": "Bekræft",
     "customize_request": "Tilpas anmodning",
     "edit_request": "Redigér anmodning",
-    "import_export": "Import / Eksport",
-    "share_request": "Del anmodning"
+    "import_export": "Import / Eksport"
   },
   "mqtt": {
     "already_subscribed": "Du abonnerer allerede på dette emne.",
@@ -542,21 +495,6 @@
     "learn": "Læs dokumentation",
     "script": "Pre-Request Script",
     "snippets": "Snippets"
-  },
-  "profile": {
-    "app_settings": "App-indstillinger",
-    "default_auk_displayname": "Unavngivet bruger",
-    "editor": "Redaktør",
-    "editor_description": "Redaktører kan tilføje, redigere og slette anmodninger.",
-    "email_verification_mail": "En bekræftelses-e-mail er blevet sendt til din e-mailadresse. Klik venligst på linket for at bekræfte din e-mailadresse.",
-    "no_permission": "Du har ikke tilladelse til at udføre denne handling.",
-    "owner": "Ejer",
-    "owner_description": "Ejere kan tilføje, redigere og slette anmodninger, samlinger og arbejdsområdemedlemmer.",
-    "roles": "Roller",
-    "roles_description": "Roller bruges til at kontrollere adgang til de delte samlinger.",
-    "updated": "Profil opdateret",
-    "viewer": "Betragter",
-    "viewer_description": "Betragtere kan kun se og bruge anmodninger."
   },
   "remove": {
     "star": "Fjern stjerne"
@@ -605,15 +543,13 @@
     "saved": "Anmodning gemt",
     "share": "Del",
     "share_description": "Del Auk med dine venner",
-    "share_request": "Del anmodning",
     "stop": "Stop",
     "title": "Anmodning",
     "type": "Anmodningstype",
     "url": "URL",
     "url_placeholder": "Indtast en URL eller indsæt en cURL-kommando",
     "variables": "Variabler",
-    "view_my_links": "Se mine links",
-    "generate_name_error": "Kunne ikke generere anmodningsnavn."
+    "view_my_links": "Se mine links"
   },
   "response": {
     "audio": "Lyd",
@@ -636,9 +572,6 @@
   },
   "settings": {
     "accent_color": "Accentfarve",
-    "account": "Konto",
-    "account_deleted": "Din konto er blevet slettet",
-    "account_description": "Tilpas dine kontoindstillinger.",
     "account_email_description": "Din primære e-mailadresse.",
     "account_name_description": "Dette er dit visningsnavn.",
     "additional": "Yderligere indstillinger",
@@ -646,15 +579,10 @@
     "black_mode": "Sort",
     "choose_language": "Vælg sprog",
     "dark_mode": "Mørk",
-    "delete_account": "Slet konto",
-    "delete_account_description": "Når du sletter din konto, vil alle dine data blive permanent slettet. Denne handling kan ikke fortrydes.",
     "expand_navigation": "Udvid navigation",
     "experiments": "Eksperimenter",
     "experiments_notice": "Dette er en samling af eksperimenter, vi arbejder på, som måske viser sig at være nyttige, sjove, begge dele eller ingen af delene. De er ikke endelige og er måske ikke stabile, så hvis noget overdrevent mærkeligt sker, så gå ikke i panik. Bare sluk for det. Spøg til side, ",
     "extension_ver_not_reported": "Ikke rapporteret",
-    "extension_version": "Udvidelses version",
-    "extensions": "Browserudvidelse",
-    "extensions_use_toggle": "Brug browserudvidelsen til at sende anmodninger (hvis til stede)",
     "follow": "Følg os",
     "interceptor": "Interceptor",
     "interceptor_description": "Middleware mellem applikation og API'er.",
@@ -673,15 +601,11 @@
     "short_codes": "Korte koder",
     "short_codes_description": "Korte koder, som blev oprettet af dig.",
     "sidebar_on_left": "Sidebjælke til venstre",
-    "ai_experiments": "AI-eksperimenter",
     "sync": "Synkroniser",
     "sync_collections": "Samlinger",
-    "sync_description": "Disse indstillinger synkroniseres til skyen.",
     "sync_environments": "Miljøer",
     "sync_history": "Historik",
     "system_mode": "System",
-    "telemetry": "Telemetri",
-    "telemetry_helps_us": "Telemetri hjælper os med at personliggøre vores operationer og levere den bedste oplevelse til dig.",
     "theme": "Tema",
     "theme_description": "Tilpas dit applikationstema.",
     "use_experimental_url_bar": "Brug eksperimentel URL-bar med miljøfremhævning",
@@ -757,7 +681,6 @@
       "save_request": "Gem anmodning",
       "save_to_collections": "Gem til samlinger",
       "send_request": "Send anmodning",
-      "share_request": "Del anmodning",
       "show_code": "Generér kodesnippet",
       "title": "Anmodning"
     },
@@ -861,7 +784,6 @@
     "workspace": {
       "delete": "Slet nuværende arbejdsområde",
       "edit": "Redigér nuværende arbejdsområde",
-      "invite": "Invitér folk til arbejdsområde",
       "new": "Opret nyt arbejdsområde",
       "switch_to_personal": "Skift til dit personlige arbejdsområde",
       "title": "Arbejdsområder"
@@ -870,8 +792,7 @@
       "try": "Prøv",
       "import_collections": "Importér samlinger",
       "create_environment": "Opret miljø",
-      "create_workspace": "Opret arbejdsområde",
-      "share_request": "Del anmodning"
+      "create_workspace": "Opret arbejdsområde"
     }
   },
   "sse": {
@@ -952,7 +873,6 @@
     "shared_requests": "Delte anmodninger",
     "codegen": "Generér kode",
     "code_snippet": "Kodesnippet",
-    "share_tab_request": "Del fanens anmodning",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Tests",
@@ -1083,31 +1003,7 @@
     "personal_workspace_access_limitation": "Personlige adgangstokens kan ikke få adgang til dit personlige arbejdsområde."
   },
   "site_protection": {
-    "login_to_continue": "Log ind for at fortsætte",
-    "login_to_continue_description": "Du skal være logget ind for at få adgang til denne Auk Enterprise-instans.",
     "error_fetching_site_protection_status": "Noget gik galt under hentning af sitebeskyttelsesstatus"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personlige adgangstokens",
-    "section_description": "Personlige adgangstokens hjælper dig i øjeblikket med at forbinde CLI'en til din Auk-konto",
-    "last_used_on": "Sidst brugt den",
-    "expires_on": "Udløber den",
-    "no_expiration": "Ingen udløbsdato",
-    "expired": "Udløbet",
-    "copy_token_warning": "Sørg for at kopiere dit personlige adgangstoken nu. Du vil ikke kunne se det igen!",
-    "token_purpose": "Hvad er dette token til?",
-    "expiration_label": "Udløb",
-    "scope_label": "Omfang",
-    "workspace_read_only_access": "Skrivebeskyttet adgang til arbejdsområdedata.",
-    "personal_workspace_access_limitation": "Personlige adgangstokens kan ikke få adgang til dit personlige arbejdsområde.",
-    "generate_token": "Generér token",
-    "invalid_label": "Angiv venligst en etiket for tokenet",
-    "no_expiration_verbose": "Dette token vil aldrig udløbe!",
-    "token_expires_on": "Dette token udløber den",
-    "generate_new_token": "Generér nyt token",
-    "generate_modal_title": "Nyt personligt adgangstoken",
-    "deletion_success": "Adgangstokenet {label} er blevet slettet"
   },
   "collection_runner": {
     "collection_id": "Samlings-ID",
@@ -1117,14 +1013,9 @@
     "include_active_environment": "Inkludér aktivt miljø:",
     "cli": "CLI",
     "ui": "Løber (kommer snart)",
-    "cli_command_generation_description_cloud": "Kopiér nedenstående kommando og kør den fra CLI'en. Angiv venligst et personligt adgangstoken.",
     "cli_command_generation_description_sh": "Kopiér nedenstående kommando og kør den fra CLI'en. Angiv venligst et personligt adgangstoken og verificér den genererede SH-instans serveradresse.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Kopiér nedenstående kommando og kør den fra CLI'en. Angiv venligst et personligt adgangstoken og SH-instansens serveradresse.",
     "run_collection": "Kør samling"
-  },
-  "ai_experiments": {
-    "generate_request_name": "Generér anmodningsnavn ved hjælp af AI",
-    "generate_or_modify_request_body": "Generér eller modificér anmodning meddelelse"
   },
   "onboarding": {
     "welcome": "Velkommen",

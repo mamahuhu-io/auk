@@ -87,7 +87,7 @@ pub fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     } else if event.id() == "open_settings" {
         let _ = app.emit("menu-open-settings", ());
     } else if event.id() == "open_documentation" {
-        let _ = crate::util::open_link("https://auk.mamahuhu.dev");
+        let _ = crate::util::open_link("https://auk.mamahuhu.io/docs/");
     } else if event.id() == "open_source_code" {
         let _ = crate::util::open_link("https://github.com/mamahuhu-io/auk");
     } else if event.id() == "open_release_notes" {

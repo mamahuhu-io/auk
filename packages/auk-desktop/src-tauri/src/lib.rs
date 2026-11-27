@@ -126,6 +126,22 @@ async fn setup_version_backup(app: &tauri::App) -> Result<(), AukError> {
 /// It basically trigger `RunEvent::ExitRequested`
 /// followed by `RunEvent::Exit` events.
 /// See https://docs.rs/tauri/latest/tauri/struct.AppHandle.html#method.exit
+static EXIT_ALLOWED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+static GUARD_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static REQUESTED_EXIT_CODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+#[tauri::command]
+fn register_workspace_close_guard() {
+    GUARD_READY.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn finish_guarded_quit(app: tauri::AppHandle) {
+    EXIT_ALLOWED.store(true, std::sync::atomic::Ordering::SeqCst);
+    app.exit(REQUESTED_EXIT_CODE.load(std::sync::atomic::Ordering::SeqCst));
+}
+
 #[tauri::command]
 fn quit_app(app: tauri::AppHandle) -> Result<(), String> {
     tracing::info!("Quit command received, shutting down application");
@@ -196,6 +212,8 @@ pub fn run() {
             is_portable,
             auk_auth_port,
             quit_app,
+            finish_guarded_quit,
+            register_workspace_close_guard,
             backup::check_and_backup_on_version_change,
             credential::store_credential,
             credential::get_credential,
@@ -208,6 +226,7 @@ pub fn run() {
             updater::is_portable_mode,
             menu::set_app_menu,
             oauth::oauth_http_request,
+            path::canonical_workspace_path,
             path::get_config_dir,
             path::get_latest_dir,
             path::get_instance_dir,
@@ -215,9 +234,22 @@ pub fn run() {
             path::get_backup_dir,
             path::get_logs_dir,
         ])
-        .run(tauri::generate_context!());
+        .build(tauri::generate_context!());
 
-    if let Err(e) = app {
-        tracing::error!(error = %e, "Error while running Auk Desktop");
+    match app {
+        Ok(app) => app.run(|handle, event| {
+            if let tauri::RunEvent::ExitRequested { api, code, .. } = event {
+                use tauri::{Emitter, Manager};
+                if GUARD_READY.load(std::sync::atomic::Ordering::SeqCst)
+                    && !EXIT_ALLOWED.load(std::sync::atomic::Ordering::SeqCst)
+                    && !handle.webview_windows().is_empty()
+                {
+                    REQUESTED_EXIT_CODE.store(code.unwrap_or(0), std::sync::atomic::Ordering::SeqCst);
+                    api.prevent_exit();
+                    let _ = handle.emit("auk:quit-requested", ());
+                }
+            }
+        }),
+        Err(e) => tracing::error!(error = %e, "Error while running Auk Desktop"),
     }
 }

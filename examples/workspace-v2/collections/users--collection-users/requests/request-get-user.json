@@ -1,0 +1,26 @@
+{
+  "definition": {
+    "auth": {
+      "authActive": true,
+      "authType": "inherit"
+    },
+    "body": {
+      "body": null,
+      "contentType": null
+    },
+    "description": null,
+    "endpoint": "<<base_url>>/users/1",
+    "headers": [],
+    "method": "GET",
+    "params": [],
+    "preRequestScript": "",
+    "requestVariables": [],
+    "responses": {},
+    "testScript": "",
+    "v": "17"
+  },
+  "id": "request-get-user",
+  "name": "Get user",
+  "protocol": "rest",
+  "version": 2
+}

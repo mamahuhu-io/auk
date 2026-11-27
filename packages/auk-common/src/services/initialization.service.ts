@@ -1,15 +1,11 @@
 import { Service } from "dioc"
 import * as E from "fp-ts/Either"
-
+import { getKernelMode } from "@auk/kernel"
 import { PersistenceService } from "~/services/persistence"
 import { RESTTabService } from "~/services/tab/rest"
 import { GQLTabService } from "~/services/tab/graphql"
 import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
-
-import { platform } from "~/platform"
 import { NativeKernelInterceptorService } from "~/platform/std/kernel-interceptors/native"
-
-import { getKernelMode } from "@auk/kernel"
 
 type InitEvent =
   | { type: "STORE_READY" }
@@ -17,18 +13,12 @@ type InitEvent =
   | { type: "PERSISTENCE_LATER_READY" }
   | { type: "TABS_READY" }
   | { type: "NATIVE_KERNEL_NETWORKING_READY" }
-  | { type: "AUTH_READY" }
-  | { type: "SYNC_READY" }
   | { type: "ALL_READY" }
 
-/**
- * Service responsible for coordinating the initialization sequence.
- * Simplified for local-only mode - no backend client initialization.
- */
+/** Coordinates local persistence, networking and tabs without a product account. */
 export class InitializationService extends Service<InitEvent> {
   public static readonly ID = "INITIALIZATION_SERVICE"
 
-  // Use lazy binding to avoid circular dependency
   private get persistenceService() {
     return this.bind(PersistenceService)
   }
@@ -50,120 +40,77 @@ export class InitializationService extends Service<InitEvent> {
     persistenceFirst: false,
     tabs: false,
     nativeKernelNetworking: false,
-    auth: false,
-    sync: false,
     persistenceLater: false,
   }
+  private preparing?: Promise<void>
+  private finishing?: Promise<void>
 
-  private async initStore() {
-    const result = await this.persistenceService.init()
-
-    if (E.isLeft(result)) {
-      throw new Error(`Store initialization failed: ${result.left.message}`)
+  public initPre(): Promise<void> {
+    if (!this.preparing) {
+      this.preparing = this.prepare().catch((error) => {
+        this.preparing = undefined
+        throw error
+      })
     }
-
-    this.initState.store = true
-    this.emit({ type: "STORE_READY" })
+    return this.preparing
   }
 
-  private async initPersistenceFirst() {
+  private async prepare() {
     if (!this.initState.store) {
-      throw new Error("Cannot initialize persistence before store")
+      const result = await this.persistenceService.init()
+      if (E.isLeft(result)) throw new Error("LOCAL_STORE_INIT_FAILED")
+      this.initState.store = true
+      this.emit({ type: "STORE_READY" })
     }
-
-    await this.persistenceService.setupFirst()
-
-    this.initState.persistenceFirst = true
-    this.emit({ type: "PERSISTENCE_FIRST_READY" })
-  }
-
-  private async initTabs() {
     if (!this.initState.persistenceFirst) {
-      throw new Error("Cannot initialize tabs before persistence")
+      await this.persistenceService.setupFirst()
+      this.initState.persistenceFirst = true
+      this.emit({ type: "PERSISTENCE_FIRST_READY" })
     }
-
-    await Promise.all([this.restTabService.init(), this.gqlTabService.init()])
-
-    this.initState.tabs = true
-    this.emit({ type: "TABS_READY" })
-  }
-
-  private async initNativeKernelNetworking() {
-    this.interceptorService.register(this.nativeInterceptorService)
-    this.interceptorService.setActive("native")
-
-    this.initState.nativeKernelNetworking = true
-    this.emit({ type: "NATIVE_KERNEL_NETWORKING_READY" })
-  }
-
-  private async initAuth() {
     if (
       getKernelMode() === "desktop" &&
       !this.initState.nativeKernelNetworking
     ) {
-      throw new Error(
-        "Cannot initialize auth on desktop before native networking"
-      )
+      this.interceptorService.register(this.nativeInterceptorService)
+      this.interceptorService.setActive("native")
+      this.initState.nativeKernelNetworking = true
+      this.emit({ type: "NATIVE_KERNEL_NETWORKING_READY" })
     }
-
-    if (!this.initState.persistenceFirst || !this.initState.tabs) {
-      throw new Error("Cannot initialize auth before persistence and tabs")
+    if (!this.initState.tabs) {
+      await Promise.all([this.restTabService.init(), this.gqlTabService.init()])
+      this.initState.tabs = true
+      this.emit({ type: "TABS_READY" })
     }
-
-    await platform.auth.performAuthInit()
-
-    this.initState.auth = true
-    this.emit({ type: "AUTH_READY" })
   }
 
-  private async initPersistenceLater() {
-    if (!this.initState.persistenceFirst) {
-      throw new Error("Cannot initialize persistence before store")
+  public initPost(): Promise<void> {
+    if (!this.initState.persistenceFirst || !this.initState.tabs) {
+      return Promise.reject(new Error("LOCAL_STARTUP_NOT_PREPARED"))
     }
+    if (!this.finishing) {
+      this.finishing = this.finish().catch((error) => {
+        this.finishing = undefined
+        throw error
+      })
+    }
+    return this.finishing
+  }
 
+  private async finish() {
     await this.persistenceService.setupLater()
-
     this.initState.persistenceLater = true
     this.emit({ type: "PERSISTENCE_LATER_READY" })
-  }
-
-  private async initSync() {
-    if (!this.initState.auth) {
-      throw new Error("Cannot initialize remaining services before auth")
-    }
-
-    await Promise.all([
-      platform.sync.settings.initSettingsSync(),
-      platform.sync.collections.initCollectionsSync(),
-      platform.sync.history.initHistorySync(),
-      platform.sync.environments.initEnvironmentsSync(),
-      platform.analytics?.initAnalytics(),
-    ])
-
-    this.emit({ type: "SYNC_READY" })
-  }
-
-  public async initPre() {
-    await this.initStore()
-    await this.initPersistenceFirst()
-
-    if (getKernelMode() === "desktop") {
-      await this.initNativeKernelNetworking()
-    }
-
-    await this.initTabs()
-  }
-
-  public async initAuthAndSync() {
-    await this.initAuth()
-    await this.initSync()
-  }
-
-  public async initPost() {
-    await this.initPersistenceLater()
+    this.emit({ type: "ALL_READY" })
   }
 
   public isInitialized() {
-    return Object.values(this.initState).every(Boolean)
+    const { store, persistenceFirst, tabs, persistenceLater } = this.initState
+    return (
+      store &&
+      persistenceFirst &&
+      tabs &&
+      persistenceLater &&
+      (getKernelMode() !== "desktop" || this.initState.nativeKernelNetworking)
+    )
   }
 }

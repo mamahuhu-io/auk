@@ -7,34 +7,21 @@
     @close="hideModal"
   >
     <template #body>
+      <p class="px-4 text-xs">
+        {{ t("usability.save_target", { name: localWorkspace?.name ?? "—" }) }}
+      </p>
       <div class="flex flex-col">
         <div class="flex gap-1">
           <AukSmartInput
             v-model="requestName"
-            class="flex-grow"
+            class="min-w-0 flex-grow"
             styles="relative flex"
             placeholder=" "
             :label="t('request.name')"
             input-styles="floating-input"
             @submit="saveRequestAs"
           />
-          <AukButtonSecondary
-            v-if="canDoRequestNameGeneration"
-            v-tippy="{ theme: 'tooltip' }"
-            :icon="IconSparkle"
-            :disabled="isGenerateRequestNamePending"
-            class="rounded-md"
-            :class="{
-              'animate-pulse': isGenerateRequestNamePending,
-            }"
-            :title="t('ai_experiments.generate_request_name')"
-            @click="
-              async () => {
-                await generateRequestName(requestContext)
-                submittedFeedback = false
-              }
-            "
-          />
+
         </div>
 
         <label class="p-4">
@@ -56,8 +43,8 @@
       </div>
     </template>
     <template #footer>
-      <div class="flex justify-between items-center w-full">
-        <div class="flex space-x-2">
+      <div class="flex flex-wrap justify-between items-center gap-2 w-full">
+        <div class="flex flex-wrap gap-2">
           <AukButtonPrimary
             :label="`${t('action.save')}`"
             :loading="modalLoadingState"
@@ -72,50 +59,16 @@
           />
         </div>
 
-        <div
-          v-if="lastTraceID && !submittedFeedback"
-          class="flex items-center gap-2"
-        >
-          <p>{{ t("ai_experiments.feedback_cta_request_name") }}</p>
-          <template v-if="!isSubmitFeedbackPending">
-            <AukButtonSecondary
-              :icon="IconThumbsUp"
-              outline
-              @click="
-                async () => {
-                  if (lastTraceID) {
-                    await submitFeedback('positive', lastTraceID)
-                    submittedFeedback = true
-                  }
-                }
-              "
-            />
-            <AukButtonSecondary
-              :icon="IconThumbsDown"
-              outline
-              @click="
-                async () => {
-                  if (lastTraceID) {
-                    await submitFeedback('negative', lastTraceID)
-                    submittedFeedback = true
-                  }
-                }
-              "
-            />
-          </template>
-          <template v-else>
-            <AukSmartSpinner />
-          </template>
-        </div>
-        <div v-if="submittedFeedback">
-          <p>{{ t("ai_experiments.feedback_thank_you") }}</p>
-        </div>
+
+
       </div>
     </template>
   </AukSmartModal>
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceStore } from "~/store/workspace"
+import { currentWorkspaceIdentity } from "~/services/workspace-usability"
 import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
 import { AukGQLRequest, AukRESTRequest, isAukRESTRequest } from "@auk/data"
@@ -123,10 +76,6 @@ import { computedWithControl } from "@vueuse/core"
 import { useService } from "dioc/vue"
 import { cloneDeep } from "lodash-es"
 import { computed, nextTick, reactive, ref, watch } from "vue"
-import {
-  useRequestNameGeneration,
-  useSubmitFeedback,
-} from "~/composables/ai-experiments"
 import { Picked } from "~/helpers/types/AukPicked"
 import {
   cascadeParentCollectionForProperties,
@@ -135,13 +84,9 @@ import {
   saveGraphqlRequestAs,
   saveRESTRequestAs,
 } from "~/store/collections"
-import { platform } from "~/platform"
+
 import { GQLTabService } from "~/services/tab/graphql"
 import { RESTTabService } from "~/services/tab/rest"
-import IconSparkle from "~icons/lucide/sparkles"
-import IconThumbsDown from "~icons/lucide/thumbs-down"
-import IconThumbsUp from "~icons/lucide/thumbs-up"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
 const toast = useToast()
@@ -198,42 +143,7 @@ const reqName = computed(() => {
   return gqlRequestName.value
 })
 
-const requestContext = computed(() => {
-  if (props.request) {
-    return props.request
-  }
-
-  if (
-    props.mode === "rest" &&
-    RESTTabs.currentActiveTab.value.document.type === "request"
-  ) {
-    return RESTTabs.currentActiveTab.value.document.request
-  }
-
-  return GQLTabs.currentActiveTab.value.document.request
-})
-
 const requestName = ref(reqName.value)
-
-const {
-  canDoRequestNameGeneration,
-  generateRequestName,
-  isGenerateRequestNamePending,
-  lastTraceID,
-} = useRequestNameGeneration(requestName)
-
-watch(
-  () => props.show,
-  (newVal) => {
-    if (!newVal) {
-      submittedFeedback.value = false
-      lastTraceID.value = null
-    }
-  }
-)
-
-const submittedFeedback = ref(false)
-const { submitFeedback, isSubmitFeedbackPending } = useSubmitFeedback()
 
 watch(
   () => [RESTTabs.currentActiveTab.value, GQLTabs.currentActiveTab.value],
@@ -262,8 +172,16 @@ const collectionsType = ref<CollectionType>({
   type: "my-collections",
 })
 
+const localWorkspace = useWorkspaceStore().currentWorkspace
 const picked = ref<Picked | null>(null)
 
+watch(
+  () => localWorkspace.value?.instanceId ?? localWorkspace.value?.id,
+  () => {
+    picked.value = null
+    requestData.collectionIndex = undefined
+  }
+)
 const modalLoadingState = ref(false)
 
 // Resets
@@ -290,9 +208,6 @@ const onSelect = (pickedVal: Picked | null) => {
 }
 
 const saveRequestAs = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
-
   if (!requestName.value) {
     toast.error(`${t("error.empty_req_name")}`)
     return
@@ -331,6 +246,7 @@ const saveRequestAs = async () => {
       isDirty: false,
       type: "request",
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: `${picked.value.collectionIndex}`,
         requestIndex: insertionIndex,
@@ -343,13 +259,6 @@ const saveRequestAs = async () => {
         `${picked.value.collectionIndex}`,
         "rest"
       )
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: true,
-      platform: "rest",
-      workspaceType: "personal",
-    })
 
     requestSaved()
   } else if (picked.value.pickedType === "my-folder") {
@@ -366,6 +275,7 @@ const saveRequestAs = async () => {
       isDirty: false,
       type: "request",
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: picked.value.folderPath,
         requestIndex: insertionIndex,
@@ -374,13 +284,6 @@ const saveRequestAs = async () => {
 
     RESTTabs.currentActiveTab.value.document.inheritedProperties =
       cascadeParentCollectionForProperties(picked.value.folderPath, "rest")
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: true,
-      platform: "rest",
-      workspaceType: "personal",
-    })
 
     requestSaved()
   } else if (picked.value.pickedType === "my-request") {
@@ -398,6 +301,7 @@ const saveRequestAs = async () => {
       isDirty: false,
       type: "request",
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: picked.value.folderPath,
         requestIndex: picked.value.requestIndex,
@@ -406,13 +310,6 @@ const saveRequestAs = async () => {
 
     RESTTabs.currentActiveTab.value.document.inheritedProperties =
       cascadeParentCollectionForProperties(picked.value.folderPath, "rest")
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: false,
-      platform: "rest",
-      workspaceType: "personal",
-    })
 
     requestSaved()
   } else if (picked.value.pickedType === "gql-my-request") {
@@ -427,18 +324,12 @@ const saveRequestAs = async () => {
       request: requestUpdated as AukGQLRequest,
       isDirty: false,
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: picked.value.folderPath,
         requestIndex: picked.value.requestIndex,
       },
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: false,
-      platform: "gql",
-      workspaceType: "personal",
-    })
 
     GQLTabs.currentActiveTab.value.document.inheritedProperties =
       cascadeParentCollectionForProperties(picked.value.folderPath, "graphql")
@@ -455,18 +346,12 @@ const saveRequestAs = async () => {
       request: requestUpdated as AukGQLRequest,
       isDirty: false,
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: picked.value.folderPath,
         requestIndex: insertionIndex,
       },
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: true,
-      platform: "gql",
-      workspaceType: "personal",
-    })
 
     GQLTabs.currentActiveTab.value.document.inheritedProperties =
       cascadeParentCollectionForProperties(picked.value.folderPath, "graphql")
@@ -483,18 +368,12 @@ const saveRequestAs = async () => {
       request: requestUpdated as AukGQLRequest,
       isDirty: false,
       saveContext: {
+        workspaceInstanceId: currentWorkspaceIdentity(),
         originLocation: "user-collection",
         folderPath: `${picked.value.collectionIndex}`,
         requestIndex: insertionIndex,
       },
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_SAVE_REQUEST",
-      createdNow: true,
-      platform: "gql",
-      workspaceType: "personal",
-    })
 
     GQLTabs.currentActiveTab.value.document.inheritedProperties =
       cascadeParentCollectionForProperties(

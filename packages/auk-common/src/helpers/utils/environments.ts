@@ -1,3 +1,4 @@
+import { WorkspaceExecutionService } from "~/services/workspace-execution.service"
 import { Environment } from "@auk/data"
 import { cloneDeep } from "lodash-es"
 
@@ -67,9 +68,13 @@ const unWrapEnvironments = (
     }
   )
 
+  const resolved = getService(WorkspaceExecutionService).resolve(selected)
   return {
     global: resolvedGlobalWithSecrets,
-    selected: resolvedSelectedWithSecrets,
+    selected:
+      selected.variables.length && selected.variables.every((v) => v.id)
+        ? resolved.variables
+        : resolvedSelectedWithSecrets,
   }
 }
 

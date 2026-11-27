@@ -1,0 +1,16 @@
+{
+  "v": "17",
+  "_ref_id": "request-get-user",
+  "name": "Get user",
+  "method": "GET",
+  "endpoint": "https://example.test/users/1",
+  "params": [],
+  "headers": [],
+  "body": { "contentType": null, "body": null },
+  "auth": { "authType": "inherit", "authActive": true },
+  "preRequestScript": "",
+  "testScript": "",
+  "requestVariables": [],
+  "responses": {},
+  "description": null
+}

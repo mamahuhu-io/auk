@@ -1,7 +1,6 @@
 import { BehaviorSubject, Subject } from "rxjs"
 import { SIOClientV2, SIOClientV3, SIOClientV4, SIOClient } from "./SIOClients"
 import { SIOClientVersion } from "~/store/SocketIOSession"
-import { platform } from "~/platform"
 
 export const SOCKET_CLIENTS = {
   v2: SIOClientV2,
@@ -112,11 +111,6 @@ export class SIOConnection {
     } catch (error) {
       this.handleError(error, "CONNECTION")
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_REQUEST_RUN",
-      platform: "socketio",
-    })
   }
 
   private handleError(error: unknown, type: SIOErrorType) {

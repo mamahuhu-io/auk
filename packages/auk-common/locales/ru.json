@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Копировать",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Копировать токен пользователя",
-    "developer_option": "Настройки разработчика",
-    "developer_option_description": "Инструмент разработчика помогает обслуживать и развивать Auk",
     "discord": "Discord",
     "documentation": "Документация",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Присоединяйтесь к нашему сообществу Discord",
     "keyboard_shortcuts": "Горячие клавиши",
     "name": "Auk",
-    "new_version_found": "Найдена новая версия. Перезагрузите для обновления. Все данные уже сохранены, ничего не потеряется",
-    "open_in_auk": "Открыть в Auk",
     "options": "Настройки",
     "proxy_privacy_policy": "Политика конфиденциальности прокси",
     "reload": "Перезагрузить",
@@ -105,27 +100,6 @@
     "whats_new": "Что нового?",
     "see_whats_new": "Узнать что нового",
     "wiki": "Узнать больше"
-  },
-  "auth": {
-    "account_exists": "Учетная запись существует с разными учетными данными - войдите, чтобы связать обе учетные записи",
-    "all_sign_in_options": "Все варианты входа",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Продолжить с электронной почтой",
-    "continue_with_github": "Продолжить с GitHub",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Продолжить с Google",
-    "continue_with_microsoft": "Продолжить с Microsoft",
-    "email": "Электронная почта",
-    "logged_out": "Успешно вышли. Будем скучать!",
-    "login": "Авторизоваться",
-    "login_success": "Успешный вход в систему",
-    "login_to_auk": "Войти в Auk",
-    "logout": "Выйти",
-    "re_enter_email": "Введите адрес электронной почты еще раз",
-    "send_magic_link": "Отправить волшебную ссылку",
-    "sync": "Синхронизировать",
-    "we_sent_magic_link": "Мы отправили вам волшебную ссылку!",
-    "we_sent_magic_link_description": "Проверьте свой почтовый ящик - мы отправили письмо на адрес {email}. Он содержит волшебную ссылку, по которой вы авторизуетесь."
   },
   "authorization": {
     "generate_token": "Сгенерировать токен",
@@ -202,17 +176,14 @@
   "confirm": {
     "close_unsaved_tab": "Вы уверены, что хотите закрыть эту вкладку?",
     "close_unsaved_tabs": "Вы уверены, что хотите закрыть все эти вкладки? Несохранённые данные {count} вкладок будут утеряны.",
-    "logout": "Вы действительно хотите выйти?",
     "remove_collection": "Вы уверены, что хотите навсегда удалить эту коллекцию?",
     "remove_environment": "Вы действительно хотите удалить это окружение без возможности восстановления?",
     "remove_folder": "Вы уверены, что хотите навсегда удалить эту папку?",
     "remove_history": "Вы уверены, что хотите навсегда удалить всю историю?",
     "remove_request": "Вы уверены, что хотите навсегда удалить этот запрос?",
     "remove_shared_request": "Вы уверены, что хотите навсегда удалить этот запрос?",
-    "remove_telemetry": "Вы действительно хотите отказаться от телеметрии?",
     "request_change": "Вы уверены, что хотите сбросить текущий запрос, все несохранённые данные будт утеряны?",
     "save_unsaved_tab": "Вы хотите сохранить изменения в этой вкладке?",
-    "sync": "Вы уверены, что хотите синхронизировать это рабочее пространство?",
     "delete_access_token": "Вы уверены, что хотите удалить токен доступа {tokenLabel}?"
   },
   "context_menu": {
@@ -261,17 +232,13 @@
     "folder": "Папка пуста",
     "headers": "У этого запроса нет заголовков",
     "history": "История пуста",
-    "invites": "Вы еще никого не приглашали",
     "members": "В этой команде еще нет участников",
     "parameters": "Этот запрос не содержит параметров",
-    "pending_invites": "Пока нет заявок, ожидающих вступления в команду",
-    "profile": "Войдите, чтобы просмотреть свой профиль",
     "protocols": "Протоколы пусты",
     "request_variables": "Этот запрос не содержит никаких переменных",
     "schema": "Подключиться к конечной точке GraphQL",
     "secret_environments": "Секреты хранятся только на этом устройстве и не синхронизируются с сервером",
     "shared_requests": "Вы еще не делились запросами с другими",
-    "shared_requests_logout": "Нужно войти, чтобы делиться запросами и управлять ими",
     "subscription": "Нет подписок",
     "tests": "Для этого запроса нет тестов",
     "access_tokens": "Токенов еще нет"
@@ -321,8 +288,6 @@
     "check_how_to_add_origin": "Инструкция как это сделать",
     "curl_invalid_format": "cURL неправильно отформатирован",
     "danger_zone": "Опасная зона",
-    "delete_account": "Вы являетесь владельцем этой команды:",
-    "delete_account_description": "Прежде чем удалить аккаунт вам необходимо либо назначить владельцом другого пользователя, либо удалить команды в которых вы являетесь владельцем.",
     "empty_email_address": "Адрес электронной почты не может быть пустым",
     "empty_profile_name": "Имя пользователя не может быть пустым",
     "empty_req_name": "Пустое имя запроса",
@@ -342,7 +307,6 @@
     "no_environments_to_export": "Нечего экспортировать. Для начала нужно создать переменные окружения.",
     "no_results_found": "Совпадения не найдены",
     "page_not_found": "Эта страница не найдена",
-    "please_install_extension": "Ничего страшного. Просто нужно установить специальное расширение в браузере.",
     "proxy_error": "Ошибка в прокси",
     "same_email_address": "Обновленный адрес электронной почты совпадает с текущим адресом электронной почты",
     "same_profile_name": "Задано имя пользователя такое же как и было",
@@ -356,11 +320,7 @@
   },
   "export": {
     "as_json": "Экспорт как JSON",
-    "create_secret_gist": "Создать секретный Gist",
-    "create_secret_gist_tooltip_text": "Экспортировать как секретный Gist",
     "failed": "Произошла ошибка во время экспорта",
-    "secret_gist_success": "Успешно экспортировано как секретный Gist",
-    "require_github": "Войдите через GitHub, чтобы создать секретную суть",
     "title": "Экспорт",
     "success": "Успешно экспортировано"
   },
@@ -396,7 +356,6 @@
   },
   "header": {
     "install_pwa": "Установить приложение",
-    "login": "Авторизоваться",
     "save_workspace": "Сохранить мою рабочую область"
   },
   "helpers": {
@@ -475,12 +434,7 @@
       "network_error": "Проверьте сетевое подключение"
     },
     "title": "Помощник",
-    "url": {
-      "extension_not_installed": "Расширение не установлено",
-      "extension_unknown_origin": "Убедитесь, что текущий домен добавлен в список доверенных ресурсов в расширении браузера",
-      "extention_enable_action": "Подключить расширение",
-      "extention_not_enabled": "Расширение в браузере не подключено"
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Свернуть или развернуть коллекции",
@@ -495,8 +449,7 @@
     "confirm": "Подтвердите действие",
     "customize_request": "Настроить вид запроса",
     "edit_request": "Изменить запрос",
-    "import_export": "Импорт Экспорт",
-    "share_request": "Поделиться запросом"
+    "import_export": "Импорт Экспорт"
   },
   "mqtt": {
     "already_subscribed": "Вы уже подписаны на этот топик",
@@ -541,21 +494,6 @@
     "learn": "Читать документацию",
     "script": "Предварительный скрипт запроса",
     "snippets": "Готовый код"
-  },
-  "profile": {
-    "app_settings": "Настройки приложения",
-    "default_auk_displayname": "Безымянный",
-    "editor": "Редактор",
-    "editor_description": "Редакторы могут добавлять, редактировать, а так же удалять запросы",
-    "email_verification_mail": "На вашу электронную почту отправлено письмо для подтверждения. Перейдите по ссылке из письма, чтобы подтвердить свой электронный адрес",
-    "no_permission": "У Вас недостаточно прав, чтобы выполнить это действие",
-    "owner": "Владелец",
-    "owner_description": "Владелец может добавлять, редактировать и удалять запросы, коллекции, а так же участников",
-    "roles": "Роли",
-    "roles_description": "Роли позволяют настраивать доступ конкретным людям к публичным коллекциям",
-    "updated": "Профиль обновлен",
-    "viewer": "Читатель",
-    "viewer_description": "Могут только просматривать и использовать запросы"
   },
   "remove": {
     "star": "Удалить звезду"
@@ -604,7 +542,6 @@
     "saved": "Запрос сохранен",
     "share": "Поделиться",
     "share_description": "Поделиться Auk с друзьями",
-    "share_request": "Поделиться запросом",
     "stop": "Стоп",
     "title": "Запрос",
     "type": "Тип запроса",
@@ -634,9 +571,6 @@
   },
   "settings": {
     "accent_color": "Основной цвет",
-    "account": "Аккаунт",
-    "account_deleted": "Ваш аккаунт был удалён",
-    "account_description": "Настройте параметры своей учетной записи.",
     "account_email_description": "Ваш основной адрес электронной почты.",
     "account_name_description": "Это ваше отображаемое имя.",
     "additional": "Additional Settings",
@@ -644,15 +578,10 @@
     "black_mode": "Чёрная",
     "choose_language": "Выберите язык",
     "dark_mode": "Тёмная",
-    "delete_account": "Удалить аккаунт",
-    "delete_account_description": "Удаление аккаунта нельзя отменить",
     "expand_navigation": "Раскрыть боковую панель",
     "experiments": "Эксперименты",
     "experiments_notice": "Это набор экспериментов, над которыми мы работаем, которые могут оказаться полезными, интересными тебе и мне, а может и никому. Они не завершены и могут быть нестабильными, поэтому, если произойдет что-то слишком странное, не паникуйте. Просто выключи эту чертову штуку. Шутки в сторону,",
     "extension_ver_not_reported": "Не сообщается",
-    "extension_version": "Версия расширения",
-    "extensions": "Расширения",
-    "extensions_use_toggle": "Используйте расширение браузера для отправки запросов (если есть)",
     "follow": "Follow Us",
     "interceptor": "Перехватчик",
     "interceptor_description": "Промежуточное ПО между приложением и API",
@@ -673,12 +602,9 @@
     "sidebar_on_left": "Панель слева",
     "sync": "Синхронизировать",
     "sync_collections": "Коллекции",
-    "sync_description": "Эти настройки синхронизируются с облаком",
     "sync_environments": "Среды",
     "sync_history": "История",
     "system_mode": "Система",
-    "telemetry": "Телеметрия",
-    "telemetry_helps_us": "Телеметрия помогает нам персонализировать наши операции и предоставлять вам лучший опыт",
     "theme": "Тема",
     "theme_description": "Настройте тему своего приложения.",
     "use_experimental_url_bar": "Использовать экспериментальную строку URL с выделением среды",
@@ -754,7 +680,6 @@
       "save_request": "Сохранить запрос",
       "save_to_collections": "Сохранить в коллекции",
       "send_request": "Отправить запрос",
-      "share_request": "Поделиться запросом",
       "show_code": "Сгенерировать фрагмент кода из запроса",
       "title": "Запрос"
     },
@@ -858,7 +783,6 @@
     "workspace": {
       "delete": "Удалить текущую команду",
       "edit": "Редактировать текущую команду",
-      "invite": "Пригласить людей в команду",
       "new": "Создать новую команду",
       "switch_to_personal": "Переключить на персональное пространство",
       "title": "Команды"
@@ -867,8 +791,7 @@
       "try": "Попробуй",
       "import_collections": "Импортировать коллекцию",
       "create_environment": "Создать окружение",
-      "create_workspace": "Создать пространство",
-      "share_request": "Поделиться запросом"
+      "create_workspace": "Создать пространство"
     }
   },
   "sse": {
@@ -949,7 +872,6 @@
     "shared_requests": "Запросы в общем доступе",
     "codegen": "Сгенерировать код",
     "code_snippet": "Фрагмент кода",
-    "share_tab_request": "Поделиться запросом",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Тесты",
@@ -1080,31 +1002,7 @@
     "personal_workspace_access_limitation": "Личные токены доступа не позволяют получить доступ к вашему личному рабочему пространству"
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Токены",
-    "section_title": "Персональные токены доступа",
-    "section_description": "С помощью персональных токенов доступа можно подключиться к вашей учётной записи Auk через CLI",
-    "last_used_on": "Последнее использование",
-    "expires_on": "Истекает",
-    "no_expiration": "Бессрочный",
-    "expired": "Истёк",
-    "copy_token_warning": "Обязательно скопируйте и сохраните свой персональный токен доступа. Вы больше с ним не увидитесь!",
-    "token_purpose": "Для чего будет использоваться токен?",
-    "expiration_label": "Время жизни",
-    "scope_label": "Ограничения",
-    "workspace_read_only_access": "Доступ к данным рабочей области только для чтения",
-    "personal_workspace_access_limitation": "Личные токены доступа не позволяют получить доступ к вашему личному рабочему пространству",
-    "generate_token": "Сгенерировать токен",
-    "invalid_label": "Придумайте название для токена",
-    "no_expiration_verbose": "Токен будет жить вечно!",
-    "token_expires_on": "Токен истечёт",
-    "generate_new_token": "Сгенерировать токен",
-    "generate_modal_title": "Новый персональный токен доступа",
-    "deletion_success": "Токен доступа {label} удалён"
   },
   "collection_runner": {
     "collection_id": "ID коллекции",
@@ -1114,7 +1012,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (в разработке)",
-    "cli_command_generation_description_cloud": "Скопируйте команду и запустите её в CLI. Заполните параметр <access token> своим токеном",
     "cli_command_generation_description_sh": "Скопируйте команду и запустите её в CLI. Заполните параметр <access token> своим токеном и проверьте, что сгенерирован верный URL сервера",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Скопируйте команду и запустите её в CLI. Заполните параметр <access token> своим токеном и определите URL сервера",
     "run_collection": "Запустить коллекцию"

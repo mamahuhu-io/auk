@@ -1,4 +1,8 @@
 <template>
+  <WorkspaceRequestContext
+    :document="tabs.currentActiveTab.value.document"
+    @detach="detachWorkspace"
+  />
   <AukSmartTabs
     v-model="selectedOptionTab"
     styles="sticky bg-primary top-0 z-10 border-b-0"
@@ -55,6 +59,8 @@
 </template>
 
 <script setup lang="ts">
+import WorkspaceRequestContext from "~/components/workspace/RequestContext.vue"
+import { documentWorkspaceMatches } from "~/services/workspace-usability"
 import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
 import { AukGQLAuth, AukGQLRequest } from "@auk/data"
@@ -73,8 +79,7 @@ import {
 import { AukInheritedProperty } from "~/helpers/types/AukInheritedProperties"
 import { completePageProgress, startPageProgress } from "~/modules/loadingbar"
 import { editGraphqlRequest } from "~/store/collections"
-import { platform } from "~/platform"
-import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
+
 import { GQLTabService } from "~/services/tab/graphql"
 
 const _VALID_GQL_OPERATIONS = [
@@ -85,8 +90,6 @@ const _VALID_GQL_OPERATIONS = [
 ] as const
 
 export type GQLOptionTabs = (typeof _VALID_GQL_OPERATIONS)[number]
-
-const interceptorService = useService(KernelInterceptorService)
 
 const t = useI18n()
 const toast = useToast()
@@ -130,9 +133,19 @@ const activeGQLHeadersCount = computed(
     ).length
 )
 const showSaveRequestModal = ref(false)
+function detachWorkspace() {
+  const document = tabs.currentActiveTab.value.document
+  document.saveContext = null
+  document.inheritedProperties = undefined
+  document.isDirty = true
+}
 const runQuery = async (
   definition: gql.OperationDefinitionNode | null = null
 ) => {
+  if (!documentWorkspaceMatches(tabs.currentActiveTab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
   const startTime = Date.now()
   startPageProgress()
   try {
@@ -150,6 +163,8 @@ const runQuery = async (
       url: runURL,
       request: request.value,
       inheritedHeaders,
+      inheritedVariables:
+        tabs.currentActiveTab.value.document.inheritedProperties?.variables,
       inheritedAuth: tabs.currentActiveTab.value.document.inheritedProperties
         ?.auth.inheritedAuth as AukGQLAuth | undefined,
       query: runQuery,
@@ -164,14 +179,13 @@ const runQuery = async (
       toast.success(t("authorization.graphql_headers"))
     }
   } catch (e: any) {
+    if (String(e).includes("WORKSPACE_SECRET_MISSING"))
+      toast.error(t("usability.missing_secrets"))
+    else if (String(e).includes("WORKSPACE_"))
+      toast.error(t("usability.workspace_mismatch"))
     completePageProgress()
     console.error(e)
   }
-  platform.analytics?.logEvent({
-    type: "AUK_REQUEST_RUN",
-    platform: "graphql-query",
-    strategy: interceptorService.current.value!.id,
-  })
 }
 
 watch(
@@ -189,7 +203,7 @@ watch(
       ) {
         // response.value = [event]
         emit("update:response", [event])
-      } else {
+      } else if (event) {
         emit("update:response", [...(props.response ?? []), event])
 
         // TODO: subscription indicator??
@@ -208,7 +222,7 @@ watch(
       newVal.error &&
       (newVal.state === "DISCONNECTED" || newVal.state === "ERROR")
     ) {
-      const response = [
+      const response: GQLResponseEvent[] = [
         {
           type: "error",
           error: {
@@ -232,6 +246,11 @@ const hideRequestModal = () => {
   showSaveRequestModal.value = false
 }
 const saveRequest = () => {
+  if (!documentWorkspaceMatches(tabs.currentActiveTab.value.document)) {
+    toast.error(t("usability.workspace_mismatch"))
+    return
+  }
+
   if (
     tabs.currentActiveTab.value.document.saveContext &&
     tabs.currentActiveTab.value.document.saveContext.originLocation ===

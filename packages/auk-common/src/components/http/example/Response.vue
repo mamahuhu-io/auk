@@ -12,7 +12,6 @@ import {
 
 const props = defineProps<{
   document: AukSavedExampleDocument
-  isEmbed: boolean
 }>()
 
 const emit = defineEmits<{

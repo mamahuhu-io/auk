@@ -1,6 +1,5 @@
 import Paho, { ConnectionOptions } from "paho-mqtt"
 import { BehaviorSubject, Subject } from "rxjs"
-import { platform } from "~/platform"
 
 export type MQTTConnectionConfig = {
   username?: string
@@ -104,11 +103,6 @@ export class MQTTConnection {
     } catch (e) {
       this.handleError(e)
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_REQUEST_RUN",
-      platform: "mqtt",
-    })
   }
 
   onConnectionFailure() {

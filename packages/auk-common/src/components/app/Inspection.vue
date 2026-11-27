@@ -22,7 +22,7 @@
             </span>
             <AukButtonSecondary
               v-tippy="{ theme: 'tooltip' }"
-              to="https://auk.mamahuhu.dev/documentation/features/inspections"
+              to="https://auk.mamahuhu.io/docs/requests/response-tools/#inspections-and-context-actions"
               blank
               :title="t('app.wiki')"
               :icon="IconHelpCircle"

@@ -1,8 +1,8 @@
 <template>
   <div>
     <div class="container divide-y divide-dividerLight">
-      <div class="md:grid md:grid-cols-3 md:gap-4">
-        <div class="p-8 md:col-span-1">
+      <div class="lg:grid lg:grid-cols-3 lg:gap-4">
+        <div class="p-8 lg:col-span-1">
           <h3 class="heading">
             {{ t("settings.general") }}
           </h3>
@@ -10,7 +10,7 @@
             {{ t("settings.general_description") }}
           </p>
         </div>
-        <div class="space-y-8 p-8 md:col-span-2">
+        <div class="min-w-0 space-y-8 p-4 sm:p-8 lg:col-span-2">
           <section>
             <h4 class="font-semibold text-secondaryDark">
               {{ t("settings.language") }}
@@ -40,21 +40,12 @@
               {{ t("settings.experiments_notice") }}
               <AukSmartAnchor
                 class="link"
-                to="https://auk.mamahuhu.io/github"
+                to="https://github.com/mamahuhu-io/auk"
                 blank
                 :label="t('app.contact_us')"
               />.
             </div>
             <div class="space-y-4 py-4">
-              <div class="flex items-center">
-                <AukSmartToggle
-                  v-if="hasPlatformTelemetry"
-                  :on="TELEMETRY_ENABLED"
-                  @change="showConfirmModal"
-                >
-                  {{ t("settings.telemetry") }}
-                </AukSmartToggle>
-              </div>
               <div class="flex items-center">
                 <AukSmartToggle
                   :on="EXPAND_NAVIGATION"
@@ -70,90 +61,6 @@
                 >
                   {{ t("settings.sidebar_on_left") }}
                 </AukSmartToggle>
-              </div>
-              <div v-if="hasAIExperimentsSupport" class="flex items-center">
-                <AukSmartToggle
-                  :on="ENABLE_AI_EXPERIMENTS"
-                  @change="toggleSetting('ENABLE_AI_EXPERIMENTS')"
-                >
-                  {{ t("settings.ai_experiments") }}
-                </AukSmartToggle>
-              </div>
-              <div
-                v-if="hasAIExperimentsSupport && ENABLE_AI_EXPERIMENTS"
-                class="flex items-center"
-              >
-                <div class="flex flex-col space-y-2 w-full">
-                  <label class="text-secondaryLight">{{
-                    t("settings.ai_request_naming_style")
-                  }}</label>
-                  <div class="flex flex-col space-y-4">
-                    <div class="flex">
-                      <tippy
-                        interactive
-                        trigger="click"
-                        theme="popover"
-                        :on-shown="() => namingStyleTippyActions?.focus()"
-                      >
-                        <AukSmartSelectWrapper>
-                          <AukButtonSecondary
-                            class="flex flex-1 !justify-start rounded-none pr-8"
-                            :label="activeNamingStyle?.label"
-                            outline
-                          />
-                        </AukSmartSelectWrapper>
-                        <template #content="{ hide }">
-                          <div
-                            ref="namingStyleTippyActions"
-                            class="flex flex-col focus:outline-none"
-                            tabindex="0"
-                            @keyup.escape="hide()"
-                          >
-                            <AukSmartLink
-                              v-for="style in supportedNamingStyles"
-                              :key="style.id"
-                              class="flex flex-1"
-                              @click="
-                                () => {
-                                  AI_REQUEST_NAMING_STYLE = style.id
-                                  hide()
-                                }
-                              "
-                            >
-                              <AukSmartItem
-                                :label="style.label"
-                                :active-info-icon="
-                                  AI_REQUEST_NAMING_STYLE === style.id
-                                "
-                                :info-icon="
-                                  AI_REQUEST_NAMING_STYLE === style.id
-                                    ? IconDone
-                                    : null
-                                "
-                              />
-                            </AukSmartLink>
-                          </div>
-                        </template>
-                      </tippy>
-                    </div>
-                    <div
-                      v-if="AI_REQUEST_NAMING_STYLE === 'CUSTOM'"
-                      class="flex"
-                    >
-                      <textarea
-                        v-model="CUSTOM_NAMING_STYLE"
-                        class="flex flex-1 bg-primaryLight px-4 py-2 rounded border border-dividerLight focus:border-divider transition resize-none"
-                        :placeholder="
-                          t(
-                            'settings.ai_request_naming_style_custom_placeholder'
-                          )
-                        "
-                        rows="4"
-                      >
-                      </textarea>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -187,8 +94,8 @@
         </div>
       </div>
 
-      <div class="md:grid md:grid-cols-3 md:gap-4">
-        <div class="p-8 md:col-span-1">
+      <div class="lg:grid lg:grid-cols-3 lg:gap-4">
+        <div class="p-8 lg:col-span-1">
           <h3 class="heading">
             {{ t("settings.theme") }}
           </h3>
@@ -196,7 +103,7 @@
             {{ t("settings.theme_description") }}
           </p>
         </div>
-        <div class="space-y-8 p-8 md:col-span-2">
+        <div class="min-w-0 space-y-8 p-4 sm:p-8 lg:col-span-2">
           <section>
             <h4 class="font-semibold text-secondaryDark">
               {{ t("settings.background") }}
@@ -252,8 +159,8 @@
       </div>
       -->
 
-      <div class="md:grid md:grid-cols-3 md:gap-4">
-        <div class="p-8 md:col-span-1">
+      <div class="lg:grid lg:grid-cols-3 lg:gap-4">
+        <div class="p-8 lg:col-span-1">
           <h3 class="heading">
             {{ t("settings.kernel_interceptor") }}
           </h3>
@@ -261,7 +168,7 @@
             {{ t("settings.kernel_interceptor_description") }}
           </p>
         </div>
-        <div class="space-y-8 p-8 md:col-span-2">
+        <div class="min-w-0 space-y-8 p-4 sm:p-8 lg:col-span-2">
           <section class="flex flex-col space-y-2">
             <h4 class="font-semibold text-secondaryDark">
               {{ t("settings.kernel_interceptor") }}
@@ -289,37 +196,22 @@
         </template>
       </template>
     </div>
-    <AukSmartConfirmModal
-      :show="confirmRemove"
-      :title="`${t('confirm.remove_telemetry')} ${t(
-        'settings.telemetry_helps_us'
-      )}`"
-      @hide-modal="confirmRemove = false"
-      @resolve="
-        () => {
-          toggleSetting('TELEMETRY_ENABLED')
-          confirmRemove = false
-        }
-      "
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue"
+import { computed } from "vue"
 import { toggleSetting } from "~/store/settings"
 import { useSetting } from "@composables/settings"
 import { useI18n } from "@composables/i18n"
 import { useColorMode } from "@composables/theming"
 import { usePageHead } from "@composables/head"
 import { useService } from "dioc/vue"
-// NOTE: Old interceptors
-// import { InterceptorService } from "~/services/interceptor.service"
 import { pipe } from "fp-ts/function"
 import * as O from "fp-ts/Option"
 import * as A from "fp-ts/Array"
 import { platform } from "~/platform"
-import IconDone from "~icons/lucide/check"
+
 import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
 
 const t = useI18n()
@@ -346,29 +238,9 @@ const kernelInterceptorsWithSettings = computed(() =>
   )
 )
 
-// NOTE: Old interceptors
-// const interceptorService: InterceptorService = useService(InterceptorService)
-// const interceptorsWithSettings = computed(() =>
-//   pipe(
-//     interceptorService.availableInterceptors.value,
-//     A.filterMap((interceptor) =>
-//       interceptor.settingsPageEntry
-//         ? O.some([
-//             interceptor.interceptorID,
-//             interceptor.settingsPageEntry,
-//           ] as const)
-//         : O.none
-//     )
-//   )
-// )
-
 const ACCENT_COLOR = useSetting("THEME_COLOR")
-const TELEMETRY_ENABLED = useSetting("TELEMETRY_ENABLED")
 const EXPAND_NAVIGATION = useSetting("EXPAND_NAVIGATION")
 const SIDEBAR_ON_LEFT = useSetting("SIDEBAR_ON_LEFT")
-const ENABLE_AI_EXPERIMENTS = useSetting("ENABLE_AI_EXPERIMENTS")
-const AI_REQUEST_NAMING_STYLE = useSetting("AI_REQUEST_NAMING_STYLE")
-const CUSTOM_NAMING_STYLE = useSetting("CUSTOM_NAMING_STYLE")
 
 const EXPERIMENTAL_SCRIPTING_SANDBOX = useSetting(
   "EXPERIMENTAL_SCRIPTING_SANDBOX"
@@ -379,47 +251,6 @@ const ENABLE_EXPERIMENTAL_MOCK_SERVERS = useSetting(
 const ENABLE_EXPERIMENTAL_DOCUMENTATION = useSetting(
   "ENABLE_EXPERIMENTAL_DOCUMENTATION"
 )
-
-const supportedNamingStyles = [
-  {
-    id: "DESCRIPTIVE_WITH_SPACES" as const,
-    label: t("settings.ai_request_naming_style_descriptive_with_spaces"),
-  },
-  {
-    id: "camelCase" as const,
-    label: t("settings.ai_request_naming_style_camel_case"),
-  },
-  {
-    id: "snake_case" as const,
-    label: t("settings.ai_request_naming_style_snake_case"),
-  },
-  {
-    id: "PascalCase" as const,
-    label: t("settings.ai_request_naming_style_pascal_case"),
-  },
-  {
-    id: "CUSTOM" as const,
-    label: t("settings.ai_request_naming_style_custom"),
-  },
-]
-
-const activeNamingStyle = computed(() =>
-  supportedNamingStyles.find(
-    (style) => style.id === AI_REQUEST_NAMING_STYLE.value
-  )
-)
-
-const hasPlatformTelemetry = Boolean(platform.platformFeatureFlags.hasTelemetry)
-
-const confirmRemove = ref(false)
-
-const hasAIExperimentsSupport =
-  !!platform.experiments?.aiExperiments?.enableAIExperiments
-
-const showConfirmModal = () => {
-  if (TELEMETRY_ENABLED.value) confirmRemove.value = true
-  else toggleSetting("TELEMETRY_ENABLED")
-}
 
 const getColorModeName = (colorMode: string) => {
   switch (colorMode) {
@@ -435,6 +266,4 @@ const getColorModeName = (colorMode: string) => {
       return "settings.system_mode"
   }
 }
-
-const namingStyleTippyActions = ref<any | null>(null)
 </script>

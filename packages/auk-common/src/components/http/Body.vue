@@ -124,7 +124,7 @@
         <AukButtonSecondary
           outline
           :label="`${t('app.documentation')}`"
-          to="https://auk.mamahuhu.dev/documentation/getting-started/rest/uploading-data"
+          to="https://auk.mamahuhu.io/docs/requests/http/#parameters-headers-and-bodies"
           blank
           :icon="IconExternalLink"
           reverse

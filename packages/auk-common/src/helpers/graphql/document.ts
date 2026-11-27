@@ -4,6 +4,7 @@ import { GQLOptionTabs } from "~/components/graphql/RequestOptions.vue"
 import { AukInheritedProperty } from "../types/AukInheritedProperties"
 
 export type AukGQLSaveContext = {
+  workspaceInstanceId?: string
   /**
    * The origin source of the request
    */

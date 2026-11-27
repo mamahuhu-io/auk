@@ -1,11 +1,12 @@
 <template>
-  <AppPaneLayout layout-id="socketio">
+  <AppPaneLayout layout-id="socketio" :style="stickyOffsets">
     <template #primary>
       <div
-        class="sticky top-0 z-10 flex flex-shrink-0 space-x-2 overflow-x-auto bg-primary p-4"
+        ref="toolbar"
+        class="sticky top-0 z-10 flex min-w-0 shrink-0 flex-wrap gap-2 bg-primary p-4"
       >
-        <div class="inline-flex flex-1 space-x-2">
-          <div class="flex flex-1">
+        <div class="flex min-w-0 flex-1 flex-wrap gap-2">
+          <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap">
             <label for="client-version">
               <tippy
                 interactive
@@ -56,7 +57,7 @@
               autocomplete="off"
               spellcheck="false"
               :class="{ error: !isUrlValid }"
-              class="flex w-full flex-1 border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
+              class="flex min-w-0 flex-[1_1_8rem] border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
               :placeholder="`${t('socketio.url')}`"
               :disabled="
                 connectionState === 'CONNECTED' ||
@@ -67,7 +68,7 @@
             <input
               id="socketio-path"
               v-model="path"
-              class="flex w-full flex-1 rounded-r border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
+              class="flex min-w-0 flex-[1_1_8rem] rounded-r border border-divider bg-primaryLight px-4 py-2 text-secondaryDark"
               spellcheck="false"
               :disabled="
                 connectionState === 'CONNECTED' ||
@@ -80,7 +81,7 @@
             id="connect"
             :disabled="!isUrlValid"
             name="connect"
-            class="w-32"
+            class="w-32 shrink-0"
             :label="
               connectionState === 'CONNECTING'
                 ? t('action.connecting')
@@ -174,7 +175,7 @@
               </AukSmartCheckbox>
               <AukButtonSecondary
                 v-tippy="{ theme: 'tooltip' }"
-                to="https://auk.mamahuhu.dev/documentation/features/authorization"
+                to="https://auk.mamahuhu.io/docs/requests/realtime/#connect"
                 blank
                 :title="t('app.wiki')"
                 :icon="IconHelpCircle"
@@ -195,7 +196,7 @@
             <AukButtonSecondary
               outline
               :label="t('app.documentation')"
-              to="https://auk.mamahuhu.dev/documentation/features/authorization"
+              to="https://auk.mamahuhu.io/docs/requests/realtime/#connect"
               blank
               :icon="IconExternalLink"
               reverse
@@ -221,7 +222,7 @@
                   class="link"
                   :label="t('authorization.learn')"
                   :icon="IconExternalLink"
-                  to="https://auk.mamahuhu.dev/documentation/features/authorization"
+                  to="https://auk.mamahuhu.io/docs/requests/realtime/#connect"
                   blank
                   reverse
                 />
@@ -242,6 +243,8 @@
 </template>
 
 <script setup lang="ts">
+import { useRequestStickyOffsets } from "~/composables/useRequestStickyOffsets"
+const { toolbar, stickyOffsets } = useRequestStickyOffsets()
 import { onMounted, onUnmounted, ref, watch } from "vue"
 
 import IconCircleDot from "~icons/lucide/circle-dot"

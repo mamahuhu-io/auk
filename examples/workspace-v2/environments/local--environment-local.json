@@ -1,0 +1,19 @@
+{
+  "id": "environment-local",
+  "name": "Local",
+  "variables": [
+    {
+      "id": "variable-base-url",
+      "key": "base_url",
+      "secret": false,
+      "value": "https://example.test"
+    },
+    {
+      "id": "variable-api-token",
+      "key": "api_token",
+      "secret": true,
+      "secretRef": "variable-api-token"
+    }
+  ],
+  "version": 2
+}

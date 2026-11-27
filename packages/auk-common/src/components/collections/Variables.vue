@@ -7,7 +7,7 @@
 
       <AukButtonSecondary
         v-tippy="{ theme: 'tooltip' }"
-        to="https://auk.mamahuhu.dev/documentation/features/environments"
+        to="https://auk.mamahuhu.io/docs/requests/variables/"
         blank
         :title="t('app.wiki')"
         :icon="IconHelpCircle"
@@ -290,6 +290,7 @@ const liveEnvs = computed(() => {
 
 const addEnvironmentVariable = () => {
   vars.value.push({
+    id: crypto.randomUUID(),
     key: "",
     currentValue: "",
     initialValue: "",

@@ -1,7 +1,7 @@
 <template>
   <GithubButton
     title="Star Auk on GitHub"
-    href="https://auk.mamahuhu.io/github"
+    href="https://github.com/mamahuhu-io/auk"
     :data-color-scheme="
       colorMode.value != 'light'
         ? colorMode.value == 'black'

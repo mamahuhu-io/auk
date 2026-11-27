@@ -37,7 +37,6 @@ import { ref, watch } from "vue"
 import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
 import { editGraphqlFolder } from "~/store/collections"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
 
 const t = useI18n()
 const toast = useToast()
@@ -65,8 +64,6 @@ const editFolder = async () => {
     toast.error(`${t("collection.invalid_name")}`)
     return
   }
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   editGraphqlFolder(props.folderPath, {
     ...(props.folder as any),
     name: name.value,

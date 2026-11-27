@@ -30,6 +30,8 @@ export type ImporterOrExporter = {
   importSummary?: Ref<{
     showImportSummary: boolean
     importedCollections: AukCollection[] | null
+    scriptsImported?: boolean
+    originalScriptCounts?: { preRequest: number; test: number }
   }>
   component?: ReturnType<typeof defineStep>
   action?: (...args: any[]) => any

@@ -39,6 +39,11 @@ const applyColorMode = (app: App) => {
     selection,
     (newSelection) => {
       document.documentElement.setAttribute("class", newSelection)
+      const favicon =
+        document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+      if (favicon) {
+        favicon.href = `/favicon-${newSelection === "light" ? "light" : "dark"}.svg`
+      }
     },
     { immediate: true }
   )

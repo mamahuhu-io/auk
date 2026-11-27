@@ -9,7 +9,9 @@
     <template #body>
       <div class="flex flex-col gap-4">
         <!-- Step Indicator -->
-        <div class="flex items-center gap-2 text-xs text-secondaryLight">
+        <div
+          class="flex flex-wrap items-center gap-2 text-xs text-secondaryLight"
+        >
           <span :class="step === 0 ? 'text-accent' : ''">1</span>
           <span>{{ t("workspace.git_setup_step_service") }}</span>
           <span>·</span>
@@ -26,7 +28,7 @@
             <span class="text-sm font-medium text-secondaryLight">
               {{ t("workspace.git_setup_provider") }}
             </span>
-            <div class="grid grid-cols-5 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
               <button
                 v-for="item in providers"
                 :key="item.id"
@@ -222,7 +224,7 @@ const providers = [
   { id: "gitee", label: "Gitee", host: "gitee.com" },
   { id: "bitbucket", label: "Bitbucket", host: "bitbucket.org" },
   { id: "custom", label: t("workspace.git_setup_provider_custom"), host: "" },
-]
+] as const
 
 const host = computed(() => {
   const p = providers.find((p) => p.id === provider.value)

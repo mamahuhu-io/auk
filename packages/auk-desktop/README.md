@@ -1,6 +1,6 @@
 # Auk Desktop App <sup>ALPHA</sup>
 
-Auk Desktop is the local-first desktop client for Auk, built with Tauri v2.
+Auk Desktop is the local-first desktop client for Auk, built with Tauri v2. Auk supports desktop and CLI workflows; there is no standalone web app, browser Agent or product-account login requirement.
 
 ## What it includes
 
@@ -11,6 +11,8 @@ Auk Desktop is the local-first desktop client for Auk, built with Tauri v2.
 - Built-in app update workflow
 
 ## Development
+
+Desktop builds require Node.js 22+, pnpm 10+, a Rust toolchain, and native build dependencies for your operating system (including a full Xcode 26+ installation selected with `xcode-select` on macOS; the app icon build uses Icon Composer/`actool`).
 
 From repository root:
 

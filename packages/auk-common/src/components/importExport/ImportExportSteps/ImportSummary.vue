@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-col p-1">
+    <WorkspaceImportResult />
     <div class="space-y-4 p-1">
       <div v-for="feature in visibleFeatures" :key="feature.id">
         <p class="flex items-center">
@@ -37,19 +38,23 @@
           <template
             v-if="featureSupportForImportFormat[feature.id] === 'SUPPORTED'"
           >
-            {{ feature.count }}
             {{
-              feature.count != 1
-                ? t(feature.label)
-                : t(feature.label).slice(0, -1)
+              t("usability.imported_feature", {
+                count: feature.count,
+                feature: t(feature.label),
+              })
             }}
-            Imported
           </template>
 
           <template
             v-else-if="featureSupportForImportFormat[feature.id] === 'SKIPPED'"
           >
-            0 {{ t(feature.label) }} Imported
+            {{
+              t("usability.imported_feature", {
+                count: 0,
+                feature: t(feature.label),
+              })
+            }}
           </template>
 
           <template
@@ -67,7 +72,12 @@
                 scriptsImported === undefined
               "
             >
-              0 {{ t(feature.label) }} Imported
+              {{
+                t("usability.imported_feature", {
+                  count: 0,
+                  feature: t(feature.label),
+                })
+              }}
             </template>
             <!-- Generic message for other unsupported features -->
             <template v-else>
@@ -116,6 +126,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkspaceImportResult from "~/components/workspace/ImportResult.vue"
 import { AukCollection, AukRESTRequest } from "@auk/data"
 import { computed, Ref, ref, watch } from "vue"
 import { useI18n } from "~/composables/i18n"

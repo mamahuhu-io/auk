@@ -138,7 +138,7 @@ import cloneDeep from "lodash-es/cloneDeep"
 import { onMounted } from "vue"
 import { useNestedSetting } from "~/composables/settings"
 import { toggleNestedSetting } from "~/store/settings"
-import { platform } from "~/platform"
+
 import { RESTTabService } from "~/services/tab/rest"
 import IconCheck from "~icons/lucide/check"
 import IconWrapText from "~icons/lucide/wrap-text"
@@ -405,11 +405,7 @@ useCodemirror(
   })
 )
 
-onMounted(() => {
-  platform.analytics?.logEvent({
-    type: "AUK_REST_CODEGEN_OPENED",
-  })
-})
+onMounted(() => {})
 
 const searchQuery = ref("")
 

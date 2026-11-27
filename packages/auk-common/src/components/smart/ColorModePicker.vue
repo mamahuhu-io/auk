@@ -1,5 +1,5 @@
 <template>
-  <div class="flex">
+  <div class="flex flex-wrap">
     <AukButtonSecondary
       v-for="(color, index) of colors"
       :key="`color-${index}`"

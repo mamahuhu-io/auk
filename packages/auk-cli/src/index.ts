@@ -3,7 +3,11 @@ import { Command } from "commander";
 import * as E from "fp-ts/Either";
 
 import { version } from "../package.json";
-import { test } from "./commands/test";
+import {
+  runWorkspace,
+  validateWorkspace,
+  WorkspaceError,
+} from "./workspace/commands";
 import { handleError } from "./handlers/error";
 
 const accent = chalk.greenBright;
@@ -14,11 +18,11 @@ const accent = chalk.greenBright;
 const CLI_BEFORE_ALL_TXT = `auk: The ${accent(
   "Auk"
 )} CLI - Version ${version} (${accent(
-  "https://auk.mamahuhu.dev"
+  "https://auk.mamahuhu.io/"
 )}) ${chalk.black.bold.bgYellowBright(" ALPHA ")} \n`;
 
 const CLI_AFTER_ALL_TXT = `\nFor more help, head on to ${accent(
-  "https://auk.mamahuhu.dev/documentation/clients/cli/overview"
+  "https://auk.mamahuhu.io/docs/reference/cli/"
 )}`;
 
 const program = new Command();
@@ -38,7 +42,7 @@ program
   .showHelpAfterError(true);
 
 program.exitOverride().configureOutput({
-  writeErr: (str) => program.help(),
+  writeErr: (str) => process.stderr.write(str),
   outputError: (str, write) =>
     handleError({ code: "INVALID_ARGUMENT", data: E.toError(str) }),
 });
@@ -48,13 +52,10 @@ program.exitOverride().configureOutput({
  */
 program
   .command("test")
-  .argument(
-    "<file_path>",
-    "path to an auk collection json file for CI testing"
-  )
+  .argument("[file_path]", "path to an auk collection json file for CI testing")
   .option(
     "-e, --env <file_path>",
-    "path to an environment variables json file"
+    "environment export file, or a v2 environment ID/unique exact name with --workspace"
   )
   .option(
     "-d, --delay <delay_in_ms>",
@@ -67,12 +68,30 @@ program
   .option(
     "--iteration-count <no_of_iterations>",
     "number of iterations to run the test",
-    parseInt
+    Number
   )
   .option(
     "--iteration-data <file_path>",
     "path to a CSV file for data-driven testing"
   )
+  .option("--workspace <directory>", "read a v2 workspace directly")
+  .option(
+    "--collection <id-or-name>",
+    "select a REST collection by stable ID or unique exact name"
+  )
+  .option(
+    "--secret <id=ENV_NAME>",
+    "bind a secret variable ID to an OS environment variable",
+    (v, prev: string[]) => [...prev, v],
+    []
+  )
+  .option(
+    "--value <id=ENV_NAME>",
+    "override a non-secret variable using an OS environment variable",
+    (v, prev: string[]) => [...prev, v],
+    []
+  )
+  .option("--json", "emit a machine-readable workspace report")
   .option("--legacy-sandbox", "Opt out from the experimental scripting sandbox")
   .allowExcessArguments(false)
   .allowUnknownOption(false)
@@ -80,7 +99,7 @@ program
   .addHelpText(
     "after",
     `\nFor help, head on to ${accent(
-      "https://auk.mamahuhu.dev/documentation/clients/cli/overview#commands"
+      "https://auk.mamahuhu.io/docs/reference/cli/#command"
     )}`
   )
   .action(async (pathOrId, options) => {
@@ -93,11 +112,55 @@ program
 
     const effectiveOptions = { ...options, ...overrides };
 
-    await test(pathOrId, effectiveOptions)();
+    if (options.workspace) {
+      if (pathOrId)
+        throw new WorkspaceError("WORKSPACE_FILE_ARGUMENT_CONFLICT", 2);
+      await runWorkspace(effectiveOptions);
+    } else {
+      if (
+        !pathOrId ||
+        options.collection ||
+        options.secret?.length ||
+        options.value?.length ||
+        options.json
+      )
+        throw new WorkspaceError("INVALID_ARGUMENT", 2);
+      const { test } = await import("./commands/test");
+      await test(pathOrId, effectiveOptions)();
+    }
   });
+
+const workspaceCommand = program
+  .command("workspace")
+  .description("inspect a v2 workspace without writing files");
+workspaceCommand
+  .command("validate <directory>")
+  .option("--json", "emit JSON diagnostics")
+  .action((directory, options) =>
+    validateWorkspace(directory, false, !!options.json)
+  );
+workspaceCommand
+  .command("format <directory>")
+  .requiredOption("--check", "check canonical JSON without writing")
+  .option("--json", "emit JSON diagnostics")
+  .action((directory, options) =>
+    validateWorkspace(directory, true, !!options.json)
+  );
 
 export const cli = async (args: string[]) => {
   try {
     await program.parseAsync(args);
-  } catch (e) {}
+  } catch (e) {
+    if ((e as { exitCode?: number }).exitCode === 0) return;
+    if (e instanceof WorkspaceError)
+      console.error(JSON.stringify({ valid: false, code: e.code }));
+    else if (!(e as { code?: string }).code?.startsWith("commander."))
+      console.error("CLI_EXECUTION_FAILED");
+    process.exitCode =
+      e instanceof WorkspaceError
+        ? e.exitCode
+        : (e as { code?: string }).code?.startsWith("commander.")
+          ? 2
+          : 1;
+  }
 };

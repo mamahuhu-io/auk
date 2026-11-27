@@ -70,9 +70,6 @@
     "cookies": "Cookies",
     "copy": "Цопи",
     "copy_interface_type": "Copy interface type",
-    "copy_user_id": "Copy User Auth Token",
-    "developer_option": "Developer options",
-    "developer_option_description": "Developer tools which helps in development and maintenance of Auk.",
     "discord": "Discord",
     "documentation": "Документација",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Придружите се нашој заједници Дисцорд",
     "keyboard_shortcuts": "Пречице на тастатури",
     "name": "Хоппсцотцх",
-    "new_version_found": "Нова верзија је пронађена. Освежите да бисте ажурирали.",
-    "open_in_auk": "Open in Auk",
     "options": "Options",
     "proxy_privacy_policy": "Политика приватности посредника",
     "reload": "Освежи",
@@ -105,27 +100,6 @@
     "whats_new": "Шта је ново?",
     "see_whats_new": "See what’s new",
     "wiki": "Вики"
-  },
-  "auth": {
-    "account_exists": "Налог постоји са различитим акредитивима - Пријавите се да бисте повезали оба налога",
-    "all_sign_in_options": "Све опције пријављивања",
-    "continue_with_auth_provider": "Continue with {provider}",
-    "continue_with_email": "Наставите са е -поштом",
-    "continue_with_github": "Наставите са ГитХуб -ом",
-    "continue_with_github_enterprise": "Continue with GitHub Enterprise",
-    "continue_with_google": "Наставите са Гоогле -ом",
-    "continue_with_microsoft": "Continue with Microsoft",
-    "email": "Емаил",
-    "logged_out": "Одјављени",
-    "login": "Пријавите се",
-    "login_success": "Пријављени сте",
-    "login_to_auk": "Пријавите се на Хоппсцотцх",
-    "logout": "Одјавити се",
-    "re_enter_email": "Поново укуцати имејл",
-    "send_magic_link": "Пошаљите чаробну везу",
-    "sync": "Синхронизовати",
-    "we_sent_magic_link": "Послали смо вам чаробну везу!",
-    "we_sent_magic_link_description": "Проверите пријемно сандуче - послали смо поруку е -поште на адресу {емаил}. Садржи чаробну везу помоћу које ћете се пријавити."
   },
   "authorization": {
     "generate_token": "Генериши токен",
@@ -204,17 +178,14 @@
   "confirm": {
     "close_unsaved_tab": "Are you sure you want to close this tab?",
     "close_unsaved_tabs": "Are you sure you want to close all tabs? {count} unsaved tabs will be lost.",
-    "logout": "Јесте ли сигурни да се желите одјавити?",
     "remove_collection": "Јесте ли сигурни да желите трајно да избришете ову колекцију?",
     "remove_environment": "Јесте ли сигурни да желите трајно да избришете ово окружење?",
     "remove_folder": "Јесте ли сигурни да желите трајно да избришете ову фасциклу?",
     "remove_history": "Јесте ли сигурни да желите трајно да избришете сву историју?",
     "remove_request": "Јесте ли сигурни да желите трајно да избришете овај захтев?",
     "remove_shared_request": "Are you sure you want to permanently delete this shared request?",
-    "remove_telemetry": "Јесте ли сигурни да желите да искључите Телеметрију?",
     "request_change": "Are you sure you want to discard current request, unsaved changes will be lost.",
     "save_unsaved_tab": "Do you want to save changes made in this tab?",
-    "sync": "Јесте ли сигурни да желите да синхронизујете овај радни простор?",
     "delete_access_token": "Are you sure you want to delete the access token {tokenLabel}?"
   },
   "context_menu": {
@@ -263,17 +234,13 @@
     "folder": "Мапа је празна",
     "headers": "Овај захтев нема заглавља",
     "history": "Историја је празна",
-    "invites": "Invite list is empty",
     "members": "Тим је празан",
     "parameters": "Овај захтев нема параметре",
-    "pending_invites": "There are no pending invites for this team",
-    "profile": "Login to view your profile",
     "protocols": "Протоколи су празни",
     "request_variables": "This request does not have any request variables",
     "schema": "Повежите се са ГрапхКЛ крајњом тачком",
     "secret_environments": "Secrets are not synced to Auk",
     "shared_requests": "Shared requests are empty",
-    "shared_requests_logout": "Login to view your shared requests or create a new one",
     "subscription": "Subscriptions are empty",
     "tests": "Нема тестова за овај захтев",
     "access_tokens": "Access tokens are empty",
@@ -324,8 +291,6 @@
     "check_how_to_add_origin": "Check how you can add an origin",
     "curl_invalid_format": "цУРЛ није правилно форматиран",
     "danger_zone": "Danger zone",
-    "delete_account": "Your account is currently an owner in these teams:",
-    "delete_account_description": "You must either remove yourself, transfer ownership, or delete these teams before you can delete your account.",
     "empty_email_address": "Email Address cannot be empty",
     "empty_profile_name": "Profile name cannot be empty",
     "empty_req_name": "Празан назив захтева",
@@ -345,7 +310,6 @@
     "no_environments_to_export": "No environments to export. Please create an environment to get started.",
     "no_results_found": "No matches found",
     "page_not_found": "This page could not be found",
-    "please_install_extension": "Please install the extension and add origin to the extension.",
     "proxy_error": "Proxy error",
     "same_email_address": "Updated email address is same as the current email address",
     "same_profile_name": "Updated profile name is same as the current profile name",
@@ -359,11 +323,7 @@
   },
   "export": {
     "as_json": "Извези као ЈСОН",
-    "create_secret_gist": "Направите тајну суштину",
-    "create_secret_gist_tooltip_text": "Export as secret Gist",
     "failed": "Something went wrong while exporting",
-    "secret_gist_success": "Successfully exported as secret Gist",
-    "require_github": "Пријавите се са ГитХуб -ом да бисте креирали тајну суштину",
     "title": "Export",
     "success": "Successfully exported",
     "gist_created": "Суштина створена"
@@ -400,7 +360,6 @@
   },
   "header": {
     "install_pwa": "Инсталирати апликацију",
-    "login": "Пријавите се",
     "save_workspace": "Сачувај мој радни простор"
   },
   "helpers": {
@@ -479,12 +438,7 @@
       "network_error": "Please check your network connection."
     },
     "title": "Inspector",
-    "url": {
-      "extension_not_installed": "Extension not installed.",
-      "extension_unknown_origin": "Make sure you've added the API endpoint's origin to the Auk Browser Extension list.",
-      "extention_enable_action": "Enable Browser Extension",
-      "extention_not_enabled": "Extension not enabled."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Collapse or Expand Collections",
@@ -499,8 +453,7 @@
     "confirm": "Потврди",
     "customize_request": "Customize Request",
     "edit_request": "Измените захтев",
-    "import_export": "Увоз извоз",
-    "share_request": "Share Request"
+    "import_export": "Увоз извоз"
   },
   "mqtt": {
     "already_subscribed": "You are already subscribed to this topic.",
@@ -545,21 +498,6 @@
     "learn": "Прочитајте документацију",
     "script": "Скрипта пред-захтева",
     "snippets": "Сниппетс"
-  },
-  "profile": {
-    "app_settings": "App Settings",
-    "default_auk_displayname": "Unnamed User",
-    "editor": "Editor",
-    "editor_description": "Editors can add, edit, and delete requests.",
-    "email_verification_mail": "A verification email has been sent to your email address. Please click on the link to verify your email address.",
-    "no_permission": "You do not have permission to perform this action.",
-    "owner": "Owner",
-    "owner_description": "Owners can add, edit, and delete requests, collections and team members.",
-    "roles": "Roles",
-    "roles_description": "Roles are used to control access to the shared collections.",
-    "updated": "Profile updated",
-    "viewer": "Viewer",
-    "viewer_description": "Viewers can only view and use requests."
   },
   "remove": {
     "star": "Уклони звездицу"
@@ -608,7 +546,6 @@
     "saved": "Захтев је сачуван",
     "share": "Објави",
     "share_description": "Share Auk with your friends",
-    "share_request": "Share Request",
     "stop": "Stop",
     "title": "Захтев",
     "type": "Врста Захтева",
@@ -639,9 +576,6 @@
   },
   "settings": {
     "accent_color": "Боја акцента",
-    "account": "Рачун",
-    "account_deleted": "Your account has been deleted",
-    "account_description": "Прилагодите поставке налога.",
     "account_email_description": "Ваша примарна адреса е -поште.",
     "account_name_description": "Ово је ваше име за приказ.",
     "additional": "Additional Settings",
@@ -649,15 +583,10 @@
     "black_mode": "Црн",
     "choose_language": "Изабери језик",
     "dark_mode": "Дарк",
-    "delete_account": "Delete account",
-    "delete_account_description": "Once you delete your account, all your data will be permanently deleted. This action cannot be undone.",
     "expand_navigation": "Expand navigation",
     "experiments": "Експерименти",
     "experiments_notice": "Ово је збирка експеримената на којима радимо и који би се могли показати корисним, забавним, обоје или ниједно. Нису коначни и можда нису стабилни, па ако се догоди нешто превише чудно, немојте паничарити. Само искључите опасну ствар. Шалу на страну,",
     "extension_ver_not_reported": "Није пријављено",
-    "extension_version": "Ектенсион Версион",
-    "extensions": "Ектенсионс",
-    "extensions_use_toggle": "Користите проширење прегледача за слање захтева (ако постоје)",
     "follow": "Follow Us",
     "interceptor": "Пресретач",
     "interceptor_description": "Средњи софтвер између апликација и АПИ -ја.",
@@ -678,12 +607,9 @@
     "sidebar_on_left": "Sidebar on left",
     "sync": "Синхронизујте",
     "sync_collections": "Збирке",
-    "sync_description": "Ова подешавања се синхронизују са облаком.",
     "sync_environments": "Енвиронментс",
     "sync_history": "Историја",
     "system_mode": "Систем",
-    "telemetry": "Телеметрија",
-    "telemetry_helps_us": "Телеметрија нам помаже да персонализујемо наше операције и пружимо вам најбоље искуство.",
     "theme": "Тхеме",
     "theme_description": "Прилагодите тему апликације.",
     "use_experimental_url_bar": "Користите експерименталну УРЛ траку са истицањем окружења",
@@ -759,7 +685,6 @@
       "save_request": "Save Request",
       "save_to_collections": "Сачувај у збирке",
       "send_request": "Пошаљите упит",
-      "share_request": "Share Request",
       "show_code": "Generate code snippet",
       "title": "Захтев",
       "copy_request_link": "Копирајте везу захтева"
@@ -864,7 +789,6 @@
     "workspace": {
       "delete": "Delete current team",
       "edit": "Edit current team",
-      "invite": "Invite people to team",
       "new": "Create new team",
       "switch_to_personal": "Switch to your personal workspace",
       "title": "Teams"
@@ -873,8 +797,7 @@
       "try": "Try",
       "import_collections": "Import collections",
       "create_environment": "Create environment",
-      "create_workspace": "Create workspace",
-      "share_request": "Share request"
+      "create_workspace": "Create workspace"
     }
   },
   "sse": {
@@ -956,7 +879,6 @@
     "shared_requests": "Shared Requests",
     "codegen": "Generate Code",
     "code_snippet": "Code snippet",
-    "share_tab_request": "Share tab request",
     "socketio": "Соцкет.ИО",
     "sse": "ССЕ",
     "tests": "Тестови",
@@ -1087,31 +1009,7 @@
     "personal_workspace_access_limitation": "Лични токени приступа не могу да приступе вашем личном радном простору."
   },
   "site_protection": {
-    "login_to_continue": "Login to continue",
-    "login_to_continue_description": "You need to be logged in to access this Auk Enterprise Instance.",
     "error_fetching_site_protection_status": "Something Went Wrong While Fetching Site Protection Status"
-  },
-  "access_tokens": {
-    "tab_title": "Tokens",
-    "section_title": "Personal Access Tokens",
-    "section_description": "Personal access tokens currently helps you connect the CLI to your Auk account",
-    "last_used_on": "Last used on",
-    "expires_on": "Expires on",
-    "no_expiration": "No expiration",
-    "expired": "Expired",
-    "copy_token_warning": "Make sure to copy your personal access token now. You won't be able to see it again!",
-    "token_purpose": "What's this token for?",
-    "expiration_label": "Expiration",
-    "scope_label": "Scope",
-    "workspace_read_only_access": "Read-only access to workspace data.",
-    "personal_workspace_access_limitation": "Personal Access Tokens can't access your personal workspace.",
-    "generate_token": "Generate Token",
-    "invalid_label": "Please provide a label for the token",
-    "no_expiration_verbose": "This token will never expire!",
-    "token_expires_on": "This token will expire on",
-    "generate_new_token": "Generate new token",
-    "generate_modal_title": "New Personal Access Token",
-    "deletion_success": "The access token {label} has been deleted"
   },
   "collection_runner": {
     "collection_id": "Collection ID",
@@ -1121,7 +1019,6 @@
     "include_active_environment": "Include active environment:",
     "cli": "CLI",
     "ui": "Runner (coming soon)",
-    "cli_command_generation_description_cloud": "Copy the below command and run it from the CLI. Please specify a personal access token.",
     "cli_command_generation_description_sh": "Copy the below command and run it from the CLI. Please specify a personal access token and verify the generated SH instance server URL.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Copy the below command and run it from the CLI. Please specify a personal access token and the SH instance server URL.",
     "run_collection": "Run collection"

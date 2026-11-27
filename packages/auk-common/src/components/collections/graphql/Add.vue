@@ -38,7 +38,6 @@ import { useToast } from "@composables/toast"
 import { useI18n } from "@composables/i18n"
 import { makeCollection } from "@auk/data"
 import { addGraphqlCollection } from "~/store/collections"
-import { platform } from "~/platform"
 
 const t = useI18n()
 const toast = useToast()
@@ -62,6 +61,7 @@ const addNewCollection = () => {
   addGraphqlCollection(
     makeCollection({
       name: name.value,
+      description: null,
       folders: [],
       requests: [],
       auth: {
@@ -74,13 +74,6 @@ const addNewCollection = () => {
   )
 
   hideModal()
-
-  platform.analytics?.logEvent({
-    type: "AUK_CREATE_COLLECTION",
-    isRootCollection: true,
-    platform: "gql",
-    workspaceType: "personal",
-  })
 }
 
 const hideModal = () => {

@@ -182,9 +182,7 @@ export default <AukModule>{
 
     // TODO: Global loading state to hide the resolved lang loading
     const currentLocale = await resolveCurrentLocale()
-    changeAppLanguage(currentLocale)
-
-    await persistenceService.setLocalConfig("locale", currentLocale)
+    await changeAppLanguage(currentLocale)
   },
   onBeforeRouteChange(to, _, router) {
     // Convert old locale path format to new format

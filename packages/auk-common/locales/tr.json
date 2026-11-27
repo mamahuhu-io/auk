@@ -70,9 +70,6 @@
     "cookies": "Çerezler",
     "copy": "Kopyala",
     "copy_interface_type": "Arayüz tipini kopyala",
-    "copy_user_id": "Kullanıcı Oturum Anahtarını Kopyala",
-    "developer_option": "Geliştirici ayarları",
-    "developer_option_description": "Auk'un geliştirilmesine ve bakımına yardımcı olan geliştirici araçları.",
     "discord": "Discord",
     "documentation": "Dokümanlar",
     "github": "GitHub",
@@ -84,8 +81,6 @@
     "join_discord_community": "Discord topluluğumuza katıl",
     "keyboard_shortcuts": "Klavye kısayolları",
     "name": "Auk",
-    "new_version_found": "Yeni sürüm hazır! Güncellemek için yenileyin.",
-    "open_in_auk": "Auk'ta Aç",
     "options": "Ayarlar",
     "proxy_privacy_policy": "Proxy Gizlilik İlkesi",
     "reload": "Tekrar yükle",
@@ -105,27 +100,6 @@
     "whats_new": "Ne var ne yok?",
     "see_whats_new": "Yeni güncellemeleri gör",
     "wiki": "Wiki"
-  },
-  "auth": {
-    "account_exists": "Farklı kimlik bilgilerine sahip hesap var - Her iki hesabı birbirine bağlamak için giriş yapın",
-    "all_sign_in_options": "Tüm oturum açma seçenekleri",
-    "continue_with_auth_provider": "{provider} ile devam et",
-    "continue_with_email": "E-posta ile devam et",
-    "continue_with_github": "GitHub ile devam et",
-    "continue_with_github_enterprise": "GitHub Enterprise ile devam et",
-    "continue_with_google": "Google ile devam et",
-    "continue_with_microsoft": "Microsoft ile devam et",
-    "email": "E-posta",
-    "logged_out": "Çıkış yapıldı",
-    "login": "Giriş",
-    "login_success": "Başarıyla giriş yapıldı",
-    "login_to_auk": "Auk'a giriş yapın",
-    "logout": "Çıkış",
-    "re_enter_email": "E-posta adresinizi yeniden girin",
-    "send_magic_link": "Sihirli bir bağlantı gönder",
-    "sync": "Senkronizasyon",
-    "we_sent_magic_link": "Size sihirli bir bağlantı gönderdik!",
-    "we_sent_magic_link_description": "Gelen kutunuzu kontrol edin - {email} adresine bir e-posta gönderdik. Giriş yapmanızı sağlayacak sihirli bir bağlantı içerir."
   },
   "authorization": {
     "generate_token": "Anahtar oluştur",
@@ -202,17 +176,14 @@
   "confirm": {
     "close_unsaved_tab": "Bu sekmeyi kapatmak istediğinizden emin misiniz?",
     "close_unsaved_tabs": "Tüm sekmeleri kapatmak istediğinizden emin misiniz? {count} kaydedilmemiş sekme kaybolacak.",
-    "logout": "Oturumu kapatmak istediğinizden emin misiniz?",
     "remove_collection": "Bu koleksiyonu kalıcı olarak silmek istediğinizden emin misiniz?",
     "remove_environment": "Bu ortamı kalıcı olarak silmek istediğinizden emin misiniz?",
     "remove_folder": "Bu klasörü kalıcı olarak silmek istediğinizden emin misiniz?",
     "remove_history": "Tüm geçmişi kalıcı olarak silmek istediğinizden emin misiniz?",
     "remove_request": "Bu isteği kalıcı olarak silmek istediğinizden emin misiniz?",
     "remove_shared_request": "Bu paylaşılan isteği kalıcı olarak silmek istediğinizden emin misiniz?",
-    "remove_telemetry": "Telemetriyi devre dışı bırakmak istediğinizden emin misiniz?",
     "request_change": "Mevcut isteği iptal etmek istediğinizden emin misiniz? Kaydedilmemiş değişiklikler kaybolacak.",
     "save_unsaved_tab": "Bu sekmede yapılan değişiklikleri kaydetmek istiyor musunuz?",
-    "sync": "Bu çalışma alanını senkronize etmek istediğinizden emin misiniz?",
     "delete_access_token": "Erişim anahtarı {tokenLabel} öğesini silmek istediğinizden emin misiniz?"
   },
   "context_menu": {
@@ -261,17 +232,13 @@
     "folder": "Klasör boş",
     "headers": "Bu isteğin herhangi bir başlığı yok",
     "history": "Geçmiş boş",
-    "invites": "Davet listesi boş",
     "members": "Takım boş",
     "parameters": "Bu isteğin herhangi bir parametresi yok",
-    "pending_invites": "Bu takım için bekleyen bir istek yok",
-    "profile": "Bu profili görüntülemek için giriş yapın",
     "protocols": "Protokoller boş",
     "request_variables": "Bu isteğin herhangi bir istek değişkeni yok",
     "schema": "Bir GraphQL uç noktasına bağlanma",
     "secret_environments": "Gizli veriler Auk ile senkronize edilmiyor",
     "shared_requests": "Paylaşılan istekler boş",
-    "shared_requests_logout": "Paylaşılan isteklerinizi görüntülemek veya yeni bir istek oluşturmak için giriş yapın",
     "subscription": "Abonelikler boş",
     "tests": "Bu istek için test yok",
     "access_tokens": "Erişim anahtarları boş"
@@ -321,8 +288,6 @@
     "check_how_to_add_origin": "Kaynağı nasıl ekleyebileceğinizi kontrol edin",
     "curl_invalid_format": "cURL düzgün biçimlendirilmemiş",
     "danger_zone": "Tehlike Alanı",
-    "delete_account": "Hesabınız şu anda bu ekiplerin sahibi:",
-    "delete_account_description": "Hesabınızı silmeden önce kendinizi kaldırmalı, sahipliği devretmeli veya bu ekipleri silmelisiniz.",
     "empty_email_address": "E-posta Adresi boş olamaz",
     "empty_profile_name": "Profil adı boş olamaz",
     "empty_req_name": "Boş İstek Adı",
@@ -342,7 +307,6 @@
     "no_environments_to_export": "Dışa aktarılacak ortam yok. Başlamak için bir ortam oluşturun.",
     "no_results_found": "Eşleşen sonuç bulunamadı",
     "page_not_found": "Bu sayfa bulunamadı",
-    "please_install_extension": "Eklentiyi yükleyin ve kaynağı eklentiye ekleyin.",
     "proxy_error": "Proxy hatası",
     "same_email_address": "Güncellenen e-posta adresi, geçerli e-posta adresiyle aynıdır",
     "same_profile_name": "Güncellenen profil adı mevcut profil adıyla aynı",
@@ -356,11 +320,7 @@
   },
   "export": {
     "as_json": "JSON olarak dışa aktar",
-    "create_secret_gist": "Gizli Gist oluştur",
-    "create_secret_gist_tooltip_text": "Gizli Gist olarak dışa aktar",
     "failed": "Dışa aktarma sırasında bir şeyler ters gitti.",
-    "secret_gist_success": "Gizli Gist olarak başarıyla dışa aktarıldı.",
-    "require_github": "Gizli Gist oluşturmak için GitHub ile giriş yapın.",
     "title": "Dışarı Aktar",
     "success": "Başarıyla dışa aktarıldı."
   },
@@ -396,7 +356,6 @@
   },
   "header": {
     "install_pwa": "Uygulamayı yükle",
-    "login": "Giriş yap",
     "save_workspace": "Çalışma alanımı kaydet"
   },
   "helpers": {
@@ -475,12 +434,7 @@
       "network_error": "Ağ bağlantınızı kontrol edin."
     },
     "title": "Denetleyici",
-    "url": {
-      "extension_not_installed": "Eklenti yüklenmemiş.",
-      "extension_unknown_origin": "API uç noktasının kaynağını Auk Tarayıcı Eklentisi listesine eklediğinizden emin olun.",
-      "extention_enable_action": "Tarayıcı Eklentisini Etkinleştir",
-      "extention_not_enabled": "Eklenti etkin değil."
-    }
+    "url": {}
   },
   "layout": {
     "collapse_collection": "Koleksiyonları Daralt veya Genişlet",
@@ -495,8 +449,7 @@
     "confirm": "Onayla",
     "customize_request": "İsteği Özelleştir",
     "edit_request": "İsteği Düzenle",
-    "import_export": "İçe/Dışa Aktarma",
-    "share_request": "İsteği Paylaş"
+    "import_export": "İçe/Dışa Aktarma"
   },
   "mqtt": {
     "already_subscribed": "Bu konuya zaten abone oldunuz.",
@@ -541,21 +494,6 @@
     "learn": "Belgeleri okuyun",
     "script": "Ön İstek Komut Dosyası",
     "snippets": "Bölümler"
-  },
-  "profile": {
-    "app_settings": "Uygulama ayarları",
-    "default_auk_displayname": "Adsız Kullanıcı",
-    "editor": "Editör",
-    "editor_description": "Editörler istekleri ekleyebilir, düzenleyebilir ve silebilir.",
-    "email_verification_mail": "Doğrulama bağlantısı e-postanıza gönderildi. E-postanızı doğrulamak için gelen bağlantıya tıklayınız.",
-    "no_permission": "Bu eylemi gerçekleştirmek için gerekli yetkiniz yok.",
-    "owner": "Sahip",
-    "owner_description": "Sahip istekleri, koleksiyonları ve takımları yönetebilir.",
-    "roles": "Roller",
-    "roles_description": "Roller, paylaşılan koleksiyonlara erişimi kontrol etmek için kullanılır.",
-    "updated": "Profil güncellendi",
-    "viewer": "Misafir",
-    "viewer_description": "Misafirler sadece istekleri görünteleyebilir ve kullanabilir."
   },
   "remove": {
     "star": "Yıldızı kaldır"
@@ -604,7 +542,6 @@
     "saved": "İstek kaydedildi",
     "share": "Paylaş",
     "share_description": "Auk'ı arkadaşlarınızla paylaşın",
-    "share_request": "İsteği Paylaş",
     "stop": "Durdur",
     "title": "İstek",
     "type": "İstek türü",
@@ -634,9 +571,6 @@
   },
   "settings": {
     "accent_color": "Vurgu rengi",
-    "account": "Hesap",
-    "account_deleted": "Hesabınız silindi",
-    "account_description": "Hesap ayarlarınızı özelleştirin.",
     "account_email_description": "Birincil e-posta adresiniz.",
     "account_name_description": "Bu sizin görünen adınız.",
     "additional": "Ekstra Ayarlar",
@@ -644,15 +578,10 @@
     "black_mode": "Siyah",
     "choose_language": "Dil seçiniz",
     "dark_mode": "Karanlık",
-    "delete_account": "Hesabı sil",
-    "delete_account_description": "Hesabınızı sildiğinizde, tüm verileriniz kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
     "expand_navigation": "Gezinmeyi genişlet",
     "experiments": "Deneyler",
     "experiments_notice": "Bu, üzerinde çalıştığımız, yararlı, eğlenceli, her ikisi de ya da hiçbiri olabilecek bir deneyler koleksiyonudur. Nihai değiller ve istikrarlı olmayabilirler, bu yüzden aşırı garip bir şey olursa panik yapmayın.",
     "extension_ver_not_reported": "Rapor edilmemiş",
-    "extension_version": "Uzantı Sürümü",
-    "extensions": "Uzantılar",
-    "extensions_use_toggle": "İstek göndermek için tarayıcı uzantısını kullanın (varsa)",
     "follow": "Bizi Takip Et",
     "interceptor": "Önleyici",
     "interceptor_description": "Uygulama ve API'ler arasındaki ara katman yazılımı.",
@@ -673,12 +602,9 @@
     "sidebar_on_left": "Soldaki kenar çubuğu",
     "sync": "Senkronize et",
     "sync_collections": "Koleksiyonlar",
-    "sync_description": "Bu ayarlar bulutla senkronize edilir.",
     "sync_environments": "Ortamlar",
     "sync_history": "Tarih",
     "system_mode": "Sistem",
-    "telemetry": "Telemetri",
-    "telemetry_helps_us": "Telemetri, operasyonlarımızı kişiselleştirmemize ve size en iyi deneyimi sunmamıza yardımcı olur.",
     "theme": "Tema",
     "theme_description": "Uygulama temanızı özelleştirin.",
     "use_experimental_url_bar": "Ortam vurgulamalı deneysel URL çubuğunu kullanın",
@@ -754,7 +680,6 @@
       "save_request": "İsteği kaydet",
       "save_to_collections": "Koleksiyonlara kaydet",
       "send_request": "İstek gönder",
-      "share_request": "İsteği paylaş",
       "show_code": "Kod örneği oluştur",
       "title": "İstek"
     },
@@ -858,7 +783,6 @@
     "workspace": {
       "delete": "Mevcut takımı sil",
       "edit": "Mevcut takımı düzenle",
-      "invite": "Takıma insanları davet et",
       "new": "Yeni takım oluştur",
       "switch_to_personal": "Kişisel çalışma alanına geç",
       "title": "Takımlar"
@@ -867,8 +791,7 @@
       "try": "Dene",
       "import_collections": "Koleksiyonları içe aktar",
       "create_environment": "Ortam oluştur",
-      "create_workspace": "Çalışma alanı oluştur",
-      "share_request": "İsteği paylaş"
+      "create_workspace": "Çalışma alanı oluştur"
     }
   },
   "sse": {
@@ -949,7 +872,6 @@
     "shared_requests": "Paylaşılan İstekler",
     "codegen": "Kod Üret",
     "code_snippet": "Kod parçası",
-    "share_tab_request": "İstek sekmesini paylaş",
     "socketio": "Socket.IO",
     "sse": "SSE",
     "tests": "Testler",
@@ -1080,31 +1002,7 @@
     "personal_workspace_access_limitation": "Kişisel Erişim Anahtarları, kişisel çalışma alanınıza erişemez."
   },
   "site_protection": {
-    "login_to_continue": "Devam etmek için giriş yap",
-    "login_to_continue_description": "Bu Auk Enterprise Örneğine erişebilmek için giriş yapmanız gerekiyor.",
     "error_fetching_site_protection_status": "Site koruma durumu alınırken bir hata oluştu"
-  },
-  "access_tokens": {
-    "tab_title": "Anahtarlar",
-    "section_title": "Kişisel Erişim Anahtarları",
-    "section_description": "Kişisel erişim anahtarları, şu anda CLI'yı Auk hesabınıza bağlamanıza yardımcı olur.",
-    "last_used_on": "Son kullanıldığı tarih",
-    "expires_on": "Son kullanma tarihi",
-    "no_expiration": "Son kullanma tarihi yok",
-    "expired": "Süresi dolmuş",
-    "copy_token_warning": "Kişisel erişim anahtarınızı şimdi kopyaladığınızdan emin olun. Bir daha göremezsiniz!",
-    "token_purpose": "Bu anahtar ne için?",
-    "expiration_label": "Son kullanma tarihi",
-    "scope_label": "Kapsam",
-    "workspace_read_only_access": "Çalışma alanı verilerine salt okunur erişim.",
-    "personal_workspace_access_limitation": "Kişisel Erişim Anahtarları, kişisel çalışma alanınıza erişemez.",
-    "generate_token": "Anahtar Oluştur",
-    "invalid_label": "Lütfen anahtar için bir etiket girin",
-    "no_expiration_verbose": "Bu anahtar asla süresi dolmayacak!",
-    "token_expires_on": "Bu anahtar şu tarihte süresi dolacak",
-    "generate_new_token": "Yeni anahtar oluştur",
-    "generate_modal_title": "Yeni Kişisel Erişim Anahtarı",
-    "deletion_success": "Erişim anahtarı {label} silindi"
   },
   "collection_runner": {
     "collection_id": "Koleksiyon ID'si",
@@ -1114,7 +1012,6 @@
     "include_active_environment": "Aktif ortamı dahil et:",
     "cli": "CLI",
     "ui": "Runner (yakında)",
-    "cli_command_generation_description_cloud": "Aşağıdaki komutu kopyalayın ve CLI üzerinden çalıştırın. Lütfen bir kişisel erişim anahtarı belirtin.",
     "cli_command_generation_description_sh": "Aşağıdaki komutu kopyalayın ve CLI üzerinden çalıştırın. Lütfen bir kişisel erişim anahtarı belirtin ve oluşturulan SH örneği sunucu URL'sini doğrulayın.",
     "cli_command_generation_description_sh_with_server_url_placeholder": "Aşağıdaki komutu kopyalayın ve CLI üzerinden çalıştırın. Lütfen bir kişisel erişim anahtarı ve SH örneği sunucu URL'sini belirtin.",
     "run_collection": "Koleksiyonu Çalıştır"

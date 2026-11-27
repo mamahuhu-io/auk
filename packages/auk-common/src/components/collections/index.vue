@@ -62,7 +62,6 @@
       @remove-folder="removeFolder"
       @remove-request="removeRequest"
       @remove-response="removeResponse"
-      @share-request="shareRequest"
       @add-example="addExample"
       @select="selectPicked"
       @select-response="selectResponse"
@@ -114,7 +113,6 @@
     <CollectionsEditRequest
       v-model="editingRequestName"
       :show="showModalEditRequest"
-      :request-context="editingRequest"
       :loading-state="modalLoadingState"
       @submit="updateEditingRequest"
       @hide-modal="displayModalEditRequest(false)"
@@ -209,6 +207,9 @@
 </template>
 
 <script setup lang="ts">
+import { restCollections$ } from "~/store/collections"
+import { currentReorderingStatus$ } from "~/store/reordering"
+
 import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
 import {
@@ -231,8 +232,7 @@ import { flow } from "fp-ts/function"
 import { cloneDeep, isEqual } from "lodash-es"
 import { PropType, computed, nextTick, onMounted, ref } from "vue"
 import { useReadonlyStream } from "~/composables/stream"
-import { defineActionHandler, invokeAction } from "~/helpers/actions"
-import { handleTokenValidation } from "~/helpers/handleTokenValidation"
+import { defineActionHandler } from "~/helpers/actions"
 import {
   getFoldersByPath,
   resolveSaveContextOnCollectionReorder,
@@ -261,7 +261,6 @@ import {
   removeRESTFolder,
   removeRESTRequest,
   restCollectionStore,
-  restCollections$,
   saveRESTRequestAs,
   updateRESTCollectionOrder,
   updateRESTRequestOrder,
@@ -269,7 +268,6 @@ import {
   sortRESTFolder,
 } from "~/store/collections"
 
-import { currentReorderingStatus$ } from "~/store/reordering"
 import { platform } from "~/platform"
 import { PersistedOAuthConfig } from "~/services/oauth/oauth.service"
 import { PersistenceService } from "~/services/persistence"
@@ -546,12 +544,8 @@ const displayModalEditResponse = (show: boolean) => {
 
 const displayModalImportExport = async (
   show: boolean,
-  collectionType?: string
+  _collectionType?: string
 ) => {
-  if (collectionType === "my-collections") {
-    const isValidToken = await handleTokenValidation()
-    if (!isValidToken) return
-  }
   showModalImportExport.value = show
 
   if (!show) resetSelectedData()
@@ -583,11 +577,6 @@ const displayModalAddExample = (show: boolean) => {
 
 const addNewRootCollection = async (name: string) => {
   modalLoadingState.value = true
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) {
-    modalLoadingState.value = false
-    return
-  }
   addRESTCollection(
     makeCollection({
       name,
@@ -602,13 +591,6 @@ const addNewRootCollection = async (name: string) => {
       description: "",
     })
   )
-
-  platform.analytics?.logEvent({
-    type: "AUK_CREATE_COLLECTION",
-    platform: "rest",
-    workspaceType: "personal",
-    isRootCollection: true,
-  })
 
   modalLoadingState.value = false
   displayModalAdd(false)
@@ -630,9 +612,6 @@ const onAddRequest = async (requestName: string) => {
   const path = editingFolderPath.value
   if (!path) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
-
   const insertionIndex = saveRESTRequestAs(path, newRequest)
 
   tabs.createNewTab({
@@ -646,13 +625,6 @@ const onAddRequest = async (requestName: string) => {
       requestRefID: newRequest._ref_id,
     },
     inheritedProperties: cascadeParentCollectionForProperties(path, "rest"),
-  })
-
-  platform.analytics?.logEvent({
-    type: "AUK_SAVE_REQUEST",
-    workspaceType: "personal",
-    createdNow: true,
-    platform: "rest",
   })
 
   displayModalAddRequest(false)
@@ -669,16 +641,7 @@ const onAddFolder = async (folderName: string) => {
   const path = editingFolderPath.value
 
   if (!path) return
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   addRESTFolder(folderName, path)
-
-  platform.analytics?.logEvent({
-    type: "AUK_CREATE_COLLECTION",
-    workspaceType: "personal",
-    isRootCollection: false,
-    platform: "rest",
-  })
 
   displayModalAddFolder(false)
 }
@@ -703,8 +666,6 @@ const updateEditingCollection = async (newName: string) => {
     return
   }
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const collectionIndex = editingCollectionIndex.value
   if (collectionIndex === null) return
 
@@ -736,8 +697,6 @@ const editFolder = (payload: {
 const updateEditingFolder = async (newName: string) => {
   if (!editingFolder.value) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (!editingFolderPath.value) return
 
   editRESTFolder(editingFolderPath.value, {
@@ -754,8 +713,6 @@ const duplicateCollection = async ({
   pathOrID: string
   collectionSyncID?: string
 }) => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   duplicateRESTCollection(pathOrID, collectionSyncID)
 }
 
@@ -782,9 +739,6 @@ const updateEditingRequest = async (newName: string) => {
     ...request,
     name: newName || request.name,
   }
-
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
 
   const folderPath = editingFolderPath.value
   const requestIndex = editingRequestIndex.value
@@ -928,8 +882,6 @@ const duplicateRequest = async (payload: {
     name: `${request.name} - ${t("action.duplicate")}`,
   }
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   saveRESTRequestAs(folderPath, newRequest)
   toast.success(t("request.duplicated"))
 }
@@ -962,8 +914,6 @@ const duplicateResponse = async (payload: ResponseConfigPayload) => {
     },
   }
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   editRESTRequest(folderPath, parseInt(requestIndex), updatedRequest)
   toast.success(t("response.duplicated"))
 
@@ -1077,9 +1027,6 @@ const onAddExample = async () => {
 
   if (folderPath === null || requestIndex === null) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
-
   editRESTRequest(folderPath, requestIndex, updatedRequest)
   toast.success(t("response.saved"))
 
@@ -1133,8 +1080,6 @@ const removeCollection = (id: string) => {
  * Used to delete collections
  */
 const onRemoveCollection = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const collectionIndex = editingCollectionIndex.value
 
   const collectionToRemove =
@@ -1189,8 +1134,6 @@ const removeFolder = (id: string) => {
 }
 
 const onRemoveFolder = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const folderPath = editingFolderPath.value
 
   if (!folderPath) return
@@ -1251,8 +1194,6 @@ const removeRequest = (payload: {
 }
 
 const onRemoveRequest = async () => {
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const folderPath = editingFolderPath.value
   const requestIndex = editingRequestIndex.value
 
@@ -1332,8 +1273,6 @@ const onRemoveResponse = async () => {
     ...request,
   }
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const folderPath = editingFolderPath.value
   const requestIndex = editingRequestIndex.value
 
@@ -1508,8 +1447,6 @@ const dropRequest = async (payload: {
 
   let possibleTab = null
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   possibleTab = tabs.getTabRefWithSaveContext({
     originLocation: "user-collection",
     folderPath,
@@ -1620,8 +1557,6 @@ const dropCollection = async (payload: {
   if (!collectionIndexDragged || !destinationCollectionIndex) return
   if (collectionIndexDragged === destinationCollectionIndex) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (
     checkIfCollectionIsAParentOfTheChildren(
       collectionIndexDragged,
@@ -1691,8 +1626,6 @@ const dropToRoot = async ({ dataTransfer }: DragEvent) => {
   if (dataTransfer) {
     const collectionIndexDragged = dataTransfer.getData("collectionIndex")
     if (!collectionIndexDragged) return
-    const isValidToken = await handleTokenValidation()
-    if (!isValidToken) return
     // check if the collection is already in the root
     if (isAlreadyInRoot(collectionIndexDragged)) {
       toast.error(`${t("collection.invalid_root_move")}`)
@@ -1783,8 +1716,6 @@ const updateRequestOrder = async (payload: {
 
   if (dragedRequestIndex === destinationRequestIndex) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (
     !isSameSameParent(
       dragedRequestIndex,
@@ -1821,8 +1752,6 @@ const updateCollectionOrder = async (payload: {
   if (!dragedCollectionIndex) return
   if (dragedCollectionIndex === destinationCollectionIndex) return
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   if (
     !isSameSameParent(
       dragedCollectionIndex,
@@ -1890,12 +1819,6 @@ const exportData = async (collection: AukCollection) => {
   initializeDownloadCollection(cleanedCollectionJSON, name)
 }
 
-const shareRequest = ({ request }: { request: AukRESTRequest }) => {
-  invokeAction("share.request", {
-    request,
-  })
-}
-
 /**
  * Used to get the current value of a variable
  * It checks if the variable is a secret or not and returns the value accordingly.
@@ -1929,8 +1852,6 @@ const editProperties = async (payload: {
 
   const collectionId = collection.id ?? collectionIndex.split("/").pop()
 
-  const isValidToken = await handleTokenValidation()
-  if (!isValidToken) return
   const parentIndex = collectionIndex.split("/").slice(0, -1).join("/") // remove last folder to get parent folder
 
   let inheritedProperties: AukInheritedProperty = {
@@ -1996,6 +1917,8 @@ const setCollectionProperties = (newCollection: {
 
   //setting current value and secret values to of collection variables
   if (collection.variables) {
+    for (const variable of collection.variables)
+      variable.id ??= crypto.randomUUID()
     const filteredVariables = pipe(
       collection.variables,
       A.filterMap(
@@ -2013,7 +1936,9 @@ const setCollectionProperties = (newCollection: {
           ? O.some({
               key: e.key,
               value: e.currentValue,
+              initialValue: e.initialValue,
               varIndex: i,
+              variableId: e.id,
             })
           : O.none
       )
@@ -2027,6 +1952,7 @@ const setCollectionProperties = (newCollection: {
               key: e.key,
               currentValue: e.currentValue,
               varIndex: i,
+              variableId: e.id,
               isSecret: e.secret ?? false,
             })
           : O.none

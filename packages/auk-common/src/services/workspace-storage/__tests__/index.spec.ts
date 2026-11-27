@@ -47,6 +47,11 @@ async function setupWorkspaceStorageTest(args?: {
   }
 
   vi.doMock("~/kernel/store", () => ({ Store }))
+  vi.doMock("../repository", () => ({
+    WorkspaceRepository: class {
+      initializeBlank = vi.fn(async () => {})
+    },
+  }))
 
   const module = await import("../index")
   const fs = args?.fs ?? createFsMock()
@@ -75,23 +80,25 @@ describe("workspace storage service (P1)", () => {
     const first = await service.getWorkspaceList()
     const second = await service.getWorkspaceList()
 
-    expect(first).toEqual(list)
-    expect(second).toEqual(list)
+    expect(first).toEqual({
+      ...list,
+      workspaces: list.workspaces.map((workspace) => ({
+        ...workspace,
+        instanceId: workspace.id,
+      })),
+    })
+    expect(second).toBe(first)
     expect(Store.get).toHaveBeenCalledTimes(1)
   })
 
-  it("getWorkspaceList returns default list for invalid store payload", async () => {
+  it("getWorkspaceList refuses invalid registry instead of replacing it with an empty list", async () => {
     const { service } = await setupWorkspaceStorageTest({
       storeGetResult: E.right({ version: 999 }),
     })
 
-    const list = await service.getWorkspaceList()
-
-    expect(list).toEqual({
-      version: 1,
-      currentWorkspaceId: undefined,
-      workspaces: [],
-    })
+    await expect(service.getWorkspaceList()).rejects.toThrow(
+      "WORKSPACE_REGISTRY_INVALID"
+    )
   })
 
   it("createWorkspace creates dirs, .gitignore and sets current workspace", async () => {
@@ -236,118 +243,42 @@ describe("workspace storage service (P1)", () => {
       "ws-2",
     ])
   })
+})
 
-  it("listCollections ignores invalid collection files", async () => {
-    const fs = createFsMock({
-      readDir: vi.fn(async () => ["c1", "c2"]),
-      readFile: vi
-        .fn()
-        .mockResolvedValueOnce(
-          JSON.stringify({
-            version: 1,
-            id: "c1",
-            name: "Collection 1",
-            createdAt: "2026-01-01",
-            updatedAt: "2026-01-01",
-          })
-        )
-        .mockResolvedValueOnce("{not-json"),
-    })
-
-    const { service } = await setupWorkspaceStorageTest({ fs })
-    const result = await service.listCollections("/tmp/ws")
-
-    expect(result).toHaveLength(1)
-    expect(result[0].id).toBe("c1")
+it("does not create a replacement registry when reading persisted workspaces fails", async () => {
+  vi.resetModules()
+  const { service, Store } = await setupWorkspaceStorageTest({
+    storeGetResult: E.left("offline"),
   })
+  await expect(service.getWorkspaceList()).rejects.toThrow(
+    "WORKSPACE_REGISTRY_READ_FAILED"
+  )
+  expect(Store.set).not.toHaveBeenCalled()
+})
 
-  it("saveCollection uses sanitized folder name", async () => {
-    const fs = createFsMock()
-    const { service } = await setupWorkspaceStorageTest({ fs })
+it("retries registry initialization after failure", async () => {
+  vi.resetModules()
+  const { service, Store } = await setupWorkspaceStorageTest()
+  Store.init.mockResolvedValueOnce(E.left("unavailable") as any)
+  await expect(service.getWorkspaceList()).rejects.toThrow(
+    "WORKSPACE_REGISTRY_INIT_FAILED"
+  )
+  expect((await service.getWorkspaceList()).workspaces).toEqual([])
+  expect(Store.init).toHaveBeenCalledTimes(2)
+})
 
-    await service.saveCollection("/tmp/ws", {
+it("rejects duplicate local instance identities before loading secret namespaces", async () => {
+  vi.resetModules()
+  const { service } = await setupWorkspaceStorageTest({
+    storeGetResult: E.right({
       version: 1,
-      id: "collection-id-12345678",
-      name: "My Collection!!!",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-
-    expect(fs.createDir).toHaveBeenCalledWith(
-      "/tmp/ws/collections/my-collection-collecti"
-    )
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      "/tmp/ws/collections/my-collection-collecti/collection.json",
-      expect.any(String)
-    )
+      workspaces: [
+        { ...baseWorkspace, instanceId: "same" },
+        { ...baseWorkspace, id: "ws-2", path: "/tmp/ws-2", instanceId: "same" },
+      ],
+    }),
   })
-
-  it("saveRequest and deleteRequest handle request file lifecycle", async () => {
-    const fs = createFsMock({
-      readDir: vi.fn(async () => [
-        "collection.json",
-        "req-a.json",
-        "req-b.json",
-      ]),
-      readFile: vi
-        .fn()
-        .mockResolvedValueOnce(JSON.stringify({ id: "r1" }))
-        .mockResolvedValueOnce(JSON.stringify({ id: "r2" })),
-    })
-
-    const { service } = await setupWorkspaceStorageTest({ fs })
-
-    await service.saveRequest("/tmp/ws", "my-collection", {
-      version: 1,
-      id: "request-id-12345678",
-      name: "Get Users",
-      method: "GET",
-      endpoint: "https://example.com",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      "/tmp/ws/collections/my-collection/get-users-request-.json",
-      expect.any(String)
-    )
-
-    await service.deleteRequest("/tmp/ws", "my-collection", "r2")
-
-    expect(fs.deleteFile).toHaveBeenCalledWith(
-      "/tmp/ws/collections/my-collection/req-b.json"
-    )
-  })
-
-  it("saveEnvironment and deleteEnvironment handle environment file lifecycle", async () => {
-    const fs = createFsMock({
-      readDir: vi.fn(async () => ["prod.json", "staging.json"]),
-      readFile: vi
-        .fn()
-        .mockResolvedValueOnce(JSON.stringify({ id: "env-1" }))
-        .mockResolvedValueOnce(JSON.stringify({ id: "env-2" })),
-    })
-
-    const { service } = await setupWorkspaceStorageTest({ fs })
-
-    await service.saveEnvironment("/tmp/ws", {
-      version: 1,
-      id: "env-2",
-      name: "Prod Env",
-      variables: [{ key: "A", value: "B", secret: false }],
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      "/tmp/ws/environments/prod-env.json",
-      expect.any(String)
-    )
-
-    await service.deleteEnvironment("/tmp/ws", "env-2")
-
-    expect(fs.deleteFile).toHaveBeenCalledWith(
-      "/tmp/ws/environments/staging.json"
-    )
-  })
+  await expect(service.getWorkspaceList()).rejects.toThrow(
+    "WORKSPACE_REGISTRY_INVALID"
+  )
 })

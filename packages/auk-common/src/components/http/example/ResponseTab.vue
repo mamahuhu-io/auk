@@ -1,19 +1,24 @@
 <template>
   <AppPaneLayout layout-id="rest-primary">
     <template #primary>
-      <HttpExampleResponseRequest v-model="tab" />
+      <div ref="toolbar" class="sticky top-0 z-20 shrink-0">
+        <HttpExampleResponseRequest v-model="tab" />
+      </div>
       <HttpRequestOptions
         v-model="tab.document.response.originalRequest"
         v-model:option-tab="optionTabPreference"
+        :style="stickyOffsets"
       />
     </template>
     <template #secondary>
-      <HttpExampleResponse v-model:document="tab.document" :is-embed="false" />
+      <HttpExampleResponse v-model:document="tab.document" />
     </template>
   </AppPaneLayout>
 </template>
 
 <script setup lang="ts">
+import { useRequestStickyOffsets } from "~/composables/useRequestStickyOffsets"
+const { toolbar, stickyOffsets } = useRequestStickyOffsets()
 import { watch, ref } from "vue"
 import { useVModel } from "@vueuse/core"
 import { cloneDeep } from "lodash-es"

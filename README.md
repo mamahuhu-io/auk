@@ -1,7 +1,7 @@
 <div align="center">
   <a href="https://auk.mamahuhu.io">
     <img
-      src="https://github.com/user-attachments/assets/40117561-a072-452b-bf05-b1be7586bfce"
+      src="./packages/auk-common/public/logo.svg"
       alt="Auk"
       height="64"
     />
@@ -14,7 +14,7 @@
 [![Tests](https://github.com/mamahuhu-io/auk/actions/workflows/tests.yml/badge.svg)](https://github.com/mamahuhu-io/auk/actions)
 </div>
 
-Auk is a local-first API development toolkit. This repository contains the web app, desktop app, CLI, runtime kernel, relay stack, and shared packages.
+Auk is a local-first API development toolkit. The supported products are the desktop client and CLI. This repository also contains their runtime kernel, relay stack, shared packages, and product website. A standalone web app, PWA and browser Agent are not provided.
 
 ## Features
 
@@ -47,15 +47,16 @@ Requirements:
 
 - Node.js 22+
 - pnpm 10+
+- Rust toolchain and the native build dependencies for your platform (desktop development)
 
-Install and run web development:
+Install and run desktop development:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Run desktop development:
+The desktop alias is:
 
 ```bash
 pnpm dev:desktop
@@ -78,10 +79,22 @@ npm i -g @auk/cli
 auk --help
 ```
 
+## Unified website (local)
+
+The unified product site and user documentation are maintained in `website/`.
+
+```bash
+pnpm website:dev
+pnpm website:check
+pnpm website:build
+```
+
+See [`website/README.md`](website/README.md) for local preview and migration details. The previous site repositories and online deployments remain unchanged.
+
 ## Documentation
 
 - Product site: https://auk.mamahuhu.io
-- Docs site: https://auk.mamahuhu.dev
+- Docs site: https://auk.mamahuhu.io/docs/
 - Repository docs: `docs/`
 
 ## Contributing

@@ -3,6 +3,11 @@
 </template>
 
 <script setup lang="ts">
+import { initializeWorkspaceStore } from "~/store/workspace"
+import {
+  currentWorkspaceIdentity,
+  reportImport,
+} from "~/services/workspace-usability"
 import axios from "axios"
 import * as TO from "fp-ts/TaskOption"
 import * as TE from "fp-ts/TaskEither"
@@ -28,6 +33,7 @@ import {
   aukOpenAPIImporter,
 } from "~/helpers/import-export/import/importers"
 
+let importTarget = currentWorkspaceIdentity()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -87,6 +93,8 @@ const importCollections = (url: unknown, type: unknown) =>
 type ImportCollectionsError = TELeftType<ReturnType<typeof importCollections>>
 
 onMounted(async () => {
+  await initializeWorkspaceStore()
+  importTarget = currentWorkspaceIdentity()
   const { query } = route
 
   const url = query.url
@@ -111,7 +119,12 @@ const handleImportFailure = (error: ImportCollectionsError) => {
 }
 
 const handleImportSuccess = (collections: AukCollection[]) => {
+  if (!importTarget || currentWorkspaceIdentity() !== importTarget) {
+    toast.error(t("usability.import_workspace_changed"))
+    return
+  }
   appendRESTCollections(collections)
+  void reportImport(collections)
   toast.success(t("import.import_from_url_success").toString())
 }
 

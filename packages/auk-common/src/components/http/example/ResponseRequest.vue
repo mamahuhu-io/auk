@@ -1,11 +1,11 @@
 <template>
   <div
-    class="sticky top-0 z-20 flex-none flex-shrink-0 bg-primary p-4 sm:flex sm:flex-shrink-0 sm:space-x-2"
+    class="sticky top-0 z-20 flex flex-wrap flex-none shrink-0 items-start gap-2 bg-primary p-4"
   >
     <div
-      class="min-w-[12rem] flex flex-1 whitespace-nowrap rounded border border-divider"
+      class="min-w-0 flex flex-[1_1_20rem] whitespace-nowrap rounded border border-divider"
     >
-      <div class="relative flex">
+      <div class="relative flex shrink-0">
         <label for="method">
           <tippy
             interactive
@@ -50,7 +50,7 @@
         </label>
       </div>
       <div
-        class="flex flex-1 whitespace-nowrap rounded-r border-l border-divider bg-primaryLight transition"
+        class="flex min-w-0 flex-1 whitespace-nowrap rounded-r border-l border-divider bg-primaryLight transition"
       >
         <SmartEnvInput
           v-model="tab.document.response.originalRequest.endpoint"
@@ -60,7 +60,7 @@
         />
       </div>
     </div>
-    <div class="mt-2 flex sm:mt-0 items-stretch space-x-2">
+    <div class="flex shrink-0 flex-wrap items-stretch gap-2">
       <AukButtonPrimary
         id="send"
         v-tippy="{ theme: 'tooltip', delay: [500, 20], allowHTML: true }"
@@ -168,7 +168,7 @@ const myCollections = useReadonlyStream(restCollections$, [], "deep")
 const saveExample = async () => {
   const saveCtx = tab.value.document.saveContext
 
-  if (!saveCtx) {
+  if (!saveCtx || saveCtx.requestIndex === undefined) {
     return
   }
 

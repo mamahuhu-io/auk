@@ -1,3 +1,12 @@
+import { MQTTRequest$ } from "~/store/MQTTSession"
+import { SSERequest$ } from "~/store/SSESession"
+import { SIORequest$ } from "~/store/SocketIOSession"
+import { WSRequest$ } from "~/store/WebSocketSession"
+import {
+  environments$,
+  globalEnv$,
+  selectedEnvironmentIndex$,
+} from "~/store/environments"
 /* eslint-disable no-restricted-globals, no-restricted-syntax */
 
 import * as E from "fp-ts/Either"
@@ -14,10 +23,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getKernelMode, initKernel } from "@auk/kernel"
 import { Store } from "~/kernel"
-import { MQTTRequest$, setMQTTRequest } from "~/store/MQTTSession"
-import { SSERequest$, setSSERequest } from "~/store/SSESession"
-import { SIORequest$, setSIORequest } from "~/store/SocketIOSession"
-import { WSRequest$, setWSRequest } from "~/store/WebSocketSession"
+import { setMQTTRequest } from "~/store/MQTTSession"
+import { setSSERequest } from "~/store/SSESession"
+import { setSIORequest } from "~/store/SocketIOSession"
+import { setWSRequest } from "~/store/WebSocketSession"
 import {
   graphqlCollectionStore,
   restCollectionStore,
@@ -26,10 +35,7 @@ import {
 } from "~/store/collections"
 import {
   addGlobalEnvVariable,
-  environments$,
-  globalEnv$,
   replaceEnvironments,
-  selectedEnvironmentIndex$,
   setGlobalEnvVariables,
   setSelectedEnvironmentIndex,
 } from "~/store/environments"
@@ -43,6 +49,7 @@ import {
 } from "~/store/history"
 import { bulkApplyLocalState, localStateStore } from "~/store/localstate"
 import {
+  getDefaultSettings,
   applySetting,
   bulkApplySettings,
   performSettingsDataMigrations,
@@ -216,6 +223,35 @@ describe("PersistenceService", () => {
     vi.restoreAllMocks()
   })
 
+  describe("file workspace ownership during startup", () => {
+    it.each([true, false])(
+      "does not apply stale legacy data when workspace ownership is active (initially %s)",
+      async (initiallyActive) => {
+        const methods = [
+          "setupRESTCollectionsPersistence",
+          "setupGQLCollectionsPersistence",
+          "setupEnvironmentsPersistence",
+          "setupSelectedEnvPersistence",
+        ] as const
+        for (const method of methods) {
+          const service = bindPersistenceService()
+          const owner = vi
+            .spyOn(
+              service as unknown as { hasFileWorkspace(): boolean },
+              "hasFileWorkspace"
+            )
+            .mockReturnValue(true)
+          if (!initiallyActive) owner.mockReturnValueOnce(false)
+          await service[method]()
+        }
+        expect(setRESTCollections).not.toHaveBeenCalled()
+        expect(setGraphqlCollections).not.toHaveBeenCalled()
+        expect(replaceEnvironments).not.toHaveBeenCalled()
+        expect(setSelectedEnvironmentIndex).not.toHaveBeenCalled()
+      }
+    )
+  })
+
   describe("setup", () => {
     describe("Check and migrate old settings", () => {
       // Set of keys read from localStorage across test cases
@@ -292,14 +328,14 @@ describe("PersistenceService", () => {
 
       it(`shows an error and sets the entry as a backup in localStorage if "${vuexKey}" read from localStorage doesn't match the schema`, async () => {
         // Invalid shape for `vuex`
-        // `postwoman.settings.CURRENT_INTERCEPTOR_ID` -> `string`
+        // `postwoman.settings.CURRENT_KERNEL_INTERCEPTOR_ID` -> `string`
         const vuexData = {
           ...VUEX_DATA_MOCK,
           postwoman: {
             ...VUEX_DATA_MOCK.postwoman,
             settings: {
               ...VUEX_DATA_MOCK.postwoman.settings,
-              CURRENT_INTERCEPTOR_ID: 1234,
+              CURRENT_KERNEL_INTERCEPTOR_ID: 1234,
             },
           },
         }
@@ -553,6 +589,29 @@ describe("PersistenceService", () => {
     describe("setup settings persistence", () => {
       // Key read from localStorage across test cases
       const settingsKey = `${STORE_NAMESPACE}:${STORE_KEYS.SETTINGS}`
+
+      it("loads old AI and telemetry settings without dropping active preferences", async () => {
+        const settings = {
+          ...getDefaultSettings(),
+          THEME_COLOR: "green",
+          SIDEBAR_ON_LEFT: true,
+          TELEMETRY_ENABLED: { obsolete: true },
+          ENABLE_AI_EXPERIMENTS: true,
+          AI_REQUEST_NAMING_STYLE: "CUSTOM",
+          CUSTOM_NAMING_STYLE: "legacy",
+          CURRENT_INTERCEPTOR_ID: "agent",
+          EXTENSIONS_ENABLED: { obsolete: true },
+          PROXY_ENABLED: "invalid legacy flag",
+        }
+        await setStoreItem(settingsKey, settings)
+        await invokeSetupLocalPersistence()
+        expect(toastErrorFn).not.toHaveBeenCalled()
+        expect(bulkApplySettings).toHaveBeenCalledWith({
+          ...getDefaultSettings(),
+          THEME_COLOR: "green",
+          SIDEBAR_ON_LEFT: true,
+        })
+      })
 
       it(`shows an error and sets the entry as a backup in localStorage if "${settingsKey}" read from localStorage doesn't match the schema`, async () => {
         // Invalid shape for `settings`
@@ -1195,7 +1254,7 @@ describe("PersistenceService", () => {
         expect(watchDebounced).toHaveBeenCalled()
       })
 
-      it("logs an error to the console on failing to parse persisted secret environments", async () => {
+      it("logs a redacted error on failing to parse persisted secret environments", async () => {
         await setStoreItem(secretEnvironmentsKey, "invalid-json")
 
         console.error = vi.fn()
@@ -1213,8 +1272,7 @@ describe("PersistenceService", () => {
         )
 
         expect(console.error).toHaveBeenCalledWith(
-          `Failed parsing persisted SECRET_ENVIRONMENTS:`,
-          await getStoreItem(secretEnvironmentsKey)
+          `Failed parsing persisted SECRET_ENVIRONMENTS`
         )
 
         expect(watchDebounced).toHaveBeenCalledWith(

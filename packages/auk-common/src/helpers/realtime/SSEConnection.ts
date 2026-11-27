@@ -1,5 +1,4 @@
 import { BehaviorSubject, Subject } from "rxjs"
-import { platform } from "~/platform"
 
 export type SSEEvent = { time: number } & (
   | { type: "STARTING" }
@@ -62,11 +61,6 @@ export class SSEConnection {
         error: null,
       })
     }
-
-    platform.analytics?.logEvent({
-      type: "AUK_REQUEST_RUN",
-      platform: "sse",
-    })
   }
 
   private handleError(error: Event) {

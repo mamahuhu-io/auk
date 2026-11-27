@@ -1,3 +1,7 @@
+import type { AukInheritedProperty } from "~/helpers/types/AukInheritedProperties"
+import { WorkspaceExecutionService } from "~/services/workspace-execution.service"
+import { getCombinedEnvVariables } from "~/helpers/utils/environments"
+import { resolveExecutionRequest } from "~/services/workspace-storage/execution"
 import {
   AukGQLAuth,
   AukGQLRequest,
@@ -38,6 +42,7 @@ type ConnectionRequestOptions = {
 }
 
 type RunQueryOptions = {
+  inheritedVariables?: AukInheritedProperty["variables"]
   name?: string
   url: string
   request: AukGQLRequest
@@ -144,6 +149,13 @@ export const connect = async (
     )
   }
 
+  if (!isRunGQLOperation) {
+    const execution = getCombinedEnvVariables()
+    options = resolveExecutionRequest(options, [
+      ...execution.selected,
+      ...execution.global,
+    ])
+  }
   const toast = useToast()
   const t = getI18n()
 
@@ -156,14 +168,14 @@ export const connect = async (
       timeoutSubscription = setTimeout(() => {
         poll()
       }, GQL_SCHEMA_POLL_INTERVAL)
-    } catch (error) {
+    } catch {
       connection.state = "ERROR"
 
       if (!isRunGQLOperation) {
         toast.error(t("graphql.connection_error_http"))
       }
 
-      console.error(error)
+      console.error("GraphQL connection failed")
     }
   }
 
@@ -279,13 +291,28 @@ const getSchema = async (options: ConnectionRequestOptions) => {
 
     connection.schema = schemaData
     connection.error = null
-  } catch (e: any) {
-    console.error(e)
+  } catch {
+    console.error("GraphQL schema request failed")
     disconnect()
   }
 }
 
 export const runGQLOperation = async (options: RunQueryOptions) => {
+  const execution = getCombinedEnvVariables()
+  const collectionVariables = (options.inheritedVariables ?? []).flatMap(
+    (group) =>
+      getService(WorkspaceExecutionService).resolve({
+        v: 2,
+        id: group.parentID,
+        name: group.parentName,
+        variables: group.inheritedVariables,
+      }).variables
+  )
+  options = resolveExecutionRequest(options, [
+    ...collectionVariables,
+    ...execution.selected,
+    ...execution.global,
+  ])
   if (connection.state !== "CONNECTED") {
     await connect(
       {

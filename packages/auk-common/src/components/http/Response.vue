@@ -1,10 +1,6 @@
 <template>
   <div class="relative flex flex-1 flex-col overflow-auto">
-    <HttpResponseMeta
-      :response="doc.response"
-      :is-embed="isEmbed"
-      :is-loading="loading"
-    />
+    <HttpResponseMeta :response="doc.response" :is-loading="loading" />
     <LensesResponseBodyRenderer
       v-if="!loading && hasResponse"
       v-model:document="doc"
@@ -43,7 +39,6 @@ const toast = useToast()
 const props = defineProps<{
   document: AukRequestDocument
   tabId: string
-  isEmbed: boolean
 }>()
 
 const emit = defineEmits<{
@@ -131,7 +126,7 @@ const onSaveAsExample = () => {
     showSaveResponseName.value = false
 
     const saveCtx = doc.value.saveContext
-    if (!saveCtx) return
+    if (!saveCtx || saveCtx.requestIndex === undefined) return
 
     const req = doc.value.request
 

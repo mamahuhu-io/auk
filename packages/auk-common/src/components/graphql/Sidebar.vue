@@ -23,7 +23,7 @@
         <div class="flex">
           <AukButtonSecondary
             v-tippy="{ theme: 'tooltip' }"
-            to="https://auk.mamahuhu.dev/documentation/protocols/graphql"
+            to="https://auk.mamahuhu.io/docs/requests/graphql/"
             blank
             :title="t('app.wiki')"
             :icon="IconHelpCircle"

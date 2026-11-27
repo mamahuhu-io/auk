@@ -32,6 +32,12 @@ export interface SyncResult {
   status?: GitStatus
   /** When true, the OAuth token has expired and the user must re-authenticate. */
   authExpired?: boolean
+  /** HEAD/worktree changed even if a later push failed. */
+  worktreeChanged?: boolean
+  /** Validated and applied HEAD baseline; local unsaved edits may overlay it. */
+  appliedCommit?: string
+  dataApplied?: boolean
+  pendingPush?: boolean
 }
 
 export interface GitRemoteTestResult {
@@ -125,7 +131,7 @@ export interface GitOAuthState {
 export interface SyncHistoryEntry {
   id: string
   timestamp: Date
-  operation: "sync" | "pull" | "push"
+  operation: "sync" | "pull" | "push" | "fetch"
   result: "success" | "failed" | "conflicts"
   pulled: number
   pushed: number
@@ -133,6 +139,9 @@ export interface SyncHistoryEntry {
   error?: string
   workspaceId: string
   workspaceName?: string
+  appliedCommit?: string
+  dataApplied?: boolean
+  pendingPush?: boolean
 }
 
 /**
@@ -283,11 +292,19 @@ export interface GitService {
   // Status
   status(path: string): Promise<GitStatus>
   isRepo(path: string): Promise<boolean>
+  getHead(path: string): Promise<string | null>
+
+  isInitialSyncPending(path: string): Promise<boolean>
+  completeInitialSync(path: string): Promise<void>
 
   // Sync operations
   pull(path: string, credentials?: GitCredentials): Promise<SyncResult>
   push(path: string, credentials?: GitCredentials): Promise<SyncResult>
-  sync(path: string, credentials?: GitCredentials): Promise<SyncResult>
+  sync(
+    path: string,
+    credentials?: GitCredentials,
+    validate?: () => Promise<void>
+  ): Promise<SyncResult>
   fetch(path: string, credentials?: GitCredentials): Promise<void>
   remoteBranchExists(
     path: string,

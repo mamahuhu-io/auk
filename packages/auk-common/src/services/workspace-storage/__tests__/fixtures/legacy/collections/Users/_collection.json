@@ -1,0 +1,8 @@
+{
+  "_ref_id": "collection-users",
+  "name": "Users",
+  "description": null,
+  "auth": { "authType": "inherit", "authActive": false },
+  "headers": [],
+  "variables": []
+}
