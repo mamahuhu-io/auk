@@ -1,6 +1,6 @@
 [package]
 name = "auk-desktop"
-version = "26.2.0"
+version = "26.3.0"
 description = "Desktop App for Auk"
 authors = ["Mamahuhu"]
 edition = "2021"

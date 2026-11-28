@@ -1,6 +1,6 @@
 {
   "name": "@auk/cli",
-  "version": "26.2.0",
+  "version": "26.3.0",
   "description": "A CLI to run Auk test scripts in CI environments.",
   "homepage": "https://mamahuhu.io",
   "type": "module",

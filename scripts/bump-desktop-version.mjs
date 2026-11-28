@@ -89,6 +89,64 @@ function updateCargoPackageVersion(filePath, nextVersion) {
   return { prevVersion, nextContent: lines.join("\n") };
 }
 
+function updateCargoLock(cargoTomlPath, lockPath, nextVersion) {
+  if (!fs.existsSync(lockPath)) {
+    return null;
+  }
+
+  const cargoToml = fs.readFileSync(cargoTomlPath, "utf8");
+  const nameMatch = cargoToml.match(/^name\s*=\s*"([^"]+)"/m);
+  if (!nameMatch) {
+    throw new Error(`Failed to find [package] name in ${cargoTomlPath}`);
+  }
+  const crateName = nameMatch[1];
+
+  const lockContent = fs.readFileSync(lockPath, "utf8");
+  const lines = lockContent.split("\n");
+  let inPackage = false;
+  let currentName = null;
+  let prevVersion = null;
+  let replaced = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+
+    if (trimmed.startsWith("[[")) {
+      inPackage = trimmed.startsWith("[[package]]");
+      currentName = null;
+      continue;
+    }
+
+    if (!inPackage) {
+      continue;
+    }
+
+    const nameLine = trimmed.match(/^name\s*=\s*"([^"]+)"/);
+    if (nameLine) {
+      currentName = nameLine[1];
+      continue;
+    }
+
+    if (currentName === crateName) {
+      const versionLine = lines[i].match(/^(\s*version\s*=\s*)"([^"]*)"(\s*)$/);
+      if (versionLine) {
+        prevVersion = versionLine[2];
+        lines[i] = `${versionLine[1]}"${nextVersion}"${versionLine[3]}`;
+        replaced = true;
+        break;
+      }
+    }
+  }
+
+  if (!replaced) {
+    throw new Error(
+      `Failed to find [[package]] ${crateName} version in ${lockPath}`,
+    );
+  }
+
+  return { prevVersion, nextContent: lines.join("\n") };
+}
+
 const changes = [];
 const changedFiles = [];
 
@@ -110,6 +168,30 @@ for (const target of targets) {
   }
 
   changes.push({ file: target.path, before: prevVersion, after: version });
+}
+
+// Cargo.lock records the workspace crate's own version too; keep it in sync so
+// the bump is self-contained without requiring a separate `cargo check`/`build`.
+const cargoTomlPath = path.resolve(
+  repoRoot,
+  "packages/auk-desktop/src-tauri/Cargo.toml",
+);
+const cargoLockPath = path.resolve(
+  repoRoot,
+  "packages/auk-desktop/src-tauri/Cargo.lock",
+);
+const lockResult = updateCargoLock(cargoTomlPath, cargoLockPath, version);
+
+if (lockResult) {
+  const lockRelPath = path.relative(repoRoot, cargoLockPath);
+  const currentLockContent = fs.readFileSync(cargoLockPath, "utf8");
+
+  if (currentLockContent !== lockResult.nextContent) {
+    fs.writeFileSync(cargoLockPath, lockResult.nextContent, "utf8");
+    changedFiles.push(lockRelPath);
+  }
+
+  changes.push({ file: lockRelPath, before: lockResult.prevVersion, after: version });
 }
 
 console.log("Desktop/CLI versions updated:");
